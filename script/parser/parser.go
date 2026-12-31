@@ -69,10 +69,7 @@ func (p *parser) prevEnd() uint32 {
 }
 
 func (p *parser) loc(start uint32) ast.Loc {
-	end := p.prevEnd()
-	if end < start {
-		end = start
-	}
+	end := max(p.prevEnd(), start)
 	return ast.Loc{Sp: source.Span{File: p.file, Start: start, End: end}}
 }
 

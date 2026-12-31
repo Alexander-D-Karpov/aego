@@ -56,7 +56,7 @@ func (m *Machine) Collect(r Roots) bool {
 		o := &h.objs[idx]
 		w := o.width
 		for base := 0; base+w <= len(o.elems); base += w {
-			for s := 0; s < w; s++ {
+			for s := range w {
 				if o.mask&(1<<uint(s)) != 0 {
 					mk.Mark(o.elems[base+s])
 				}

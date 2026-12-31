@@ -61,7 +61,7 @@ func TestVolatileWorkingAudioOGGMatchesEditedGain(t *testing.T) {
 			t.Fatal("OGG working preview did not start", notice)
 		}
 		var peak float64
-		for i := 0; i < 80; i++ {
+		for i := range 80 {
 			out := make([]float32, 2048)
 			f.module.Mixer().Mix(out)
 			for _, sample := range out {

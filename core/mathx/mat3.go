@@ -17,10 +17,10 @@ func Mat3TRS(pos Vec2, rad float32, scale Vec2) Mat3 {
 
 func (m Mat3) Mul(o Mat3) Mat3 {
 	var r Mat3
-	for c := 0; c < 3; c++ {
-		for row := 0; row < 3; row++ {
+	for c := range 3 {
+		for row := range 3 {
 			var sum float32
-			for k := 0; k < 3; k++ {
+			for k := range 3 {
 				sum += m[k*3+row] * o[c*3+k]
 			}
 			r[c*3+row] = sum

@@ -7,7 +7,7 @@ func TestDistanceJointHoldsLength(t *testing.T) {
 	anchor := must(w.CreateBody(BodyDef{Type: Static, Position: Vec2{Y: -10}, Mask: ^uint32(0)}))
 	b, _ := addDynamic(t, w, Vec2{X: 2, Y: -10}, 0, Circle{R: 0.3}, func(d *BodyDef, _ *ShapeDef) { d.AllowSleep = false })
 	must(w.CreateJoint(DistanceJoint{A: anchor, B: b}))
-	for i := 0; i < 180; i++ {
+	for i := range 180 {
 		w.Step(dt)
 		if d := posOf(w, b).Sub(Vec2{Y: -10}).Len(); !near(d, 2, 0.02) {
 			t.Fatalf("step %d: length %v", i, d)
@@ -36,7 +36,7 @@ func TestRevoluteLimit(t *testing.T) {
 	hinge := must(w.CreateBody(BodyDef{Type: Static, Position: Vec2{Y: -10}, Mask: ^uint32(0)}))
 	bar, _ := addDynamic(t, w, Vec2{X: 1, Y: -10}, 0, Box{Half: Vec2{X: 1, Y: 0.1}}, func(d *BodyDef, _ *ShapeDef) { d.AllowSleep = false })
 	j := must(w.CreateJoint(RevoluteJoint{A: hinge, B: bar, LocalAnchorB: Vec2{X: -1}, EnableLimit: true, Lower: -0.5, Upper: 0.5}))
-	for i := 0; i < 180; i++ {
+	for i := range 180 {
 		w.Step(dt)
 		a, _ := w.RevoluteAngle(j)
 		if a < -0.55 || a > 0.55 {

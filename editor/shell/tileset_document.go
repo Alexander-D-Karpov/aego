@@ -155,10 +155,7 @@ func (a *App) openTileSetDocument(d *document.AssetDocument) error {
 				}
 			}
 			if len(images) > 0 {
-				idx := slices.Index(images, selected)
-				if idx < 0 {
-					idx = 0
-				}
+				idx := max(slices.Index(images, selected), 0)
 				widgets.Combo(ui, ui.ID("sheet"), widgets.Field(ui, i18n.Tr("editor.tiles.sheet", "Atlas image")), &idx, paths, false)
 				selected = images[idx]
 				if reg, ok := a.ctx.Loader.Texture(selected); ok {
@@ -217,10 +214,7 @@ func (a *App) openTileSetDocument(d *document.AssetDocument) error {
 			if len(set.Tiles) == 0 {
 				return
 			}
-			i := slices.IndexFunc(set.Tiles, func(t asset.TileDef) bool { return t.ID == tileID })
-			if i < 0 {
-				i = 0
-			}
+			i := max(slices.IndexFunc(set.Tiles, func(t asset.TileDef) bool { return t.ID == tileID }), 0)
 			widgets.TextFieldRect(ui, ui.ID("tile-filter"), widgets.Field(ui, i18n.Tr("editor.tiles.filter", "Search names and tags")), &filter, true)
 			options := names
 			var matches []int

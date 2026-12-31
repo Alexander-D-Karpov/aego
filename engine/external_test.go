@@ -47,7 +47,7 @@ func TestExternalFrameRequiresExactOrder(t *testing.T) {
 	}
 	w.SetReplaying(false)
 	w.BeginExternals(nil)
-	for i := 0; i < maxExternalCalls+2; i++ {
+	for range maxExternalCalls + 2 {
 		_, _ = w.External("shop", once)
 	}
 	if _, err := w.EndExternals(); err == nil || count != maxExternalCalls+3 {

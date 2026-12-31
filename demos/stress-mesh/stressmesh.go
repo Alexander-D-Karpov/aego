@@ -67,9 +67,9 @@ func (d *Demo) Init(e *engine.Engine) error {
 	root := w.Scene.Root()
 	off := mathx.Vec3{X: gridX - 1, Y: gridY - 1, Z: gridZ - 1}.Scale(spacing / 2)
 	d.cubes = make([]scene.NodeHandle, 0, n)
-	for x := 0; x < gridX; x++ {
-		for y := 0; y < gridY; y++ {
-			for z := 0; z < gridZ; z++ {
+	for x := range gridX {
+		for y := range gridY {
+			for z := range gridZ {
 				p := mathx.Vec3{X: float32(x), Y: float32(y), Z: float32(z)}.Scale(spacing).Sub(off)
 				c := mathx.Color{R: r.Range(0.3, 1), G: r.Range(0.3, 1), B: r.Range(0.3, 1), A: 1}
 				d.cubes = append(d.cubes, w.Mesh(root, "cube", asset.BuiltinCube, p, c))

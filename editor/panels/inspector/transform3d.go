@@ -78,7 +78,7 @@ func (p *Panel) transform3D(d *document.SceneDocument) {
 		olds := [3]float32{row.v.X, row.v.Y, row.v.Z}
 		base := row.base
 		p.apply(e, row.label, func(tx *history.Transaction) error {
-			for i := 0; i < 3; i++ {
+			for i := range 3 {
 				if vals[i] == olds[i] && !m[i] {
 					continue
 				}

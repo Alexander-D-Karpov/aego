@@ -182,7 +182,7 @@ func build(o buildOptions) (buildManifest, error) {
 	if e != nil {
 		return m, e
 	}
-	for _, p := range strings.Fields(string(deps)) {
+	for p := range strings.FieldsSeq(string(deps)) {
 		if !standaloneDependencyAllowed(p) {
 			return m, fmt.Errorf("unexpected engine dependency in standalone WASM: %s", p)
 		}
@@ -191,7 +191,7 @@ func build(o buildOptions) (buildManifest, error) {
 	if e != nil {
 		return m, e
 	}
-	for _, p := range strings.Fields(string(previewDeps)) {
+	for p := range strings.FieldsSeq(string(previewDeps)) {
 		for _, forbidden := range []string{"go.akarpov.ru/aego/app/", "go.akarpov.ru/aego/editor/", "go.akarpov.ru/aego/project/", "go.akarpov.ru/aego/asset/pipeline", "go.akarpov.ru/aego/asset/importers/"} {
 			if strings.HasPrefix(p, forbidden) {
 				return m, fmt.Errorf("desktop/import dependency in preview WASM: %s", p)

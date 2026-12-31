@@ -115,15 +115,13 @@ func TestIndexGuardHasOneOwnerWithStaleMarker(t *testing.T) {
 	result := make(chan bool, contenders)
 	var workers sync.WaitGroup
 	for range contenders {
-		workers.Add(1)
-		go func() {
-			defer workers.Done()
+		workers.Go(func() {
 			<-start
 			unlock, owner := acquireIndexLock(dir)
 			result <- owner
 			<-release
 			unlock()
-		}()
+		})
 	}
 	close(start)
 	owners := 0

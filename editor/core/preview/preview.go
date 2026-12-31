@@ -383,7 +383,7 @@ func (s *Service) request(info pipeline.AssetInfo, priority int64) *item {
 func firstLines(src string, n int) []string {
 	var out []string
 	imports := false
-	for _, l := range strings.Split(src, "\n") {
+	for l := range strings.SplitSeq(src, "\n") {
 		l = strings.TrimRight(strings.ReplaceAll(l, "\t", "  "), " \r")
 		t := strings.TrimSpace(l)
 		switch {
@@ -632,8 +632,8 @@ func (s *Service) waveform(data []byte) (pixels, error) {
 		i := (y*w + x) * 4
 		buf[i], buf[i+1], buf[i+2], buf[i+3] = r, g, b, 255
 	}
-	for y := 0; y < h; y++ {
-		for x := 0; x < w; x++ {
+	for y := range h {
+		for x := range w {
 			set(x, y, 0x1d, 0x20, 0x26)
 		}
 	}
@@ -653,7 +653,7 @@ func (s *Service) waveform(data []byte) (pixels, error) {
 
 func crop(src []byte, stride, x, y, w, h int) []byte {
 	out := make([]byte, w*h*4)
-	for row := 0; row < h; row++ {
+	for row := range h {
 		si := ((y+row)*stride + x) * 4
 		copy(out[row*w*4:(row+1)*w*4], src[si:si+w*4])
 	}
@@ -667,10 +667,10 @@ func downscale(src []byte, w, h, limit int) ([]byte, int, int) {
 	f := float64(max(w, h)) / float64(limit)
 	nw, nh := max(1, int(float64(w)/f)), max(1, int(float64(h)/f))
 	out := make([]byte, nw*nh*4)
-	for y := 0; y < nh; y++ {
+	for y := range nh {
 		y0 := int(float64(y) * f)
 		y1 := min(h, max(y0+1, int(float64(y+1)*f)))
-		for x := 0; x < nw; x++ {
+		for x := range nw {
 			x0 := int(float64(x) * f)
 			x1 := min(w, max(x0+1, int(float64(x+1)*f)))
 			var sum [4]int
@@ -686,7 +686,7 @@ func downscale(src []byte, w, h, limit int) ([]byte, int, int) {
 				}
 			}
 			o := (y*nw + x) * 4
-			for c := 0; c < 4; c++ {
+			for c := range 4 {
 				out[o+c] = byte(sum[c] / n)
 			}
 		}

@@ -93,12 +93,12 @@ func ParseControl(s string) (Control, bool) {
 				return Control{DevStick, uint16(i)}, true
 			}
 		}
-		for b := raw.PadButton(0); b < raw.PadButtonCount; b++ {
+		for b := range raw.PadButtonCount {
 			if b.String() == name {
 				return Control{DevPadButton, uint16(b)}, true
 			}
 		}
-		for a := raw.PadAxis(0); a < raw.PadAxisCount; a++ {
+		for a := range raw.PadAxisCount {
 			if a.String() == name {
 				return Control{DevPadAxis, uint16(a)}, true
 			}

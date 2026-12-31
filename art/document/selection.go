@@ -86,7 +86,7 @@ func LassoSelection(w, h int, points []image.Point) (*Selection, error) {
 	}
 	// Scanline crossings preserve the same even/odd rule at pixel centers as the point-in-polygon test, without retesting every edge for every pixel.
 	crossings := make([]float64, 0, len(points))
-	for y := 0; y < h; y++ {
+	for y := range h {
 		crossings = crossings[:0]
 		py := float64(y) + .5
 		j := len(points) - 1
@@ -140,8 +140,8 @@ func wand(st *state, cel ID, x, y, tolerance int, contiguous bool) (*Selection, 
 		return abs(int(v.R)-int(target.R)) <= tolerance && abs(int(v.G)-int(target.G)) <= tolerance && abs(int(v.B)-int(target.B)) <= tolerance && abs(int(v.A)-int(target.A)) <= tolerance
 	}
 	if !contiguous {
-		for y := 0; y < h; y++ {
-			for x := 0; x < w; x++ {
+		for y := range h {
+			for x := range w {
 				if match(x, y) {
 					s.set(x, y)
 				}

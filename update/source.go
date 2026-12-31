@@ -93,7 +93,7 @@ var errNotModified = errors.New("not modified")
 
 func (s *Source) get(ctx context.Context, url, etag string) ([]byte, string, error) {
 	var err error
-	for attempt := 0; attempt < checkAttempts; attempt++ {
+	for attempt := range checkAttempts {
 		if err := ctx.Err(); err != nil {
 			return nil, "", err
 		}

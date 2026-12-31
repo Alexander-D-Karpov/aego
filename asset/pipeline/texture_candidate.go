@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 
@@ -59,9 +60,7 @@ func (p *Pipeline) PreviewMetadata(id ids.AssetID, metadata []byte, overlay func
 	candidate.artifacts = files
 	candidate.log = p.log
 	candidate.index = p.index.Clone()
-	for group, page := range p.pages {
-		candidate.pages[group] = page
-	}
+	maps.Copy(candidate.pages, p.pages)
 	failures := map[ids.AssetID]error{}
 	list := make([]ids.AssetID, 0, len(p.byID))
 	for source, r := range p.byID {
@@ -359,9 +358,7 @@ func (p *Pipeline) snapshotTexture(r *record, files *candidateFiles) ([]asset.En
 			return nil, false
 		}
 	}
-	for path, b := range data {
-		files.data[path] = b
-	}
+	maps.Copy(files.data, data)
 	return entries, true
 }
 

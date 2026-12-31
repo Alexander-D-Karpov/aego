@@ -31,7 +31,7 @@ func TestMaterialsOnLayersMakeOneBatchEach(t *testing.T) {
 	defer b.Close()
 	reg := fakeRegion(t, dev, "a")
 	mats := []*material.Material{testMaterial(t, "a", false), testMaterial(t, "b", true), testMaterial(t, "c", false)}
-	for i := 0; i < 300; i++ {
+	for i := range 300 {
 		d := Draw{Region: reg, Size: mathx.Vec2{X: 1, Y: 1}, Layer: int16(i / 100), Material: mats[i/100]}
 		b.Push(&d, gpu.SamplerHandle{}, mathx.Rect{}, false)
 	}
@@ -82,7 +82,7 @@ func TestLaneValuesDoNotBreakBatches(t *testing.T) {
 	defer b.Close()
 	reg := fakeRegion(t, dev, "a")
 	m := testMaterial(t, "flash", true)
-	for i := 0; i < 8; i++ {
+	for i := range 8 {
 		lanes := [16]float32{float32(i)}
 		d := Draw{Region: reg, Size: mathx.Vec2{X: 1, Y: 1}, Material: m, Lanes: &lanes}
 		b.Push(&d, gpu.SamplerHandle{}, mathx.Rect{}, false)
@@ -97,7 +97,7 @@ func TestLaneValuesDoNotBreakBatches(t *testing.T) {
 	if b.Breaks() != (BatchBreaks{}) || b.LaneBytes() != 9*shader.LaneStride {
 		t.Fatalf("override batch accounting %+v, %d lane bytes", b.Breaks(), b.LaneBytes())
 	}
-	for i := 0; i < 8; i++ {
+	for i := range 8 {
 		if b.laneOut[i][0] != float32(i) {
 			t.Fatalf("lane %d = %v", i, b.laneOut[i][0])
 		}
@@ -132,7 +132,7 @@ func TestNoLaneMaterialsLeaveTheDeviceAlone(t *testing.T) {
 	b.SetView(0, 1, 1)
 	reg := fakeRegion(t, dev, "a")
 	m := testMaterial(t, "plain", false)
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		d := Draw{Region: reg, Size: mathx.Vec2{X: 1, Y: 1}, Material: m}
 		if i%2 == 0 {
 			d.Material = nil

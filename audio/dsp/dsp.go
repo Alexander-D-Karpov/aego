@@ -61,11 +61,11 @@ func Resample(in []float32, channels, from, to int) []float32 {
 		i = min(max(i, 0), frames-1)
 		return in[i*channels+c]
 	}
-	for f := 0; f < outFrames; f++ {
+	for f := range outFrames {
 		p := float64(f) * step
 		i := int(p)
 		t := float32(p - float64(i))
-		for c := 0; c < channels; c++ {
+		for c := range channels {
 			out[f*channels+c] = Hermite(at(i-1, c), at(i, c), at(i+1, c), at(i+2, c), t)
 		}
 	}

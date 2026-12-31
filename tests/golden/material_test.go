@@ -29,7 +29,7 @@ func materialCases(t *testing.T, r *render.Renderer) []testCase {
 	caseClocks["material_time"] = &clock
 	return []testCase{{"material_time", 2, func(r *render.Renderer, tgt gpu.TextureHandle) {
 		f := r.View(targetView(tgt, mathx.Color{R: 0.07, G: 0.08, B: 0.1, A: 1}))
-		for i := 0; i < 16; i++ {
+		for i := range 16 {
 			f.Sprite(sprite.Draw{
 				Region:   solid,
 				Position: mathx.Vec2{X: float32(i%4)*1.5 - 2.25, Y: float32(i/4)*1.5 - 2.25},

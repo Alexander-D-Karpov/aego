@@ -128,7 +128,7 @@ func TestBloomAuxiliaryAndFinalCoverageAreIndependent(t *testing.T) {
 func TestSceneGroupsCoverAllSpritesAfterCoalescing(t *testing.T) {
 	var groups sceneGroups
 	var rects []mathx.AABB2
-	for i := 0; i < 40; i++ {
+	for i := range 40 {
 		rect := mathx.Rect{X: float32((i*29)%87 - 20), Y: float32((i * 13) % 47), W: float32(1 + i%13), H: float32(1 + i%8)}.ToAABB()
 		rects = append(rects, rect)
 		groups.add(rect)
@@ -151,12 +151,12 @@ func TestSceneGroupsCoverAllSpritesAfterCoalescing(t *testing.T) {
 func TestBloomSampleWindowNeverReadsStalePoolPixels(t *testing.T) {
 	for _, width := range []int{63, 64, 129} {
 		half := (width + 1) / 2
-		for lo := 0; lo < half; lo++ {
+		for lo := range half {
 			for hi := lo + 1; hi <= half; hi++ {
 				window := mathx.Rect{X: float32(lo), W: float32(hi - lo), H: 1}
 				dst := mathx.Rect{W: float32(half), H: 1}
 				guard, writes := auxSampleWindow(window, dst)
-				for i := 0; i < width; i++ {
+				for i := range width {
 					x := mathx.Clamp((float32(i)+0.5)*float32(half)/float32(width), 0.5, float32(half)-0.5)
 					y := mathx.Clamp(x, guard.X, guard.X+guard.W)
 					a, b := int(math.Floor(float64(y-.5))), int(math.Ceil(float64(y-.5)))

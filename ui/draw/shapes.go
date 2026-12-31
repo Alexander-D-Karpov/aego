@@ -74,8 +74,8 @@ func shapePixels() []byte {
 		buf[i], buf[i+1], buf[i+2], buf[i+3] = v, v, v, byte(a*255+0.5)
 	}
 	q := float32(quarter)
-	for y := 0; y < 2*quarter; y++ {
-		for x := 0; x < 2*quarter; x++ {
+	for y := range 2 * quarter {
+		for x := range 2 * quarter {
 			d := mathx.Vec2{X: float32(x) + 0.5 - q, Y: float32(y) + 0.5 - q}.Len()
 			t := mathx.Clamp(d/q, 0, 1)
 			put(2*quarter+x, y, 1-t*t*(3-2*t))
@@ -90,7 +90,7 @@ func shapePixels() []byte {
 			}
 		}
 	}
-	for y := 0; y < 4; y++ {
+	for y := range 4 {
 		for x := whiteX; x < shapeW; x++ {
 			put(x, y, 1)
 		}

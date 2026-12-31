@@ -116,7 +116,7 @@ func (tl *Timeline) strip(ui *core.Context, d Deps, tr *trace.Tracer, r mathx.Re
 	}
 	tl.back = min(tl.back, n-1)
 	w := r.W / float32(n)
-	for k := 0; k < n; k++ {
+	for k := range n {
 		back := n - 1 - k
 		f := tr.Frame(back)
 		h := min(float32(f.Dur)/stripScaleNS, 1) * r.H

@@ -36,7 +36,7 @@ func BenchmarkEditorFrame(b *testing.B) {
 					b.Fatal(err)
 				}
 			}
-			for i := 0; i < 120; i++ {
+			for range 120 {
 				s.Step()
 			}
 			b.ReportAllocs()

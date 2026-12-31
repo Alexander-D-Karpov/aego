@@ -108,7 +108,7 @@ func (r *Renderer) prepareLightingAux(f *ViewFrame, env lighting.Environment) bo
 		v.shadowFor = v.shadowFor[:n]
 		v.cookieFor = v.cookieFor[:n]
 	}
-	for i := 0; i < n; i++ {
+	for i := range n {
 		v.shadowFor[i], v.cookieFor[i] = -1, -1
 	}
 	if cap(s.used) < n {
@@ -268,7 +268,7 @@ func (r *Renderer) prepareShadowArray(v *lightingView, resolution, layers int) b
 	}
 	if validator, ok := r.dev.(gpu.RenderTargetValidator); ok {
 		// Restore preserves the logical texture handle but invalidates per-layer FBOs; prewarm all capacity once per generation, as on first allocation, before publishing any layer.
-		for layer := 0; layer < layers; layer++ {
+		for layer := range layers {
 			if err := validator.ValidateRenderTarget(gpu.PassDesc{Target: h, TargetSubresource: gpu.TextureSubresource{Layer: layer}}); err != nil {
 				if !sameStorage {
 					r.dev.DestroyTexture(h)

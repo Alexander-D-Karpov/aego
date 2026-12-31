@@ -31,7 +31,7 @@ func TestTreeMatchesBruteForce(t *testing.T) {
 			tr.move(ids[i], boxes[i])
 		}
 		removed := make([]bool, len(boxes))
-		for k := 0; k < 200; k++ {
+		for range 200 {
 			if i := rng.Intn(10000); !removed[i] {
 				tr.destroy(ids[i])
 				removed[i] = true
@@ -59,12 +59,12 @@ func TestTreeMatchesBruteForce(t *testing.T) {
 func TestWorldPairsCoverOverlaps(t *testing.T) {
 	w := newTestWorld(t, func(c *Config) { c.Gravity = Vec2{} })
 	rng := rand.New(rand.NewSource(7))
-	for i := 0; i < 300; i++ {
+	for range 300 {
 		b := randBox(rng, 30)
 		addStatic(t, w, b.Center(), 0, Box{Half: b.Size().Scale(0.5)}, nil)
 	}
 	var dyn []ShapeHandle
-	for i := 0; i < 200; i++ {
+	for range 200 {
 		b := randBox(rng, 30)
 		_, s := addDynamic(t, w, b.Center(), rng.Float32(), Box{Half: b.Size().Scale(0.5)}, nil)
 		dyn = append(dyn, s)

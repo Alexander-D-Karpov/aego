@@ -280,7 +280,7 @@ func TestArtAgentUsesLiveDocumentApprovalAndHistory(t *testing.T) {
 		t.Fatal(mcpResult.err)
 	}
 	var captured bool
-	for _, line := range strings.Split(strings.TrimSpace(mcpResult.output), "\n") {
+	for line := range strings.SplitSeq(strings.TrimSpace(mcpResult.output), "\n") {
 		var reply struct {
 			ID     int `json:"id"`
 			Result struct {
@@ -332,7 +332,7 @@ func TestArtAgentUsesLiveDocumentApprovalAndHistory(t *testing.T) {
 	if mcpApply.err != nil || len(model.Session.Document.Info().Frames) != 3 {
 		t.Fatalf("MCP art apply failed: %s (%v)", mcpApply.output, mcpApply.err)
 	}
-	for _, line := range strings.Split(strings.TrimSpace(mcpApply.output), "\n") {
+	for line := range strings.SplitSeq(strings.TrimSpace(mcpApply.output), "\n") {
 		var reply struct {
 			Result struct {
 				IsError bool `json:"isError"`

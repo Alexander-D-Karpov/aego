@@ -82,14 +82,12 @@ func TestTapDropsAtOriginalTime(t *testing.T) {
 func TestTapConcurrent(t *testing.T) {
 	m := newMixer(t)
 	var wg sync.WaitGroup
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
+	wg.Go(func() {
 		for range 2000 {
 			var p [64]float32
 			m.Mix(p[:])
 		}
-	}()
+	})
 	for range 100 {
 		tap, err := m.TapOutput(100)
 		if err != nil {
@@ -204,7 +202,7 @@ func TestReadyPCMCountsPublishedFrames(t *testing.T) {
 	}
 	defer tap.Stop()
 	var b [16]float32
-	for i := 0; i < 32; i++ {
+	for i := range 32 {
 		if tap.ReadyPCM(1) {
 			t.Fatal("empty", i)
 		}

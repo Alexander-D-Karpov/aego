@@ -198,7 +198,7 @@ func (p *artPanel) timelineGridWithWheel(ui *core.Context, area mathx.Rect, edit
 		item("link", i18n.Tr("editor.art.link_cels", "Link selected cels…"), editable, func() { p.askCelTransfer(true, true) })
 	})
 	widgets.Tooltip(ui, ui.ID("cel-actions"), i18n.Tr("editor.art.cel_selection_hint", "Click a cel to select it. Shift selects a rectangle; Ctrl/Cmd toggles individual cels. Move, copy or link the selection from this menu."))
-	for j := 0; j < count; j++ {
+	for j := range count {
 		f := info.Frames[frameStart+j]
 		r := mathx.Rect{X: area.X + labelW + float32(j)*cellW, Y: area.Y, W: cellW - 2, H: ui.Theme.RowHeight}
 		id := "frame-" + string(f.ID)
@@ -263,7 +263,7 @@ func (p *artPanel) timelineGridWithWheel(ui *core.Context, area mathx.Rect, edit
 		if layer.ID == s.Layer {
 			ui.Outline(r, ui.Theme.Accent)
 		}
-		for j := 0; j < count; j++ {
+		for j := range count {
 			frame := info.Frames[frameStart+j]
 			slot := art.CellSlot{Layer: layer.ID, Frame: frame.ID, Channel: s.Channel}
 			r := mathx.Rect{X: area.X + labelW + float32(j)*cellW, Y: y, W: cellW - 2, H: ui.Theme.RowHeight}
@@ -471,7 +471,7 @@ func (p *artPanel) timeline(ui *core.Context, r mathx.Rect, editable bool) {
 		v.framePage = index / perPage
 	}
 	v.framePage = min(v.framePage, max(0, pages-1))
-	for j := 0; j < perPage; j++ {
+	for j := range perPage {
 		index := v.framePage*perPage + j
 		if index >= len(info.Document.Frames) {
 			break

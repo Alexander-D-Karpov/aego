@@ -30,7 +30,7 @@ func TestTarballPreservesOccupiedPaths(t *testing.T) {
 			t.Errorf("%s contains %q, want %q (%v)", name, b, want, err)
 		}
 	}
-	for step := 0; step < 2; step++ {
+	for range 2 {
 		if _, err := in.Apply(file, "2.0.0"); err != nil {
 			t.Fatal(err)
 		}

@@ -25,7 +25,7 @@ func TestContentFetchProgress(t *testing.T) {
 		t.Fatal(err)
 	}
 	var state content.Progress
-	for _, line := range bytes.Split(bytes.TrimSpace(events.Bytes()), []byte("\n")) {
+	for line := range bytes.SplitSeq(bytes.TrimSpace(events.Bytes()), []byte("\n")) {
 		if err := json.Unmarshal(line, &state); err != nil || state.Verified != 0 || state.Consumers != 1 {
 			t.Fatal(string(line), err)
 		}

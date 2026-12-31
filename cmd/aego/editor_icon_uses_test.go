@@ -344,9 +344,7 @@ func TestDocsNavigationIconsAreListed(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		for id, at := range icons {
-			found[id] = at
-		}
+		maps.Copy(found, icons)
 	}
 	for _, g := range regdocs.Groups() {
 		if g.Icon != "" {

@@ -11,7 +11,7 @@ func TestSceneRunsHeadless(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for i := 0; i < 600; i++ {
+	for range 600 {
 		w.Step(1.0 / 60)
 	}
 	if s := w.Stats(); s.Bodies != 666 || s.TouchingPairs == 0 {
@@ -34,7 +34,7 @@ func BenchmarkScene(b *testing.B) {
 	if err != nil {
 		b.Fatal(err)
 	}
-	for i := 0; i < 600; i++ {
+	for range 600 {
 		w.Step(1.0 / 60)
 	}
 	b.ReportAllocs()

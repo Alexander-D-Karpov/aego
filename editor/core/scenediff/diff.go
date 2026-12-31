@@ -66,7 +66,7 @@ type tree struct {
 
 func ValueText(v aetext.Value) string {
 	out := string(aetext.Write(&aetext.Node{Head: "x", Fields: []aetext.Field{{Name: "v", Value: v}}}))
-	for _, line := range strings.Split(out, "\n") {
+	for line := range strings.SplitSeq(out, "\n") {
 		t := strings.TrimSpace(line)
 		if rest, ok := strings.CutPrefix(t, "v"); ok && (strings.HasPrefix(rest, " ") || strings.HasPrefix(rest, "=")) {
 			return strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(rest), "="))

@@ -39,7 +39,7 @@ func (p *Panel) drawSourceHint(ui *core.Context, area mathx.Rect) float32 {
 	r := mathx.Rect{X: area.X, Y: area.Y, W: area.W, H: height}
 	ui.Rect(r, ui.Theme.PanelAlt)
 	ui.PushClip(mathx.Rect{X: r.X + pad, Y: r.Y, W: width, H: r.H})
-	for i := 0; i < count; i++ {
+	for i := range count {
 		line := lines[i]
 		if i == count-1 && count < len(lines) {
 			for line != "" && ui.TextSize(line+"…").X > width {

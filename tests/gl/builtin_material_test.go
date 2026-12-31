@@ -64,8 +64,8 @@ func TestBuiltinMaterialImagesMatchLinearPremultipliedReferences(t *testing.T) {
 		t.Helper()
 		drawMaterialFrame(t, r, dev, target, func(v *render.ViewFrame) {
 			if checker {
-				for y := 0; y < 4; y++ {
-					for x := 0; x < 4; x++ {
+				for y := range 4 {
+					for x := range 4 {
 						c := float32(.25)
 						if (x+y)%2 != 0 {
 							c = .75

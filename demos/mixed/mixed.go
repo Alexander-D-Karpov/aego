@@ -62,7 +62,7 @@ func (d *Demo) Init(e *engine.Engine) error {
 	d.board = s.Create3D(root, "Board")
 	s.SetPosition3D(d.board, mathx.Vec3{Y: 1.5})
 	d.wheel = w.Sprite(d.board, "Wheel", mathx.Vec2{}, mathx.Vec2{X: 0.4, Y: 0.4}, mathx.Color{R: 1, G: 1, B: 1, A: 1})
-	for i := 0; i < ring; i++ {
+	for i := range ring {
 		a := float32(i) / ring * mathx.TwoPi
 		t := float32(i) / ring
 		tint := mathx.Color{R: 0.4 + 0.6*t, G: 0.5, B: 1 - 0.6*t, A: 1}

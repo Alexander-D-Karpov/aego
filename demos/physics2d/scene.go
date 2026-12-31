@@ -61,7 +61,7 @@ func (b *builder) ground() {
 func (b *builder) wall() {
 	const half = 0.25
 	const left, right = float32(-50), float32(-40)
-	for k := 0; k < 25; k++ {
+	for k := range 25 {
 		y := -half - float32(k)*2*half
 		n, x0 := 20, left+half
 		if k%2 == 0 {
@@ -77,9 +77,9 @@ func (b *builder) wall() {
 
 func (b *builder) pyramid() {
 	const rows = 15
-	for r := 0; r < rows; r++ {
+	for r := range rows {
 		n := rows - r
-		for k := 0; k < n; k++ {
+		for k := range n {
 			b.box(mathx.Vec2{X: -20 + (float32(k)-float32(n-1)/2)*0.5, Y: -0.25 - float32(r)*0.5}, 0.24)
 		}
 	}
@@ -88,7 +88,7 @@ func (b *builder) pyramid() {
 func (b *builder) rope() {
 	anchor := b.static(mathx.Vec2{X: 20, Y: -25})
 	prev, la := anchor, mathx.Vec2{}
-	for i := 0; i < 30; i++ {
+	for i := range 30 {
 		d := world.DefaultBodyDef()
 		d.Position = mathx.Vec2{X: 20 + 0.5*float32(i) + 0.25, Y: -25}
 		link := b.body(d)

@@ -1,6 +1,8 @@
 package systems
 
 import (
+	"slices"
+
 	"go.akarpov.ru/aego/contracts/physics2d"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/modules/physics/world"
@@ -60,7 +62,7 @@ func (m *Sim) RaycastAll(origin, dir mathx.Vec2, maxDist float32, f physics2d.Qu
 	}
 	buf := m.qhits[:len(out)]
 	n := m.w.RaycastAll(origin, dir, maxDist, m.filter(f), buf)
-	for i := 0; i < n; i++ {
+	for i := range n {
 		out[i] = m.hit(buf[i])
 	}
 	return n
@@ -82,13 +84,7 @@ func (m *Sim) nodes(shapes []world.ShapeHandle, out []scene.NodeHandle) int {
 			continue
 		}
 		node := m.BodyNode(bh)
-		dup := false
-		for _, x := range out[:k] {
-			if x == node {
-				dup = true
-				break
-			}
-		}
+		dup := slices.Contains(out[:k], node)
 		if !dup {
 			out[k] = node
 			k++

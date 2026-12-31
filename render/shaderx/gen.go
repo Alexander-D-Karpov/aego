@@ -20,7 +20,7 @@ type builder struct {
 }
 
 func (b *builder) gen(s string) {
-	for _, l := range strings.Split(s, "\n") {
+	for l := range strings.SplitSeq(s, "\n") {
 		b.add(l, genLoc)
 	}
 }

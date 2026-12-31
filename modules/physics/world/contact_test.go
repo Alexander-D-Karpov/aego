@@ -12,7 +12,7 @@ func TestContactBetweenOrientation(t *testing.T) {
 	bd.Position = Vec2{Y: -1}
 	b, _ := w.CreateBody(bd)
 	bs, _ := w.AddShape(b, DefaultShapeDef(Box{Half: Vec2{X: 0.5, Y: 0.5}}))
-	for i := 0; i < 20; i++ {
+	for range 20 {
 		w.Step(1.0 / 60)
 	}
 	ab, ok := w.ContactBetween(bs, gs)

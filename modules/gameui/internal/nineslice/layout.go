@@ -86,8 +86,8 @@ func Layout(dst *[9]Part, src texture.Region, box mathx.Rect, a uidoc.Appearance
 	}
 	sx, sy := [4]int{0, l, w - r, w}, [4]int{0, t, h - b, h}
 	dx, dy := cuts(box.X, box.W, l, r, scale), cuts(box.Y, box.H, t, b, scale)
-	for y := 0; y < 3; y++ {
-		for x := 0; x < 3; x++ {
+	for y := range 3 {
+		for x := range 3 {
 			reg := src.Sub(sx[x], sy[y], sx[x+1]-sx[x], sy[y+1]-sy[y])
 			emit(reg, mathx.Rect{X: dx[x], Y: dy[y], W: dx[x+1] - dx[x], H: dy[y+1] - dy[y]})
 		}

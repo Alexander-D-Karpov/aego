@@ -140,7 +140,7 @@ func Explain(w io.Writer, reg *docs.Registry, ds []diag.Diagnostic) {
 			continue
 		}
 		fmt.Fprintf(w, "\n%s\n", d.Code)
-		for _, l := range strings.Split(docs.Plain(e.Body), "\n") {
+		for l := range strings.SplitSeq(docs.Plain(e.Body), "\n") {
 			if l == "" {
 				fmt.Fprintln(w)
 				continue

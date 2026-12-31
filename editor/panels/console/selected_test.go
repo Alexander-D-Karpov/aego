@@ -26,7 +26,7 @@ func TestSelectedRenderEntrySurvivesClearAndRingWrap(t *testing.T) {
 	p := New(s)
 	p.refresh()
 	p.selected, p.selectedID = 0, selected.ID
-	for n := 0; n < 32; n++ {
+	for n := range 32 {
 		lg.Log(log.Game, log.Info, "another entry", log.F("n", n))
 	}
 	p.refresh()

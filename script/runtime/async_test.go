@@ -187,7 +187,7 @@ script Loop {
 
 func listeners(g *rig, src scene.NodeHandle, n int) []scene.NodeHandle {
 	var out []scene.NodeHandle
-	for i := 0; i < n; i++ {
+	for i := range n {
 		out = append(out, attach(g.s, "L"+strconv.Itoa(i), "game.Listener", refTo(g.s, src, "Src")))
 	}
 	return out
@@ -358,7 +358,7 @@ func TestAwaitWakesInSameFrame(t *testing.T) {
 	g := newRig(t, asyncProgram, 1)
 	h := attach(g.s, "Waiter", "game.Waiter", schema.PropertyBag{})
 	g.run(t)
-	for i := 0; i < 6; i++ {
+	for i := range 6 {
 		g.frame()
 		child := g.field(t, h, "game.Waiter", "childDone").Bool()
 		done := g.field(t, h, "game.Waiter", "done").Bool()
@@ -376,13 +376,13 @@ func TestWaitUsesElapsed(t *testing.T) {
 	g.ctx.Dt = 0.25
 	h := attach(g.s, "Timer", "game.Timer", schema.PropertyBag{})
 	g.run(t)
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		g.frame()
 	}
 	if g.field(t, h, "game.Timer", "hit").Bool() {
 		t.Fatal("wait(1.0) resumed after 0.75 s")
 	}
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		g.frame()
 	}
 	if !g.field(t, h, "game.Timer", "hit").Bool() {
@@ -409,11 +409,11 @@ func TestScriptRefToDeadInstanceFaults(t *testing.T) {
 
 func TestSignalsZeroAllocs(t *testing.T) {
 	g := newRig(t, asyncProgram, 1000)
-	for i := 0; i < 1000; i++ {
+	for i := range 1000 {
 		attach(g.s, "Hub"+strconv.Itoa(i), "game.Hub", schema.PropertyBag{})
 	}
 	g.run(t)
-	for i := 0; i < 30; i++ {
+	for range 30 {
 		g.frame()
 	}
 	st := g.rt.Stats()
@@ -427,11 +427,11 @@ func TestSignalsZeroAllocs(t *testing.T) {
 
 func TestCoroutinesZeroAllocs(t *testing.T) {
 	g := newRig(t, asyncProgram, 2000)
-	for i := 0; i < 2000; i++ {
+	for i := range 2000 {
 		attach(g.s, "Spin"+strconv.Itoa(i), "game.Spin", schema.PropertyBag{})
 	}
 	g.run(t)
-	for i := 0; i < 30; i++ {
+	for range 30 {
 		g.frame()
 	}
 	if allocs := testing.AllocsPerRun(50, g.frame); allocs > 0 {
@@ -441,11 +441,11 @@ func TestCoroutinesZeroAllocs(t *testing.T) {
 
 func BenchmarkCoroutines2k(bm *testing.B) {
 	g := newRig(bm, asyncProgram, 2000)
-	for i := 0; i < 2000; i++ {
+	for i := range 2000 {
 		attach(g.s, "Spin"+strconv.Itoa(i), "game.Spin", schema.PropertyBag{})
 	}
 	g.run(bm)
-	for i := 0; i < 30; i++ {
+	for range 30 {
 		g.frame()
 	}
 	bm.ReportAllocs()

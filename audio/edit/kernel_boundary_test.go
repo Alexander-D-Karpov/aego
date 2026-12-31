@@ -16,7 +16,7 @@ import (
 func TestKernelReferenceOperationOrderAndWindows(t *testing.T) {
 	random := rand.New(rand.NewSource(20261110))
 	const frames, channels = 65, 2
-	for trial := 0; trial < 120; trial++ {
+	for trial := range 120 {
 		d, err := New(kernelSource(frames, channels))
 		if err != nil {
 			t.Fatal(err)
@@ -27,7 +27,7 @@ func TestKernelReferenceOperationOrderAndWindows(t *testing.T) {
 			samples[i] = float32(random.Float64()*1.6 - .8)
 			reference[i] = float64(samples[i])
 		}
-		for j := 0; j < 12; j++ {
+		for range 12 {
 			start := random.Intn(frames)
 			end := start + 1 + random.Intn(frames-start)
 			op := Operation{Region: Range{int64(start), int64(end)}}
@@ -48,7 +48,7 @@ func TestKernelReferenceOperationOrderAndWindows(t *testing.T) {
 			d.Operations = append(d.Operations, op)
 			if op.Kind == Reverse {
 				for left, right := start, end-1; left < right; left, right = left+1, right-1 {
-					for c := 0; c < channels; c++ {
+					for c := range channels {
 						reference[left*channels+c], reference[right*channels+c] = reference[right*channels+c], reference[left*channels+c]
 					}
 				}
@@ -74,12 +74,12 @@ func TestKernelReferenceOperationOrderAndWindows(t *testing.T) {
 						factor = float64(end-1-frame) / float64(end-start-1)
 					}
 				}
-				for c := 0; c < channels; c++ {
+				for c := range channels {
 					reference[frame*channels+c] *= factor
 				}
 			}
 		}
-		for window := 0; window < 3; window++ {
+		for window := range 3 {
 			start := random.Intn(frames)
 			end := start + 1 + random.Intn(frames-start)
 			region := Range{int64(start), int64(end)}
@@ -315,7 +315,7 @@ func TestKernelBoundedHistoryStaleSaveAndRevisionExhaustion(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		if _, err := s.Mutate(uint64(i), func(next *Document) error { next.BPM++; return nil }); err != nil {
 			t.Fatal(err)
 		}
@@ -358,19 +358,15 @@ func TestKernelSnapshotsDuringUndoAndRedo(t *testing.T) {
 		t.Fatal(err)
 	}
 	var wg sync.WaitGroup
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
-		for i := 0; i < 200; i++ {
+	wg.Go(func() {
+		for range 200 {
 			_ = s.Undo()
 			_ = s.Redo()
 		}
-	}()
-	for i := 0; i < 6; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			for n := 0; n < 200; n++ {
+	})
+	for range 6 {
+		wg.Go(func() {
+			for range 200 {
 				snapshot := s.Snapshot()
 				if len(snapshot.Markers) > 0 {
 					snapshot.Markers[0].Label = "private copy"
@@ -379,7 +375,7 @@ func TestKernelSnapshotsDuringUndoAndRedo(t *testing.T) {
 				_ = s.CanUndo()
 				_ = s.CanRedo()
 			}
-		}()
+		})
 	}
 	wg.Wait()
 	if got := s.Snapshot(); len(got.Markers) != 1 || got.Markers[0].Label != "" {
@@ -428,7 +424,7 @@ func (r *boundedSyntheticReader) ReadFrames(ctx context.Context, _ int64, n int)
 	r.calls++
 	r.maxRequest = max(r.maxRequest, n)
 	pcm := make([]float32, n*2)
-	for frame := 0; frame < n; frame++ {
+	for frame := range n {
 		pcm[frame*2], pcm[frame*2+1] = .5, -.25
 	}
 	return pcm, nil

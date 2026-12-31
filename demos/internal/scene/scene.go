@@ -20,11 +20,11 @@ func BuildAtlas(r *render.Renderer) (texture.Region, error) {
 		mathx.ColorRGB8(0x8A, 0xC9, 0x52),
 		mathx.ColorRGB8(0xC9, 0x52, 0x8A),
 	}
-	for cell := 0; cell < 4; cell++ {
+	for cell := range 4 {
 		ox := (cell % 2) * 64
 		oy := (cell / 2) * 64
-		for y := 0; y < 64; y++ {
-			for x := 0; x < 64; x++ {
+		for y := range 64 {
+			for x := range 64 {
 				if x < 2 || y < 2 || x >= 62 || y >= 62 {
 					continue
 				}

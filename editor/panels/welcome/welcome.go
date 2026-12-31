@@ -105,7 +105,7 @@ func emptyScript(path string) bool {
 func New(root string, checks []Check) *Panel {
 	p := &Panel{root: root, checks: checks, done: map[string]bool{}}
 	if data, err := os.ReadFile(statePath(root)); err == nil {
-		for _, l := range strings.Split(string(data), "\n") {
+		for l := range strings.SplitSeq(string(data), "\n") {
 			if l = strings.TrimSpace(l); l != "" {
 				p.done[l] = true
 			}

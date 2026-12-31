@@ -78,7 +78,7 @@ func (l *Lexer) escape() {
 	}
 	l.off++
 	var r rune
-	for i := 0; i < 4; i++ {
+	for range 4 {
 		d := hexVal(l.at(0))
 		if d < 0 || l.off >= len(l.src) {
 			l.errorf(diag.InvalidEscape, start, l.off, "\\u needs four hexadecimal digits")

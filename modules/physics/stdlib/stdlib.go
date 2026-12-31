@@ -122,7 +122,7 @@ func Install(r *bind.Registry) *Lib {
 		}
 		buf := l.hitBuf(out.Cap())
 		n := s.RaycastAll(from, d, d.Len(), defaultFilter(c), buf)
-		for i := 0; i < n; i++ {
+		for i := range n {
 			out.Set(i, toHit(buf[i], true))
 		}
 		return n

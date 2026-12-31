@@ -43,7 +43,7 @@ func buildScancodes() map[string]input.Scancode {
 		"ControlRight": input.KeyRCtrl, "ShiftRight": input.KeyRShift, "AltRight": input.KeyRAlt, "MetaRight": input.KeyRGUI,
 		"Digit0": input.Key0, "Numpad0": input.KeyKP0,
 	}
-	for i := 0; i < 26; i++ {
+	for i := range 26 {
 		m["Key"+string(rune('A'+i))] = input.KeyA + input.Scancode(i)
 	}
 	for i := 1; i <= 9; i++ {

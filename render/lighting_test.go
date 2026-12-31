@@ -61,7 +61,7 @@ func lightingFixture(t testing.TB, count, lights int, moving bool) (*Renderer, f
 			t.Fatal(err)
 		}
 	}
-	for i := 0; i < 10; i++ {
+	for range 10 {
 		frame()
 	}
 	return r, frame
@@ -114,7 +114,7 @@ func BenchmarkLightingRender(b *testing.B) {
 func TestUnlitViewsAllocateNoLightingResources(t *testing.T) {
 	r, dev := newTestRenderer(t, 64)
 	draws := testDraws(t, r, 1, 0)
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		f := dev.BeginFrame(1280, 720)
 		r.BeginFrame(f, 1280, 720, 1)
 		vf := r.View(worldView())
@@ -132,7 +132,7 @@ func TestUnlitViewsAllocateNoLightingResources(t *testing.T) {
 func TestLightingDroppedIdentitiesAreUniquePerView(t *testing.T) {
 	r, dev := newTestRenderer(t, 64)
 	var in lighting.Input
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		in.Lights = append(in.Lights, lighting.Light{ID: ids.NodeID{Lo: uint64(i + 1)}, Color: mathx.White, Intensity: 1, Height: 1, Range: 10, Layers: 1})
 	}
 	f := dev.BeginFrame(1280, 720)
@@ -141,7 +141,7 @@ func TestLightingDroppedIdentitiesAreUniquePerView(t *testing.T) {
 	if err := vf.Lighting(&in); err != nil {
 		t.Fatal(err)
 	}
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		vf.lightSet(mathx.AABB2{}, 1)
 	}
 	if r.stats.DroppedLights != 2 || r.stats.DroppedLightAssignments != 10 {

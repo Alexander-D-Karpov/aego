@@ -1581,7 +1581,7 @@ func (a *App) assetView(id ids.AssetID) bool {
 	e, ok := a.opt.Pipeline.Entry(id)
 	if !ok {
 		if builtin, exists := asset.LookupBuiltin(id); exists {
-			e.ID, e.Name, e.Kind = id, builtin.Name, builtin.Kind
+			e.Kind = builtin.Kind
 		} else {
 			return false
 		}

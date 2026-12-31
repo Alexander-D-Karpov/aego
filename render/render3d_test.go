@@ -84,7 +84,7 @@ func TestMeshFrameDoesNotAllocate(t *testing.T) {
 	r, dev := newTestRenderer(t, 64)
 	c := cube(t, dev)
 	draws := make([]mesh.Draw, 0, 2000)
-	for i := 0; i < 2000; i++ {
+	for i := range 2000 {
 		x, z := float32(i%50)-25, -float32(i/50)
 		draws = append(draws, mesh.Draw{Mesh: c, World: mathx.Mat4Translate(mathx.Vec3{X: x, Z: z}), Blend: sprite.BlendOpaque})
 	}
@@ -99,7 +99,7 @@ func TestMeshFrameDoesNotAllocate(t *testing.T) {
 		r.EndFrame()
 		dev.EndFrame()
 	}
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		frame()
 	}
 	if n := testing.AllocsPerRun(10, frame); n != 0 {

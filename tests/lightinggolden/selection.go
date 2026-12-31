@@ -101,7 +101,7 @@ func RunSelection(g *Rig, report *Report) {
 		in := ShadowInput(lighting.Point)
 		d := g.Sprite(g.Unlit)
 		// Other cases used this renderer's lighting outputs. Their bounded cache can survive briefly; it must expire while Unlit itself issues no passes.
-		for frame := 0; frame < 4; frame++ {
+		for range 4 {
 			if _, err := g.Draw(&in, func(v *render.ViewFrame) { v.Sprite(d) }); err != nil {
 				return err
 			}

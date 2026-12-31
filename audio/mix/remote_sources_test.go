@@ -239,7 +239,7 @@ func TestRemoteSourcesStreamPCMAndEOF(t *testing.T) {
 	if err := worker.Accept(sourcePacket(t, client, 3)); err != nil {
 		t.Fatal(err)
 	}
-	for i := 0; i < 20; i++ {
+	for i := range 20 {
 		want, got := make([]float32, 128), make([]float32, 128)
 		reference.Mix(want)
 		if err := worker.Mix(got); err != nil {

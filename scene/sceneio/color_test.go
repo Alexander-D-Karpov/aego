@@ -7,7 +7,7 @@ import (
 )
 
 func TestColorRoundTripIsLossless(t *testing.T) {
-	for v := 0; v < 256; v++ {
+	for v := range 256 {
 		packed := uint32(v)<<24 | uint32(v)<<16 | uint32(v)<<8 | uint32(v)
 		if got := packColor(unpackColor(packed)); got != packed {
 			t.Fatalf("byte %d: %#08x -> %#08x", v, packed, got)

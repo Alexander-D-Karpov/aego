@@ -378,7 +378,7 @@ func (p *Panel) modelPicker(ui *core.Context, field mathx.Rect, h agentui.ModelH
 	}
 	chosen := ""
 	picked := false
-	for i := 0; i < visible; i++ {
+	for i := range visible {
 		m := options[i]
 		label := m.Label
 		if label == "" {

@@ -49,7 +49,7 @@ func BenchmarkSpritesMaterials(b *testing.B) {
 		r.EndFrame()
 		dev.EndFrame()
 	}
-	for i := 0; i < 10; i++ {
+	for range 10 {
 		frame()
 	}
 	if s := r.stats; s.Batches != 3 {

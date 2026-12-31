@@ -14,8 +14,8 @@ import (
 
 func TestNavGridConcurrentQueriesUseIndependentResults(t *testing.T) {
 	g := NewNavGrid2D(DefaultGridSpec(), CellRect{MinX: 0, MinY: 0, MaxX: 7, MaxY: 7})
-	for y := int32(0); y < 8; y++ {
-		for x := int32(0); x < 8; x++ {
+	for y := range int32(8) {
+		for x := range int32(8) {
 			g.SetCell(CellCoord{X: x, Y: y}, true, 1, 0)
 		}
 	}
@@ -69,8 +69,8 @@ func TestNavGridCheapDetourAndStreamingFrontier(t *testing.T) {
 
 func TestNavGridFootprintAndInvalidQuery(t *testing.T) {
 	g := NewNavGrid2D(DefaultGridSpec(), CellRect{MaxX: 4, MaxY: 4})
-	for y := int32(0); y < 5; y++ {
-		for x := int32(0); x < 5; x++ {
+	for y := range int32(5) {
+		for x := range int32(5) {
 			g.SetCell(CellCoord{X: x, Y: y}, true, 1, 1)
 		}
 	}
@@ -160,8 +160,8 @@ func openInWall(x, y int32) bool { return x != 128 || y >= 126 && y <= 129 }
 
 func BenchmarkNavGridHundredQueries(b *testing.B) {
 	g := NewNavGrid2D(DefaultGridSpec(), CellRect{MaxX: 255, MaxY: 255})
-	for y := int32(0); y < 256; y++ {
-		for x := int32(0); x < 256; x++ {
+	for y := range int32(256) {
+		for x := range int32(256) {
 			g.SetCell(CellCoord{X: x, Y: y}, openInWall(x, y), 1, 1)
 		}
 	}
@@ -177,8 +177,8 @@ func BenchmarkTileNavigationHundredQueries(b *testing.B) {
 		{ID: 2},
 	}
 	layer := NewTilemapLayer("ground", DefaultGridSpec())
-	for y := int32(0); y < 256; y++ {
-		for x := int32(0); x < 256; x++ {
+	for y := range int32(256) {
+		for x := range int32(256) {
 			tile := asset.TileID(2)
 			if openInWall(x, y) {
 				tile = 1

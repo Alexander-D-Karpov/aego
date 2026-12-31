@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -77,10 +78,8 @@ func (c *Catalog) moduleLiteral(s string) string {
 		if s == m.ID || strings.HasPrefix(s, m.ID+".") {
 			return m.ID
 		}
-		for _, t := range m.Tokens {
-			if s == t {
-				return m.ID
-			}
+		if slices.Contains(m.Tokens, s) {
+			return m.ID
 		}
 		for _, code := range m.codes {
 			if rest, ok := strings.CutPrefix(s, code); ok && rest != "" && rest[0] >= '0' && rest[0] <= '9' {

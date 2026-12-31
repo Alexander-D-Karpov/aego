@@ -106,7 +106,7 @@ func checkUnknownEffectRoundTrip(t *testing.T, p *project.Project, snap *Snapsho
 	}
 	var id ids.NodeID
 	var want []postfx.Instance
-	for i := 0; i < 2; i++ {
+	for i := range 2 {
 		sc, rep, err := sceneio.Load(src, "scenes/main.aescene", types, res, sceneio.LoadOptions{KeepIDs: true})
 		if err != nil {
 			t.Fatal(err)

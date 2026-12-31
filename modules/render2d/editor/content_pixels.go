@@ -80,7 +80,7 @@ func contentPixels(ed *context.Editor, id ids.AssetID, mode string) (image.Image
 			if a == 0 || (a == 255 && d.Format == gpu.TexSRGBA8) {
 				continue
 			}
-			for j := 0; j < 3; j++ {
+			for j := range 3 {
 				v := float32(row[k+j]) / 255
 				if d.Format == gpu.TexSRGBA8 {
 					v = mathx.SRGBToLinear(v)

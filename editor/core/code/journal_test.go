@@ -52,7 +52,7 @@ func TestMapSpan(t *testing.T) {
 func TestManyEditsFast(t *testing.T) {
 	d := New([]byte(strings.Repeat("\tvar x int = 1 // comment\n", 10000)))
 	start := time.Now()
-	for i := 0; i < 1000; i++ {
+	for range 1000 {
 		d.SetCursor(d.LineStart(5000), false)
 		d.Type("/")
 	}

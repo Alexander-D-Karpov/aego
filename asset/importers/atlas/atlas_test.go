@@ -26,7 +26,7 @@ func member(t *testing.T, w, h int, c mathx.Color) pipeline.GroupMember {
 
 func TestPackNoOverlap(t *testing.T) {
 	var members []pipeline.GroupMember
-	for i := 0; i < 30; i++ {
+	for i := range 30 {
 		members = append(members, member(t, 16+i%8, 16+(i%3)*4, mathx.Color{R: 1, A: 1}))
 	}
 	placements, w, h, err := pack(members, 2)

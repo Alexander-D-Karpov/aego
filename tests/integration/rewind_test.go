@@ -71,7 +71,7 @@ func TestEditorRewindReplaysTheRecording(t *testing.T) {
 		platform.ApplyInput(in, platform.Event{Kind: kind, Key: input.KeyEvent{Scan: k}})
 	}
 	var marks = map[int][32]byte{}
-	for i := 0; i < 200; i++ {
+	for i := range 200 {
 		hold(input.KeyD, i >= 20 && i < 90)
 		hold(input.KeySpace, i >= 60 && i < 64)
 		pc.Tick(1.0 / 60)
@@ -133,7 +133,7 @@ func TestEditorRewindReplaysBreaks(t *testing.T) {
 		}
 		return "", false
 	})
-	for i := 0; i < 40; i++ {
+	for range 40 {
 		pc.Tick(3.0 / 60)
 		if pc.State() == play.Paused {
 			pc.Pause()

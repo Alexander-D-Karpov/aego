@@ -63,7 +63,7 @@ func lookup(sr *schema.Registry, name string) (*schema.TypeDescriptor, error) {
 func newPlugin(ed *context.Editor, sr *schema.Registry) (*plugin, error) {
 	p := &plugin{ed: ed, index: map[issueKey]string{}}
 	var err error
-	for k := components.Kind(0); k < components.KindCount; k++ {
+	for k := range components.KindCount {
 		if p.types[k], err = lookup(sr, components.Names[k]); err != nil {
 			return nil, err
 		}
@@ -85,7 +85,7 @@ func Hook(e *ext.Registry) error {
 	if err != nil {
 		return err
 	}
-	for k := components.Kind(0); k < components.KindCount; k++ {
+	for k := range components.KindCount {
 		name := components.Names[k]
 		if err := e.Gizmo(name, &colliderGizmo{p: p, kind: k, td: p.types[k]}); err != nil {
 			return err

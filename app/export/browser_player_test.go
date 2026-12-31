@@ -64,7 +64,7 @@ func checkWebGame(t *testing.T, root string, r *Report, p *project.Project, game
 }
 
 func logWebChecks(t *testing.T, out []byte) {
-	for _, line := range strings.Split(strings.TrimSpace(string(out)), "\n") {
+	for line := range strings.SplitSeq(strings.TrimSpace(string(out)), "\n") {
 		t.Log(line)
 	}
 }

@@ -167,8 +167,8 @@ func shorts(values ...uint16) []byte {
 
 func checkerboard(size, cell int) []byte {
 	out := make([]byte, size*size*4)
-	for y := 0; y < size; y++ {
-		for x := 0; x < size; x++ {
+	for y := range size {
+		for x := range size {
 			i := (y*size + x) * 4
 			if ((x/cell)+(y/cell))%2 == 0 {
 				out[i], out[i+1], out[i+2] = 0xE8, 0xE4, 0xDC

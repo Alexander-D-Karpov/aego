@@ -33,7 +33,7 @@ func TestToolbarHoverSurvivesSceneInput(t *testing.T) {
 				p.viewMode = Mode3D
 			}
 			in := &input.State{}
-			for i := 0; i < 3; i++ {
+			for i := range 3 {
 				in.BeginFrame()
 				in.ApplyMouseMove(mathx.V2(18, 18), mathx.Vec2{})
 				ui.Time = float64(i) * 0.4

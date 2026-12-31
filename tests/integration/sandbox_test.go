@@ -12,7 +12,7 @@ const laserType = "sandbox.lab.Laser"
 func TestSandboxSettlesAndLaserHits(t *testing.T) {
 	app, _ := openExample(t, "physics-sandbox")
 	d := app.Driver()
-	for i := 0; i < 600; i++ {
+	for range 600 {
 		app.Engine.Step(d)
 	}
 	sim := physics.SimOf(app.Engine.MainWorld())

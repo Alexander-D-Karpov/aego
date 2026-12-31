@@ -99,7 +99,7 @@ func (c *converter) sliceValue(a, b abi.TypeRef, src, dst []vm.Value) bool {
 	nw := c.to.slots(be)
 	n := len(elems) / w
 	out := make([]vm.Value, n*nw)
-	for k := 0; k < n; k++ {
+	for k := range n {
 		if !c.value(ae, be, elems[k*w:(k+1)*w], out[k*nw:(k+1)*nw]) {
 			return false
 		}

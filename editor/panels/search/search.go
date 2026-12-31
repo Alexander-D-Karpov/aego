@@ -346,7 +346,7 @@ func (o *Overlay) Draw(ui *core.Context) {
 	}
 	tabs := ui.Cursor().Next(0)
 	x := tabs.X
-	for t := Tab(0); t < tabCount; t++ {
+	for t := range tabCount {
 		bw := ui.TextSize(tabNames[t].String()).X + 18
 		on := o.tab == t
 		if widgets.ToggleButton(ui, core.IDSeq(o.id, 10+int(t)), mathx.Rect{X: x, Y: tabs.Y, W: bw, H: tabs.H}, tabNames[t].String(), &on) {

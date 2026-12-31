@@ -45,8 +45,8 @@ func TestArtSurfaceEmissionBloomNative(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for y := 0; y < 32; y++ {
-		for x := 0; x < 32; x++ {
+	for y := range 32 {
+		for x := range 32 {
 			if err := edit.SetPixel(info.Cels[0].ID, x, y, art.Paint{Color: art.Color{R: 48, G: 48, B: 48, A: 255}}, nil, false); err != nil {
 				t.Fatal(err)
 			}

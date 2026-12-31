@@ -87,7 +87,7 @@ func TestAtlasLifecycle(t *testing.T) {
 	if atlas.Uploads != 1 || atlas.Pages() != 1 {
 		t.Fatal("unexpected rasterization")
 	}
-	for j := 0; j < MaxPages-1; j++ {
+	for range MaxPages - 1 {
 		page, x, y, err := atlas.place(PageSize, PageSize)
 		if err != nil || x != 0 || y != 0 {
 			t.Fatal(err)

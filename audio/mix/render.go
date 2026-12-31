@@ -449,7 +449,7 @@ func (m *Mixer) renderMemory(v *voice, acc []float32, n int) bool {
 		end = v.le
 	}
 	pcm := v.mem.PCM
-	for f := 0; f < n; f++ {
+	for f := range n {
 		if v.stopping && v.ramp == 0 {
 			return true
 		}
@@ -529,7 +529,7 @@ func (m *Mixer) renderMemoryDirect(v *voice, acc []float32, n int) bool {
 		src := pcm[int(i)*ch : (int(i)+run)*ch]
 		dst := acc[2*f : 2*(f+run)]
 		if ch == 2 {
-			for j := 0; j < run; j++ {
+			for j := range run {
 				dst[2*j] += src[2*j] * g * gl
 				dst[2*j+1] += src[2*j+1] * g * gr
 			}
@@ -728,7 +728,7 @@ func (m *Mixer) sum(out []float32, n int) {
 		}
 		var peak, sq float32
 		var stats BusStats
-		for f := 0; f < n; f++ {
+		for f := range n {
 			if b.ramp > 0 {
 				b.gain += b.delta
 				b.ramp--

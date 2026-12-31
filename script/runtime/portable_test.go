@@ -216,7 +216,7 @@ func TestSnapshotRejectsWrongNodeAndBadSubscriber(t *testing.T) {
 	dst, _ := snapshotRig(t, 1)
 	defer dst.rt.Close()
 	before, _ := dst.ctx.World.StateDigest(rewind.NewHasher(), nil)
-	for n := 0; n < len(raw); n++ {
+	for n := range raw {
 		if _, err := dst.rt.PrepareRestore(raw[:n]); err == nil {
 			t.Fatalf("accepted prefix %d", n)
 		}

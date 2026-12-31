@@ -105,7 +105,7 @@ func (p *plugin) drawScene(c *shape.OverlayCtx) {
 			continue
 		}
 		if o.On(FlagShapes) {
-			for k := components.Kind(0); k < components.KindCount; k++ {
+			for k := range components.KindCount {
 				if !components.Read(s, h, k, &p.col) {
 					continue
 				}

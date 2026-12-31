@@ -23,7 +23,7 @@ func (r *Replay) Available(Config) (string, error) {
 func ReplayTurns(session []byte) [][]byte {
 	var out [][]byte
 	var cur bytes.Buffer
-	for _, line := range bytes.Split(session, []byte("\n")) {
+	for line := range bytes.SplitSeq(session, []byte("\n")) {
 		if len(bytes.TrimSpace(line)) == 0 {
 			continue
 		}
@@ -54,7 +54,7 @@ func (r *Replay) Start(cfg Config) (Conversation, error) {
 // replaySteps decodes the lines of a turn and keeps its text and tool calls; the recorded results are dropped, the calls run again.
 func replaySteps(turn []byte) []Step {
 	var steps []Step
-	for _, line := range bytes.Split(turn, []byte("\n")) {
+	for line := range bytes.SplitSeq(turn, []byte("\n")) {
 		for _, e := range Decode(line) {
 			switch e.Kind {
 			case EvText:

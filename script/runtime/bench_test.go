@@ -77,7 +77,7 @@ func prepare(tb testing.TB, walkers, idle int) *bench {
 	}
 	s := scene.New(types, nil, scene.Options{InitialNodes: walkers + idle + 1})
 	add := func(n int, typ string) {
-		for i := 0; i < n; i++ {
+		for i := range n {
 			h := s.Create(s.Root(), typ+strconv.Itoa(i))
 			sc := scene.Add[scriptcomp.ScriptComponent](s, h)
 			sc.Attachments = append(sc.Attachments, scriptcomp.Attachment{TypeName: typ, Enabled: true})
@@ -101,7 +101,7 @@ func (b *bench) frame() {
 
 func TestUpdateZeroAllocs2k(t *testing.T) {
 	b := prepare(t, 2000, 0)
-	for i := 0; i < 30; i++ {
+	for range 30 {
 		b.frame()
 	}
 	if allocs := testing.AllocsPerRun(50, b.frame); allocs > 0 {
@@ -114,7 +114,7 @@ func TestUpdateZeroAllocs2k(t *testing.T) {
 
 func BenchmarkUpdate2k(bm *testing.B) {
 	b := prepare(bm, 2000, 0)
-	for i := 0; i < 30; i++ {
+	for range 30 {
 		b.frame()
 	}
 	bm.ReportAllocs()
@@ -150,11 +150,11 @@ func TestSparseSchedule(t *testing.T) {
 
 func BenchmarkEmit1k(bm *testing.B) {
 	g := newRig(bm, asyncProgram, 1000)
-	for i := 0; i < 1000; i++ {
+	for i := range 1000 {
 		attach(g.s, "Hub"+strconv.Itoa(i), "game.Hub", schema.PropertyBag{})
 	}
 	g.run(bm)
-	for i := 0; i < 30; i++ {
+	for range 30 {
 		g.frame()
 	}
 	bm.ReportAllocs()

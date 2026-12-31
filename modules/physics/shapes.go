@@ -38,11 +38,11 @@ func newShapeProvider(s *scene.Scene) *shapeProvider {
 	p.drop = s.Events().Subscribe(func(e scene.Event) {
 		switch e.Kind {
 		case scene.EvNodeDestroyed:
-			for kind := components.Kind(0); kind < components.KindCount; kind++ {
+			for kind := range components.KindCount {
 				delete(p.cache, shapeID(e.ID, kind))
 			}
 		case scene.EvComponentRemoved:
-			for kind := components.Kind(0); kind < components.KindCount; kind++ {
+			for kind := range components.KindCount {
 				if e.Type == components.ColliderType(kind) {
 					delete(p.cache, shapeID(e.ID, kind))
 				}
@@ -136,7 +136,7 @@ func (p *shapeProvider) Append(node ids.NodeID, key string, dst *shapes2d.Buffer
 		}
 	}()
 	found := false
-	for kind := components.Kind(0); kind < components.KindCount; kind++ {
+	for kind := range components.KindCount {
 		if key != "" && key != components.Names[kind] {
 			continue
 		}
@@ -219,7 +219,7 @@ func localContour(c *components.Collider, dst []mathx.Vec2) ([]mathx.Vec2, bool,
 		if !finiteShape(c.Radius) || c.Radius <= 0 {
 			return dst, false, errors.New("circle radius must be positive and finite")
 		}
-		for i := 0; i < shapeCurveSegments; i++ {
+		for i := range shapeCurveSegments {
 			a := float64(i) * 2 * math.Pi / shapeCurveSegments
 			dst = append(dst, mathx.Vec2{X: c.Radius * float32(math.Cos(a)), Y: c.Radius * float32(math.Sin(a))})
 		}
@@ -229,7 +229,7 @@ func localContour(c *components.Collider, dst []mathx.Vec2) ([]mathx.Vec2, bool,
 		}
 		half := c.Length*0.5 - c.Radius
 		// Physics capsules extend along local X. Two half-circles include the endpoints of the straight top and bottom segments.
-		for side := 0; side < 2; side++ {
+		for side := range 2 {
 			for i := 0; i <= shapeCurveSegments/2; i++ {
 				a := -math.Pi/2 + float64(side)*math.Pi + float64(i)*2*math.Pi/shapeCurveSegments
 				x := half
@@ -242,7 +242,7 @@ func localContour(c *components.Collider, dst []mathx.Vec2) ([]mathx.Vec2, bool,
 		if half == 0 {
 			// A zero straight section is a circle, not two zero-length seams.
 			dst = dst[:0]
-			for i := 0; i < shapeCurveSegments; i++ {
+			for i := range shapeCurveSegments {
 				a := float64(i) * 2 * math.Pi / shapeCurveSegments
 				dst = append(dst, mathx.Vec2{X: c.Radius * float32(math.Cos(a)), Y: c.Radius * float32(math.Sin(a))})
 			}

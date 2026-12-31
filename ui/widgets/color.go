@@ -51,7 +51,7 @@ func Swatch(c *core.Context, r mathx.Rect, col mathx.Color, mixed bool) {
 	c.Rect(mathx.Rect{X: r.X, Y: r.Y, W: half, H: r.H}, opaque)
 	right := mathx.Rect{X: r.X + half, Y: r.Y, W: r.W - half, H: r.H}
 	cell := r.H / 2
-	for y := 0; y < 2; y++ {
+	for y := range 2 {
 		for x := 0; float32(x)*cell < right.W; x++ {
 			shade := mathx.Color{R: 0.8, G: 0.8, B: 0.8, A: 1}
 			if (x+y)%2 == 1 {

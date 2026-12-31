@@ -54,8 +54,8 @@ func lightingAuthoringWorkflow(t *testing.T, cfg Config) {
 		{"assets/workflow_n.png", color.NRGBA{R: 191, G: 223, B: 223, A: 255}},
 	} {
 		im := image.NewNRGBA(image.Rect(0, 0, 8, 8))
-		for y := 0; y < 8; y++ {
-			for x := 0; x < 8; x++ {
+		for y := range 8 {
+			for x := range 8 {
 				im.SetNRGBA(x, y, entry.color)
 			}
 		}

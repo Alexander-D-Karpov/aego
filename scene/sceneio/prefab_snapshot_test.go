@@ -24,7 +24,7 @@ func TestPrefabSnapshotRetainsIndependentNestedOrphanProperties(t *testing.T) {
 	pi.Orphans.AddNodes = []prefab.NodeAdd{{Node: added}}
 	s.Flush()
 	key := s.Capture(nil)
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		pi, _ = scene.Get[PrefabInstance](s, h)
 		pi.Orphans.Props[0].Value.List[0].Cv.Keys[0].V = 99
 		pi.Orphans.AddComps[0].Comp.Fields[0].Value.List[0].Cv.Keys[0].V = 99

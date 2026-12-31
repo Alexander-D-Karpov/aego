@@ -508,8 +508,8 @@ func (w *World) SetBodyFilter(h BodyHandle, layer uint8, mask uint32) error {
 }
 
 func (w *World) SetLayerMatrix(m [32]uint32) error {
-	for i := 0; i < 32; i++ {
-		for j := 0; j < 32; j++ {
+	for i := range 32 {
+		for j := range 32 {
 			if (m[i]>>j)&1 != (m[j]>>i)&1 {
 				return bad("layer matrix is not symmetric at %d,%d", i, j)
 			}

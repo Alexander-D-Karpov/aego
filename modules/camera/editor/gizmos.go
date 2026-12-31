@@ -66,7 +66,7 @@ func (g *rectGizmo) Draw(c *gizmo.DrawCtx) {
 	}
 	m := g.matrix(s, h)
 	pts := gizmo.RectHandles(r)
-	for i := 0; i < 4; i++ {
+	for i := range 4 {
 		c.Line(m.Apply(pts[i]), m.Apply(pts[(i+1)%4]), g.col)
 	}
 	for i, pt := range pts {

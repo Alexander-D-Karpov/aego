@@ -11,7 +11,7 @@ import (
 func TestSurfaceChannelsPreserveSixUserBindingsAndRejectAmbiguity(t *testing.T) {
 	base := "#pragma aego abi 1\n#pragma domain sprite\n#pragma lighting forward2d\n#pragma material\n%s#pragma end\nvoid fragment(){aego_out=vec4(1.0);}\n"
 	params := "uniform sampler2D Normal; // @normal\nuniform sampler2D Emission; // @emission\n"
-	for i := 0; i < 6; i++ {
+	for i := range 6 {
 		params += fmt.Sprintf("uniform sampler2D User%d;\n", i)
 	}
 	u, diags := Parse([]byte(fmt.Sprintf(base, params)), "surface.aeshader", nil)
@@ -21,7 +21,7 @@ func TestSurfaceChannelsPreserveSixUserBindingsAndRejectAmbiguity(t *testing.T) 
 	if u.Features&shader.FeatureSurfaceChannels == 0 || u.Params[0].Slot != shader.TexNormal || u.Params[1].Slot != shader.TexEmission {
 		t.Fatal("surface resources missing from ABI")
 	}
-	for i := 0; i < 6; i++ {
+	for i := range 6 {
 		if u.Params[i+2].Slot != shader.TexUser+i {
 			t.Fatal("user sampler budget was reduced")
 		}

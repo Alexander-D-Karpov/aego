@@ -39,7 +39,7 @@ func checkKernelImports(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, p := range strings.Split(string(out), "\n") {
+	for p := range strings.SplitSeq(string(out), "\n") {
 		if strings.HasPrefix(p, "go.akarpov.ru/aego/modules/") {
 			t.Errorf("kernel or editor reaches %s", p)
 		}

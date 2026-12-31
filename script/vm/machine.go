@@ -361,10 +361,7 @@ func (m *Machine) Stats() Stats {
 }
 
 func (m *Machine) grow(n int) {
-	size := 2 * len(m.stack)
-	if size < n {
-		size = n
-	}
+	size := max(2*len(m.stack), n)
 	s := make([]Value, size)
 	copy(s, m.stack)
 	m.stack = s
@@ -444,8 +441,7 @@ func (m *Machine) trap(top, pc int, code, msg string) {
 }
 
 func (m *Machine) trapErr(top, pc int, err error) {
-	var fl *Fault
-	if errors.As(err, &fl) {
+	if fl, ok := errors.AsType[*Fault](err); ok {
 		// A host can return the exact fault raised in its callback, with the original script stack.
 		if fl != nil && m.callbackFault == fl {
 			m.fault, m.callbackFault = fl, nil

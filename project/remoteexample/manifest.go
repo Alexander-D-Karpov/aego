@@ -112,7 +112,7 @@ func engineVersion(v string) ([3]uint64, bool, error) {
 	coreAndPre, build, hasBuild := strings.Cut(v, "+")
 	core, pre, hasPre := strings.Cut(coreAndPre, "-")
 	validIdentifiers := func(value string, numericNoLeadingZero bool) bool {
-		for _, id := range strings.Split(value, ".") {
+		for id := range strings.SplitSeq(value, ".") {
 			if !versionIdentifierRE.MatchString(id) {
 				return false
 			}
@@ -195,7 +195,7 @@ func httpsURL(raw string) (*url.URL, error) {
 		if len(host) > 253 || strings.HasSuffix(u.Host, ":") {
 			return nil, fmt.Errorf("invalid HTTPS hostname")
 		}
-		for _, label := range strings.Split(host, ".") {
+		for label := range strings.SplitSeq(host, ".") {
 			if len(label) == 0 || len(label) > 63 || label[0] == '-' || label[len(label)-1] == '-' {
 				return nil, fmt.Errorf("invalid HTTPS hostname")
 			}

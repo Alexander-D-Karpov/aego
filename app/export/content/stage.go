@@ -200,7 +200,7 @@ func (out *Result) reconstruct(ctx context.Context, stage, base *os.Root, src re
 		length = st.Size()
 	} else if os.IsNotExist(err) {
 		flags |= os.O_CREATE | os.O_EXCL
-	} else if err != nil {
+	} else {
 		return err
 	}
 	f, err := stage.OpenFile(obj.Path, flags, 0600)

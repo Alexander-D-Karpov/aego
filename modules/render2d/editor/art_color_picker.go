@@ -131,7 +131,7 @@ func (p *artPanel) alphaPicker(ui *core.Context) {
 	}
 	// Subpixel-width UI sprites can disappear on narrow tracks.
 	steps := max(2, min(64, int(bar.W)))
-	for i := 0; i < steps; i++ {
+	for i := range steps {
 		x0, x1 := bar.X+bar.W*float32(i)/float32(steps), bar.X+bar.W*float32(i+1)/float32(steps)
 		color := v.color
 		color.A = float32(i) / float32(steps-1)
@@ -180,8 +180,8 @@ func (p *artPanel) colorPicker(ui *core.Context) {
 	}
 	// The existing UI renderer has no gradient primitive.
 	const steps = 20
-	for y := 0; y < steps; y++ {
-		for x := 0; x < steps; x++ {
+	for y := range steps {
+		for x := range steps {
 			x0, x1 := sv.X+sv.W*float32(x)/steps, sv.X+sv.W*float32(x+1)/steps
 			y0, y1 := sv.Y+sv.H*float32(y)/steps, sv.Y+sv.H*float32(y+1)/steps
 			col := artHSVColor(hue, float32(x)/(steps-1), 1-float32(y)/(steps-1), 255)

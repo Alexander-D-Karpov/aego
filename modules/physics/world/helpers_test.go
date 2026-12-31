@@ -69,7 +69,7 @@ func groundBox(t testing.TB, w *World, mod func(*ShapeDef)) BodyHandle {
 }
 
 func run(w *World, n int) {
-	for i := 0; i < n; i++ {
+	for range n {
 		w.Step(dt)
 	}
 }

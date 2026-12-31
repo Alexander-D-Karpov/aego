@@ -480,9 +480,7 @@ func (c *codexConv) send(text, document string, revision uint64, pngs [][]byte) 
 	c.turnCtx, c.turnStop = context.WithCancel(c.ctx)
 	tctx := c.turnCtx
 	c.started = time.Now()
-	c.work.Add(1)
-	go func() {
-		defer c.work.Done()
+	c.work.Go(func() {
 		select {
 		case <-c.ready:
 		case <-tctx.Done():
@@ -538,7 +536,7 @@ func (c *codexConv) send(text, document string, revision uint64, pngs [][]byte) 
 			return
 		}
 		c.setTurn(gen, result.Turn.ID)
-	}()
+	})
 	return nil
 }
 
@@ -590,9 +588,7 @@ func (c *codexConv) Cancel() {
 		c.turnStop()
 		c.interruptLocked()
 		gen := c.gen
-		c.work.Add(1)
-		go func() {
-			defer c.work.Done()
+		c.work.Go(func() {
 			timer := time.NewTimer(3 * time.Second)
 			defer timer.Stop()
 			select {
@@ -603,7 +599,7 @@ func (c *codexConv) Cancel() {
 					c.Close()
 				}
 			}
-		}()
+		})
 	}
 	c.mu.Unlock()
 }
@@ -615,9 +611,7 @@ func (c *codexConv) interruptLocked() {
 	}
 	c.sentStop = true
 	thread, turn, gen := c.thread, c.turn, c.gen
-	c.work.Add(1)
-	go func() {
-		defer c.work.Done()
+	c.work.Go(func() {
 		ctx, cancel := context.WithTimeout(c.ctx, 3*time.Second)
 		defer cancel()
 		if _, err := c.request(ctx, "turn/interrupt", map[string]string{"threadId": thread, "turnId": turn}); err != nil {
@@ -629,7 +623,7 @@ func (c *codexConv) interruptLocked() {
 				c.Close()
 			}
 		}
-	}()
+	})
 }
 
 func (c *codexConv) Close() error {

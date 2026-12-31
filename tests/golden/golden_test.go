@@ -216,7 +216,7 @@ func cases(t *testing.T, r *render.Renderer) []testCase {
 	return []testCase{
 		{"alpha", 0, func(r *render.Renderer, tgt gpu.TextureHandle) {
 			f := r.View(targetView(tgt, black))
-			for i := 0; i < 3; i++ {
+			for i := range 3 {
 				f.Sprite(sprite.Draw{
 					Region:   solid,
 					Position: mathx.Vec2{X: float32(i)*0.6 - 0.6},
@@ -230,7 +230,7 @@ func cases(t *testing.T, r *render.Renderer) []testCase {
 		}},
 		{"rotation", 4, func(r *render.Renderer, tgt gpu.TextureHandle) {
 			f := r.View(targetView(tgt, black))
-			for i := 0; i < 6; i++ {
+			for i := range 6 {
 				f.Sprite(sprite.Draw{
 					Region:   atlas,
 					Position: mathx.Vec2{X: float32(i%3)*2 - 2, Y: float32(i/3)*2 - 1},
@@ -261,7 +261,7 @@ func cases(t *testing.T, r *render.Renderer) []testCase {
 		}},
 		{"atlas", 0, func(r *render.Renderer, tgt gpu.TextureHandle) {
 			f := r.View(targetView(tgt, black))
-			for i := 0; i < 4; i++ {
+			for i := range 4 {
 				f.Sprite(sprite.Draw{
 					Region:   atlas.Grid(2, 2, i),
 					Position: mathx.Vec2{X: float32(i%2)*2 - 1, Y: float32(i/2)*2 - 1},
@@ -287,7 +287,7 @@ func cases(t *testing.T, r *render.Renderer) []testCase {
 		}},
 		{"srgb", 4, func(r *render.Renderer, tgt gpu.TextureHandle) {
 			f := r.View(targetView(tgt, black))
-			for i := 0; i < 8; i++ {
+			for i := range 8 {
 				g := float32(i) / 7
 				f.Sprite(sprite.Draw{
 					Region:   solid,
@@ -340,8 +340,8 @@ func buildAtlas(t *testing.T, r *render.Renderer) texture.Region {
 		mathx.ColorRGB8(0x8A, 0xC9, 0x52),
 		mathx.ColorRGB8(0xC9, 0x52, 0x8A),
 	}
-	for y := 0; y < 64; y++ {
-		for x := 0; x < 64; x++ {
+	for y := range 64 {
+		for x := range 64 {
 			cell := (x/32)%2 + ((y/32)%2)*2
 			c := colors[cell]
 			if (x/4+y/4)%2 == 0 {

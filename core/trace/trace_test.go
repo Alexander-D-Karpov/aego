@@ -39,7 +39,7 @@ func TestRingKeepsNewest(t *testing.T) {
 	tr := New(Options{Frames: 4, Events: 8})
 	tr.SetEnabled(true)
 	z := tr.Zone("z")
-	for i := 0; i < 10; i++ {
+	for range 10 {
 		record(tr, z, z)
 	}
 	if tr.Frames() != 3 {

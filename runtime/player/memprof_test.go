@@ -5,10 +5,10 @@ import "testing"
 func TestProfileRetainsEveryFrameSite(t *testing.T) {
 	for _, count := range []int{0, 1, siteTop, siteTop + 6} {
 		var report AllocReport
-		for i := 0; i < siteTop+1; i++ {
+		for range siteTop + 1 {
 			report.Sites = append(report.Sites, AllocSite{Objects: 100})
 		}
-		for i := 0; i < count; i++ {
+		for i := range count {
 			report.Sites = append(report.Sites, AllocSite{InFrame: true, Objects: 1, Truncated: i%2 == 0})
 			report.FrameObjects++
 		}

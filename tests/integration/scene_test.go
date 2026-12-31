@@ -125,7 +125,7 @@ func TestNativeComponentDrivesTheScene(t *testing.T) {
 			before := app.Scene.Local(player).Rotation
 
 			driver := app.Driver()
-			for i := 0; i < frames; i++ {
+			for i := range frames {
 				if !app.Engine.Step(driver) {
 					t.Fatalf("engine stopped at frame %d: %v", i, app.Engine.Err())
 				}
@@ -186,7 +186,7 @@ func TestCamerasProduceViews(t *testing.T) {
 	defer app.Close()
 
 	driver := app.Driver()
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		app.Engine.Step(driver)
 	}
 	if st := app.Runner.Stats(); st.Views != 1 {
@@ -207,7 +207,7 @@ func TestNoAllocationsPerFrameWithScene(t *testing.T) {
 	defer app.Close()
 
 	driver := app.Driver()
-	for i := 0; i < 60; i++ {
+	for range 60 {
 		app.Engine.Step(driver)
 	}
 	allocs := testing.AllocsPerRun(240, func() {

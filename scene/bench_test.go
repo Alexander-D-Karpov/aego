@@ -11,9 +11,9 @@ func buildScene(b *testing.B, parents, children int) (*Scene, []NodeHandle) {
 	b.Helper()
 	s := New(newTypes(b), nil, Options{InitialNodes: parents * (children + 1)})
 	var leaves []NodeHandle
-	for i := 0; i < parents; i++ {
+	for i := range parents {
 		p := s.Create(s.Root(), "p")
-		for j := 0; j < children; j++ {
+		for j := range children {
 			c := s.Create(p, "c")
 			sr := Add[Velocity](s, c)
 			sr.Value = mathx.Vec2{X: float32(i), Y: float32(j)}

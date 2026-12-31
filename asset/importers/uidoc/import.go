@@ -3,6 +3,7 @@ package uidoc
 
 import (
 	"fmt"
+	"slices"
 
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/pipeline"
@@ -29,10 +30,8 @@ func (Importer) Import(ctx *pipeline.ImportContext) (*pipeline.Result, error) {
 	if err != nil {
 		return nil, err
 	}
-	for _, dep := range d.Dependencies {
-		if dep == ctx.ID {
-			return nil, fmt.Errorf("%s: UI document references itself", ctx.Path)
-		}
+	if slices.Contains(d.Dependencies, ctx.ID) {
+		return nil, fmt.Errorf("%s: UI document references itself", ctx.Path)
 	}
 	data := d.Binary()
 	if len(data) > uidoc.MaxArtifact {

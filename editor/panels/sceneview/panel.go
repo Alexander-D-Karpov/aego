@@ -1041,7 +1041,7 @@ func (p *Panel) drawAgent(s *scene.Scene, dbg *debug.Draw, th *core.Theme) {
 			if q, ok := Quad(s, sh, h); ok {
 				pad := p.space.PxToWorld(3)
 				c := q[0].Add(q[2]).Scale(0.5)
-				for i := 0; i < 4; i++ {
+				for i := range 4 {
 					a := q[i].Add(q[i].Sub(c).Normalized().Scale(pad))
 					b := q[(i+1)%4].Add(q[(i+1)%4].Sub(c).Normalized().Scale(pad))
 					dbg.Line(a, b, th.Agent.Presence)
@@ -1055,7 +1055,7 @@ func (p *Panel) drawAgent(s *scene.Scene, dbg *debug.Draw, th *core.Theme) {
 			col.A *= a
 			g := f.Ghost
 			c := [4]mathx.Vec2{{X: g.X, Y: g.Y}, {X: g.X + g.W, Y: g.Y}, {X: g.X + g.W, Y: g.Y + g.H}, {X: g.X, Y: g.Y + g.H}}
-			for i := 0; i < 4; i++ {
+			for i := range 4 {
 				dbg.Line(c[i], c[(i+1)%4], col)
 			}
 			dbg.Line(c[0], c[2], col)
@@ -1087,7 +1087,7 @@ func (p *Panel) drawSelection(s *scene.Scene, dbg *debug.Draw, th *core.Theme) {
 			continue
 		}
 		if q, ok := Quad(s, sh, h); ok {
-			for i := 0; i < 4; i++ {
+			for i := range 4 {
 				dbg.Line(q[i], q[(i+1)%4], th.Accent)
 			}
 			continue

@@ -155,7 +155,7 @@ func Parse(s string) (TypeRef, bool) {
 	case s == "Curve":
 		return T(Curve), true
 	}
-	for k := Void; k < Enum; k++ {
+	for k := range Enum {
 		if kindNames[k] == s && k != AssetRef && k != ComponentRef {
 			return T(k), true
 		}

@@ -42,7 +42,7 @@ func TestCodeHistoryScenario(t *testing.T) {
 			}
 			pc.SetCapture(true, mathx.Vec2{}, mathx.Vec2{X: 800, Y: 600})
 			in := s.Host.Engine.Input()
-			for i := 0; i < 20; i++ {
+			for i := range 20 {
 				in.BeginFrame()
 				if i == 4 || i == 5 {
 					kind := platform.EvKeyDown
@@ -77,7 +77,7 @@ func TestCodeHistoryScenario(t *testing.T) {
 				t.Fatal("saved outside timeline")
 			}
 			pc.Pause()
-			for i := 0; i < 14; i++ {
+			for range 14 {
 				in.BeginFrame()
 				pc.Tick(2.0 / 60)
 			}

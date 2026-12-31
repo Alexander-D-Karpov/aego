@@ -228,7 +228,7 @@ func TestScriptSelf(t *testing.T) {
 	}
 	self := []vm.Value{{A: 1}, {A: sd.Fields[0].Default.A}}
 	upd := lm.Funcs[sd.Update]
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		if _, fl := m.Call(upd, self, []vm.Value{vm.Float(0.016)}); fl != nil {
 			t.Fatal(fl)
 		}
@@ -340,7 +340,7 @@ func TestInterfaceHashAndCacheKey(t *testing.T) {
 func TestRegisterLimit(t *testing.T) {
 	var b strings.Builder
 	b.WriteString("package t\nfunc Big() int {\n")
-	for i := 0; i < 300; i++ {
+	for i := range 300 {
 		b.WriteString("\tvar v" + strconv.Itoa(i) + " int\n")
 	}
 	b.WriteString("\treturn v0\n}\n")
@@ -354,7 +354,7 @@ func TestRegisterLimit(t *testing.T) {
 func TestSliceTooWide(t *testing.T) {
 	var b strings.Builder
 	b.WriteString("package t\ntype W struct {\n")
-	for i := 0; i < 33; i++ {
+	for i := range 33 {
 		b.WriteString("\tF" + strconv.Itoa(i) + " int\n")
 	}
 	b.WriteString("}\nfunc F() int {\n\ts := []W{}\n\treturn len(s)\n}\n")

@@ -159,7 +159,7 @@ func TestArtTimelineDeleteFrameButtonUsesSharedHistory(t *testing.T) {
 					ui.Theme = theme.Editor()
 				}
 				area.W = width
-				for i := 0; i < 2; i++ {
+				for i := range 2 {
 					if _, err := model.Execute(stdctx.Background(), art.Operation{Kind: "add-frame", DurationMS: 100 + i}); err != nil {
 						t.Fatal(err)
 					}

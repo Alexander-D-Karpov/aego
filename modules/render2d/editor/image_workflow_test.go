@@ -59,8 +59,8 @@ func imageAuthoringFixture(t *testing.T) *imageFixture {
 		id         ids.AssetID
 	}{{"surface.png", "color", f.albedo}, {"surface_n.png", "normal", f.normal}, {"surface_height.png", "height", f.height}} {
 		img := image.NewNRGBA(image.Rect(0, 0, 8, 8))
-		for y := 0; y < 8; y++ {
-			for x := 0; x < 8; x++ {
+		for y := range 8 {
+			for x := range 8 {
 				c := color.NRGBA{R: 200, G: 120, B: 80, A: 200}
 				if a.role == "normal" {
 					c = color.NRGBA{R: 128, G: 128, B: 255, A: 17}
@@ -498,8 +498,8 @@ func TestImagePendingCandidateRejectsChangedSourceBeforeWatcherRevision(t *testi
 		t.Fatal(err)
 	}
 	img := image.NewNRGBA(image.Rect(0, 0, 8, 8))
-	for y := 0; y < 8; y++ {
-		for x := 0; x < 8; x++ {
+	for y := range 8 {
+		for x := range 8 {
 			img.SetNRGBA(x, y, color.NRGBA{R: 64, A: 255})
 		}
 	}

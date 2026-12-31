@@ -23,7 +23,7 @@ func attrs() []Attrib {
 func TestSlotBoundOncePerKey(t *testing.T) {
 	m := &mockVertexAPI{}
 	var b VertexBinding
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		if !b.BindSlot(m, 0, Key{Index: 5, Gen: 1}, 42, 0, attrs()) {
 			t.Fatal("bind failed")
 		}

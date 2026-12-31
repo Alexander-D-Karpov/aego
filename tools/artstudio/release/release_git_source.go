@@ -66,7 +66,7 @@ func verifyReleaseSource(root, commit string) error {
 	if err != nil {
 		return err
 	}
-	for _, item := range bytes.Split(flags, []byte{0}) {
+	for item := range bytes.SplitSeq(flags, []byte{0}) {
 		if len(item) != 0 && (len(item) < 3 || item[0] != 'H' || item[1] != ' ') {
 			return fmt.Errorf("release source index contains hidden or unsupported entries")
 		}
@@ -100,7 +100,7 @@ func verifyReleaseSource(root, commit string) error {
 	}
 	var blobs []releaseGitBlob
 	seen := make(map[string]bool)
-	for _, raw := range bytes.Split(tree, []byte{0}) {
+	for raw := range bytes.SplitSeq(tree, []byte{0}) {
 		if len(raw) == 0 {
 			continue
 		}

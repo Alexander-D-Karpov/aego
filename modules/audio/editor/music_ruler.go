@@ -25,7 +25,7 @@ func eachVisibleBeat(d audioedit.Document, start, end int64, r mathx.Rect, draw 
 		stride *= 2
 	}
 	n -= n % stride
-	for i := int64(0); i < 512; i++ {
+	for i := range int64(512) {
 		beat := n + i*stride
 		frame, ok := d.BeatFrame(beat)
 		if !ok || frame < start {

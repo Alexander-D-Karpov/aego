@@ -307,8 +307,8 @@ func TestArtExtendedToolsNative(t *testing.T) {
 	if model.History.Cursor() != cursor+1 || bytes.Equal(before.Pix, after.Pix) {
 		t.Fatal("native flip did not make one visible reversible change")
 	}
-	for y := 0; y < 16; y++ {
-		for x := 0; x < 16; x++ {
+	for y := range 16 {
+		for x := range 16 {
 			if before.NRGBAAt(x, y) != after.NRGBAAt(15-x, y) {
 				t.Fatal("native horizontal flip has wrong pixels")
 			}

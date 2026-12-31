@@ -30,7 +30,7 @@ func TestEditorProfilerPlay(t *testing.T) {
 		widgets.LabelDim(env.ui, "broad 0.21   narrow 0.35   solve 0.62   integrate 0.08 ms")
 	}}}
 	p := profiler.New(profiler.Deps{Sections: func() []context.ProfilerSection { return secs }, Memory: fixedMemory})
-	for i := 0; i < 120; i++ {
+	for i := range 120 {
 		w := float64(i%30) / 30
 		f := &stats.Frame{FrameTime: 1.0 / 60, UpdateTime: 0.003 + 0.002*w, RenderTime: 0.005 + 0.001*w, AllocBytes: uint64(4096 * (i % 4))}
 		rs := render.Stats{DrawCalls: 14, Visible: 320, MaterialCount: 3, MaterialPrograms: 4, MaterialVariants: 4, FrameUBOBytes: 16, ViewUBOBytes: 224, MaterialUBOBytes: 64, MaterialLaneBytes: 2048, PipelineSwitches: 5, MaterialBreaks: 2, TextureBreaks: 1, PipelineBreaks: 3, MaterialReloadGenerations: 7}
@@ -58,7 +58,7 @@ func TestProfilerGolden(t *testing.T) {
 		Instances: 3, Update: 2, Fixed: 1, Instructions: 12000, HostCalls: 340, HeapBytes: 96 << 10,
 		Types: []context.ScriptTypeStats{{Name: "mygame.player.PlayerController", Instances: 1, Calls: 120, Time: 300 * time.Microsecond}},
 	}
-	for i := 0; i < 160; i++ {
+	for i := range 160 {
 		k := float64(i%17) / 17
 		f := &stats.Frame{FrameTime: 0.012 + 0.006*k, UpdateTime: 0.004 + 0.002*k, RenderTime: 0.006, AllocBytes: uint64(20<<10 + i*64)}
 		g := play.Stats{Update: 0.002 + 0.001*k, Render: 0.003, Nodes: 9, Sprites: 7, Scale: 1}

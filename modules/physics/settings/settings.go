@@ -201,8 +201,8 @@ func (p *Project) Matrix() [MaxLayers]uint32 {
 		}
 		m[a] = row
 	}
-	for i := 0; i < MaxLayers; i++ {
-		for j := 0; j < MaxLayers; j++ {
+	for i := range MaxLayers {
+		for j := range MaxLayers {
 			if (m[i]>>j)&1 == 0 {
 				m[j] &^= 1 << i
 			}

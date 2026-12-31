@@ -177,7 +177,7 @@ func TestLinkedSourcePromptNativeLayout(t *testing.T) {
 			}
 			lines := widgets.WrapLines(ui, q.Message, body.W)
 			seen := map[string]bool{}
-			for attempt := 0; attempt < 30; attempt++ {
+			for range 30 {
 				for _, line := range lines {
 					for _, item := range s.App.UIList().TestDrawnItems(screen, ui.Font(), line, 0, 0) {
 						if item.Text == line && item.Clip == body && inside(item) {

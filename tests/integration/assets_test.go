@@ -23,7 +23,7 @@ func TestAtlasGroupProducesOnePage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for i := 0; i < 30; i++ {
+	for i := range 30 {
 		name := filepath.Join(p.AssetsDir(), "sprite"+itoa(i)+".png")
 		if err := os.WriteFile(name, testPNG(t, 16+i%8, 16), 0o644); err != nil {
 			t.Fatal(err)
@@ -102,8 +102,8 @@ func itoa(i int) string {
 func testPNG(t *testing.T, w, h int) []byte {
 	t.Helper()
 	img := image.NewNRGBA(image.Rect(0, 0, w, h))
-	for y := 0; y < h; y++ {
-		for x := 0; x < w; x++ {
+	for y := range h {
+		for x := range w {
 			img.SetNRGBA(x, y, color.NRGBA{R: uint8(x * 8), G: uint8(y * 8), B: 0x40, A: 255})
 		}
 	}

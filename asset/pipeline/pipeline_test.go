@@ -328,7 +328,7 @@ func TestWatchCoalesces(t *testing.T) {
 	}
 	defer stop()
 
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		write(t, p, "assets/a.txt", "change"+string(rune('0'+i)))
 		time.Sleep(20 * time.Millisecond)
 	}

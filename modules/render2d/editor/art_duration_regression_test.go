@@ -89,7 +89,7 @@ func artDurationToolbar(ui *core.Context, area mathx.Rect) mathx.Rect {
 func TestArtTimelineArrowsSelectFramesWithoutChangingHistory(t *testing.T) {
 	panel, state, draw, area := artDurationFixture(t)
 	model, session := panel.model, panel.model.Session
-	for i := 0; i < 8; i++ {
+	for i := range 8 {
 		if _, err := model.Execute(stdctx.Background(), art.Operation{Kind: "add-frame", DurationMS: 100 + i}); err != nil {
 			t.Fatal(err)
 		}

@@ -52,7 +52,7 @@ func isEngineRoot(dir string) bool {
 	if err != nil {
 		return false
 	}
-	for _, line := range strings.Split(string(data), "\n") {
+	for line := range strings.SplitSeq(string(data), "\n") {
 		if strings.TrimSpace(line) == "module go.akarpov.ru/aego" {
 			return true
 		}
@@ -215,8 +215,7 @@ func CheckAssetsWithCodes(p *project.Project, imps *pipeline.ImporterRegistry, m
 	}
 	var failed []failure
 	for id, ierr := range batch.Failed {
-		var ce *scriptimp.CompileError
-		if errors.As(ierr, &ce) {
+		if _, ok := errors.AsType[*scriptimp.CompileError](ierr); ok {
 			continue
 		}
 		path, ok := pl.PathOf(id)

@@ -1,6 +1,8 @@
 package sceneio
 
 import (
+	"slices"
+
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/core/errs"
 	"go.akarpov.ru/aego/core/ids"
@@ -140,12 +142,7 @@ func (lib *Library) DependsOn(id ids.AssetID, changed map[ids.AssetID]bool) bool
 			}
 			return false
 		}
-		for _, c := range n.Children {
-			if walk(c) {
-				return true
-			}
-		}
-		return false
+		return slices.ContainsFunc(n.Children, walk)
 	}
 	return visit(id)
 }

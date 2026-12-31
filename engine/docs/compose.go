@@ -30,7 +30,7 @@ func (r *Registry) compose(b *strings.Builder, i, depth int) {
 }
 
 func titled(md string) bool {
-	for _, l := range strings.Split(md, "\n") {
+	for l := range strings.SplitSeq(md, "\n") {
 		if strings.TrimSpace(l) == "" {
 			continue
 		}

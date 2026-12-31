@@ -258,7 +258,7 @@ func validSourcePath(sourcePath string) error {
 	if !fs.ValidPath(sourcePath) || !filepath.IsLocal(sourcePath) || strings.ContainsAny(sourcePath, "\\:#") {
 		return errors.New("invalid audio source path")
 	}
-	for _, part := range strings.Split(sourcePath, "/") {
+	for part := range strings.SplitSeq(sourcePath, "/") {
 		if strings.HasPrefix(part, ".") {
 			return errors.New("hidden audio source path")
 		}

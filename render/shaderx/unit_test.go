@@ -197,7 +197,7 @@ func TestDiagnostics(t *testing.T) {
 
 func textures(n int) string {
 	var b strings.Builder
-	for i := 0; i < n; i++ {
+	for i := range n {
 		fmt.Fprintf(&b, "uniform sampler2D T%d;\n", i)
 	}
 	return b.String()
@@ -205,7 +205,7 @@ func textures(n int) string {
 
 func TestIncludes(t *testing.T) {
 	chain := map[string]string{}
-	for i := 0; i < 9; i++ {
+	for i := range 9 {
 		chain[fmt.Sprintf("d%d.glsl", i)] = fmt.Sprintf("#include \"d%d.glsl\"\n", i+1)
 	}
 	chain["d9.glsl"] = "float deep() { return 1.0; }\n"

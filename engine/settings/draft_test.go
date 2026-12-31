@@ -53,7 +53,7 @@ func TestDisplayConfirmationNeverSavesTrial(t *testing.T) {
 	saves := 0
 	s.SetPersist(func([]byte) error { saves++; return errors.New("full") })
 	d := s.Edit()
-	for i := 0; i < 2; i++ {
+	for i := range 2 {
 		d.Revert()
 		if d.Set(k, schema.Float64(.4)) != nil || d.Apply() != nil || s.Float(k) != .4 {
 			t.Fatal("did not start trial")

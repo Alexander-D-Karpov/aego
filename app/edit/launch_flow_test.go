@@ -37,7 +37,7 @@ func TestLauncherCreatesAndOpens(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer s.Close()
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		s.Step()
 	}
 	if s.App.Context().Docs.Active() == nil {

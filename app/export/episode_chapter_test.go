@@ -71,7 +71,7 @@ func removeNightWatch(t *testing.T, p *project.Project, extra ...string) {
 	}
 	const yard = "scenes/yard.aescene"
 	var lines [][]byte
-	for _, line := range bytes.Split(readEpisodeFile(t, p.Root, yard), []byte("\n")) {
+	for line := range bytes.SplitSeq(readEpisodeFile(t, p.Root, yard), []byte("\n")) {
 		if !bytes.Contains(line, []byte("tiles.SceneInstance")) {
 			lines = append(lines, line)
 		}

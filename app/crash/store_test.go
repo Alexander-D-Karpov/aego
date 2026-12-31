@@ -21,7 +21,7 @@ func TestConcurrentReports(t *testing.T) {
 	dir := t.TempDir()
 	now := time.Now()
 	var wg sync.WaitGroup
-	for i := 0; i < 6; i++ {
+	for range 6 {
 		wg.Go(func() {
 			if _, err := publish(Bundle{Dir: dir, Kind: "panic", Stack: []byte("stack")}, now, storeFile); err != nil {
 				t.Error(err)

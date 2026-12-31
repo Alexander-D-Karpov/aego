@@ -226,7 +226,7 @@ func Draw3(op Op3, c *DrawCtx3) {
 	f := c.Frame
 	o := f.Pivot
 	l := f.Length()
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		a := f.Axis(i)
 		col := c.tint(axisParts[i], c.axisColor(i))
 		end := o.Add(a.Scale(l))
@@ -242,7 +242,7 @@ func Draw3(op Op3, c *DrawCtx3) {
 		}
 	}
 	if op == Translate3 {
-		for n := 0; n < 3; n++ {
+		for n := range 3 {
 			c.square(o, f.Axis((n+1)%3), f.Axis((n+2)%3), l, c.tint(planeParts[n], c.axisColor(n)))
 		}
 	}
@@ -302,7 +302,7 @@ func Hit3(op Op3, f Frame3, ray mathx.Ray3) Part3 {
 			best, bestT = p, t
 		}
 	}
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		a := f.Axis(i)
 		if op == Rotate3 {
 			if t, ok := ray.HitPlane(o, a); ok && mathx.Abs(ray.At(t).Sub(o).Len()-l) < tol {
@@ -315,7 +315,7 @@ func Hit3(op Op3, f Frame3, ray mathx.Ray3) Part3 {
 		}
 	}
 	if op == Translate3 {
-		for n := 0; n < 3; n++ {
+		for n := range 3 {
 			t, ok := ray.HitPlane(o, f.Axis(n))
 			if !ok {
 				continue

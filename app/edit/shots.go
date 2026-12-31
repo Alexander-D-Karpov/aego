@@ -77,7 +77,7 @@ func (s *Session) shots(dir string) error {
 		if err := ctx.Commands.Run(command.SceneFrame); err != nil {
 			return err
 		}
-		for i := 0; i < 30; i++ {
+		for range 30 {
 			s.Step()
 		}
 		return nil
@@ -115,7 +115,7 @@ func (s *Session) shots(dir string) error {
 			if err := ctx.Commands.Run(command.SceneFrame); err != nil {
 				return err
 			}
-			for i := 0; i < 30; i++ {
+			for range 30 {
 				s.Step()
 			}
 			return selectNamed(ctx, "EnemyLeft")
@@ -126,7 +126,7 @@ func (s *Session) shots(dir string) error {
 			if err := ctx.Commands.Run(command.SceneFrame); err != nil {
 				return err
 			}
-			for i := 0; i < 30; i++ {
+			for range 30 {
 				s.Step()
 			}
 			if err := selectNamed(ctx, "Camera"); err != nil {
@@ -141,7 +141,7 @@ func (s *Session) shots(dir string) error {
 			if err := ctx.Commands.Run(command.SceneFrame); err != nil {
 				return err
 			}
-			for i := 0; i < 30; i++ {
+			for range 30 {
 				s.Step()
 			}
 			if err := selectNamed(ctx, "ArenaZone"); err != nil {

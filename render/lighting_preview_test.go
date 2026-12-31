@@ -22,7 +22,7 @@ func TestShadowPreviewRejectsInvalidResourcesAndReusesOwnedState(t *testing.T) {
 	}
 	r := &Renderer{dev: dev, caps: dev.Caps()}
 	r.lightState.views = map[view.ID]*lightingView{id: {shadows: array, resolution: 16, shadowLayers: 2}}
-	for i := 0; i < 2; i++ {
+	for i := range 2 {
 		r.lightState.views[id].shadow[i].valid = true
 		r.lightState.views[id].shadow[i].active = true
 	}
@@ -63,7 +63,7 @@ func TestShadowPreviewRejectsInvalidResourcesAndReusesOwnedState(t *testing.T) {
 		t.Fatal(err)
 	}
 	state, first := r.shadowPreview, dev.ResourceStats()
-	for i := 0; i < 20; i++ {
+	for i := range 20 {
 		if err = r.PreviewShadowLayer(id, i%2, target, 32, 32); err != nil {
 			t.Fatal(err)
 		}

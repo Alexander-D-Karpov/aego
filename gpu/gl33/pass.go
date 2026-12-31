@@ -196,7 +196,7 @@ func (p *pass) prepare(indexed bool) *glPipeline {
 	}
 	p.d.cache.UseProgram(pl.program)
 	p.d.cache.BindVertexArray(pl.vao)
-	for s := 0; s < gpu.MaxVertexSlots; s++ {
+	for s := range gpu.MaxVertexSlots {
 		if !pl.used[s] {
 			continue
 		}

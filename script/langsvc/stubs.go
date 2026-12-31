@@ -45,7 +45,7 @@ func (w *stubWriter) comment(prefix, text string) {
 	if text == "" {
 		return
 	}
-	for _, l := range strings.Split(text, "\n") {
+	for l := range strings.SplitSeq(text, "\n") {
 		if l == "" {
 			w.write(prefix + "//")
 			continue
@@ -61,7 +61,7 @@ func (w *stubWriter) symbol(key, decl, doc, example, loc string) {
 			w.write("//")
 		}
 		w.write("// Example:")
-		for _, l := range strings.Split(example, "\n") {
+		for l := range strings.SplitSeq(example, "\n") {
 			w.write("//   " + l)
 		}
 	}

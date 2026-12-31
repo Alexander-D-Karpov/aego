@@ -143,7 +143,7 @@ func ValidPath(id string) bool {
 	if id == "" {
 		return false
 	}
-	for _, seg := range strings.Split(id, ".") {
+	for seg := range strings.SplitSeq(id, ".") {
 		if seg == "" {
 			return false
 		}

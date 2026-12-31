@@ -158,7 +158,7 @@ func TestWorldDustAcrossViewsAndTeleport(t *testing.T) {
 	s.step(1.0/60, 1.0/60)
 	age := s.systems[h].pool.Particles()[0].Age
 	s.extract(r)
-	for i := 0; i < 2; i++ {
+	for i := range 2 {
 		draws := r.Bucket(i).Sprites
 		if len(draws) != 8 || draws[0].Position != mathx.V2(15, 22) || draws[0].Lighting || draws[0].Region.Texture.IsZero() {
 			t.Fatalf("view %d: %+v", i, draws)
@@ -208,7 +208,7 @@ func TestWorldBudgetKeepsWorkingPoolAndRecovers(t *testing.T) {
 	s, primary, config := testWorld(t, nil)
 	s.Burst(primary, 2)
 	var others []scene.NodeHandle
-	for n := 0; n < 4; n++ {
+	for n := range 4 {
 		h := s.scene.Create(s.scene.Root(), "effect")
 		c := scene.Add[ParticleSystem2D](s.scene, h)
 		*c = DefaultParticleSystem2D()

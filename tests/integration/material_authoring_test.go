@@ -367,7 +367,7 @@ func TestMaterialCLIAndMCPUseOpenDocumentAndSceneHistory(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, line := range bytes.Split(bytes.TrimSpace(out.Bytes()), []byte("\n")) {
+	for line := range bytes.SplitSeq(bytes.TrimSpace(out.Bytes()), []byte("\n")) {
 		var reply struct {
 			Error  json.RawMessage `json:"error"`
 			Result struct {

@@ -24,7 +24,7 @@ func TestTracedFrameAllocatesNothing(t *testing.T) {
 	}
 	defer e.Close()
 	var app nopApp
-	for i := 0; i < 30; i++ {
+	for range 30 {
 		e.Step(app)
 	}
 	if n := testing.AllocsPerRun(100, func() { e.Step(app) }); n != 0 {

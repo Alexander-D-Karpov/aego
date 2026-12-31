@@ -8,6 +8,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -149,12 +150,7 @@ func parseChecks(list []string) ([]*check, error) {
 }
 
 func contains(list []string, s string) bool {
-	for _, x := range list {
-		if x == s {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(list, s)
 }
 
 // eval checks c on the running scene; it reports the value it found.
@@ -281,9 +277,9 @@ func scaleDown(src *image.RGBA, width int) *image.RGBA {
 	}
 	height := max(1, b.Dy()*width/b.Dx())
 	dst := image.NewRGBA(image.Rect(0, 0, width, height))
-	for y := 0; y < height; y++ {
+	for y := range height {
 		y0, y1 := b.Min.Y+y*b.Dy()/height, b.Min.Y+(y+1)*b.Dy()/height
-		for x := 0; x < width; x++ {
+		for x := range width {
 			x0, x1 := b.Min.X+x*b.Dx()/width, b.Min.X+(x+1)*b.Dx()/width
 			var r, g, bl, n uint32
 			for sy := y0; sy < max(y1, y0+1); sy++ {

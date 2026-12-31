@@ -24,7 +24,7 @@ func modulePath(root string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	for _, line := range strings.Split(string(data), "\n") {
+	for line := range strings.SplitSeq(string(data), "\n") {
 		line = strings.TrimSpace(line)
 		rest, ok := strings.CutPrefix(line, "module")
 		if !ok || rest == "" || (rest[0] != ' ' && rest[0] != '\t') {

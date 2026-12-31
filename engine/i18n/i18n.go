@@ -5,6 +5,7 @@ import (
 	"embed"
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"path"
 	"sort"
@@ -273,9 +274,7 @@ func (b *Bundle) Add(c *Catalog, namespace string) error {
 		b.cats[c.Lang] = dst
 	}
 	msgs := make(map[string]Message, len(dst.Msgs)+len(c.Msgs))
-	for k, m := range dst.Msgs {
-		msgs[k] = m
-	}
+	maps.Copy(msgs, dst.Msgs)
 	for _, k := range c.Order {
 		if _, dup := msgs[k]; dup {
 			continue

@@ -79,7 +79,7 @@ func (b *cloneBuilder) build(t reflect.Type) fixer {
 			reflect.Copy(nv, sv)
 			if sub != nil && n > 0 {
 				db, sb := nv.UnsafePointer(), sv.UnsafePointer()
-				for i := 0; i < n; i++ {
+				for i := range n {
 					off := uintptr(i) * size
 					sub(unsafe.Add(db, off), unsafe.Add(sb, off))
 				}
@@ -89,7 +89,7 @@ func (b *cloneBuilder) build(t reflect.Type) fixer {
 	case reflect.Array:
 		sub, size, n := b.build(t.Elem()), t.Elem().Size(), t.Len()
 		f = func(dst, src unsafe.Pointer) {
-			for i := 0; i < n; i++ {
+			for i := range n {
 				off := uintptr(i) * size
 				sub(unsafe.Add(dst, off), unsafe.Add(src, off))
 			}

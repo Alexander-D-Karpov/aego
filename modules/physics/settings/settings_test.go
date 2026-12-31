@@ -57,8 +57,8 @@ func TestMatrixSymmetric(t *testing.T) {
 		t.Fatal(err)
 	}
 	m := p.Matrix()
-	for i := 0; i < MaxLayers; i++ {
-		for j := 0; j < MaxLayers; j++ {
+	for i := range MaxLayers {
+		for j := range MaxLayers {
 			if (m[i]>>j)&1 != (m[j]>>i)&1 {
 				t.Fatalf("not symmetric at %d,%d", i, j)
 			}

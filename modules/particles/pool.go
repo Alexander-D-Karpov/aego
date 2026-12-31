@@ -300,7 +300,7 @@ func (s *pass) emit(n uint64, first, spacing float64) {
 	tries := int(min(n, uint64(s.attempts)))
 	s.attempts -= tries
 	accepted := uint64(0)
-	for k := 0; k < tries; k++ {
+	for k := range tries {
 		t := min(s.end, first+float64(k)*spacing)
 		p.release(t)
 		if len(p.items)+len(p.deaths) >= cap(p.items) {

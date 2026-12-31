@@ -12,8 +12,8 @@ import (
 
 func TestImportPNGFramesPreservesPixelsAndIndependentFrames(t *testing.T) {
 	sheet := image.NewNRGBA(image.Rect(0, 0, 4, 2))
-	for y := 0; y < 2; y++ {
-		for x := 0; x < 4; x++ {
+	for y := range 2 {
+		for x := range 4 {
 			sheet.SetNRGBA(x, y, color.NRGBA{R: uint8(20 + x*40), G: uint8(30 + y*40), B: 90, A: 255})
 		}
 	}
@@ -42,8 +42,8 @@ func TestImportPNGFramesPreservesPixelsAndIndependentFrames(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		for y := 0; y < 2; y++ {
-			for x := 0; x < 2; x++ {
+		for y := range 2 {
+			for x := range 2 {
 				want := sheet.NRGBAAt(rects[i].Min.X+x, rects[i].Min.Y+y)
 				if pixel := got.NRGBAAt(x, y); pixel != want {
 					t.Fatalf("frame %d pixel (%d,%d): got %v, want %v", i, x, y, pixel, want)

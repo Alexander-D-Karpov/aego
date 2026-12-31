@@ -152,7 +152,7 @@ func TestVorbis(t *testing.T) {
 	if err != nil || n == 0 {
 		t.Fatalf("read after seek: %d %v", n, err)
 	}
-	for i := 0; i < n; i++ {
+	for i := range n {
 		if math.Abs(float64(buf[i]-all[int(mid)+i])) > 1e-3 {
 			t.Fatalf("after Seek sample %d = %v, want %v", i, buf[i], all[int(mid)+i])
 		}
@@ -221,7 +221,7 @@ func drain(d codec.Decoder, err error) {
 		return
 	}
 	buf := make([]float32, 1024*d.Info().Channels)
-	for i := 0; i < 1000; i++ {
+	for range 1000 {
 		n, err := d.Read(buf)
 		if err != nil || n == 0 {
 			break

@@ -248,13 +248,13 @@ func buildPolygon(s Polygon, x xform, slop float32) (geom, error) {
 		return geom{}, bad("polygon needs 3..%d points, got %d", maxPolyVerts, n)
 	}
 	var p [maxPolyVerts]Vec2
-	for i := 0; i < n; i++ {
+	for i := range n {
 		if !finite2(s.Pts[i]) {
 			return geom{}, bad("polygon point %d is not finite", i)
 		}
 		p[i] = s.Pts[i]
 	}
-	for i := 0; i < n; i++ {
+	for i := range n {
 		for j := i + 1; j < n; j++ {
 			if p[i].Sub(p[j]).LenSq() < slop*slop {
 				return geom{}, bad("polygon points %d and %d are closer than linear slop", i, j)
@@ -262,7 +262,7 @@ func buildPolygon(s Polygon, x xform, slop float32) (geom, error) {
 		}
 	}
 	var area float32
-	for i := 0; i < n; i++ {
+	for i := range n {
 		area += p[i].Cross(p[(i+1)%n])
 	}
 	if mathx.Abs(area)*0.5 < slop*slop {
@@ -273,7 +273,7 @@ func buildPolygon(s Polygon, x xform, slop float32) (geom, error) {
 			p[i], p[j] = p[j], p[i]
 		}
 	}
-	for i := 0; i < n; i++ {
+	for i := range n {
 		a, b, c := p[i], p[(i+1)%n], p[(i+2)%n]
 		e1, _ := normalizeLen(b.Sub(a))
 		e2, _ := normalizeLen(c.Sub(b))
@@ -291,7 +291,7 @@ func buildPolygon(s Polygon, x xform, slop float32) (geom, error) {
 		}
 	}
 	out := geom{kind: KindPolygon, c: convex{count: n}}
-	for i := 0; i < n; i++ {
+	for i := range n {
 		out.c.v[i] = x.apply(p[i])
 	}
 	out.c.computeNormals()
@@ -317,7 +317,7 @@ func buildChain(s Chain, x xform, slop float32) (geom, error) {
 		ch.pts[i] = x.apply(p)
 	}
 	segs := ch.segments()
-	for i := 0; i < segs; i++ {
+	for i := range segs {
 		if ch.point(i+1).Sub(ch.point(i)).LenSq() < slop*slop {
 			return geom{}, bad("chain segment %d is shorter than linear slop", i)
 		}

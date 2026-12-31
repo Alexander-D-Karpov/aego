@@ -197,7 +197,7 @@ func (d *Draw) AABB3(b mathx.AABB3, c mathx.Color) {
 }
 
 func (d *Draw) box(p *[8]mathx.Vec3, c mathx.Color) {
-	for i := 0; i < 4; i++ {
+	for i := range 4 {
 		d.push3(p[i], p[(i+1)%4], c)
 		d.push3(p[4+i], p[4+(i+1)%4], c)
 		d.push3(p[i], p[4+i], c)
@@ -254,7 +254,7 @@ func (d *Draw) Frustum(viewProj mathx.Mat4, c mathx.Color) {
 		return
 	}
 	var p [8]mathx.Vec3
-	for i := 0; i < 8; i++ {
+	for i := range 8 {
 		x := float32(-1)
 		if i == 1 || i == 2 || i == 5 || i == 6 {
 			x = 1

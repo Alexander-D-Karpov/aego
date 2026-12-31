@@ -174,7 +174,7 @@ func (pf *platformer) field(name string) vm.Value {
 
 func (pf *platformer) step(n int) {
 	d := pf.app.Driver()
-	for i := 0; i < n; i++ {
+	for range n {
 		pf.app.Engine.Step(d)
 	}
 }
@@ -243,7 +243,7 @@ func TestPlatformerJump(t *testing.T) {
 	rise := func(hold int) float32 {
 		pf.hold(input.KeySpace, true)
 		top := y0
-		for i := 0; i < 120; i++ {
+		for i := range 120 {
 			if i == hold {
 				pf.hold(input.KeySpace, false)
 			}

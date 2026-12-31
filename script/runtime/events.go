@@ -136,7 +136,7 @@ func (r *Runtime) Flush() {
 		return
 	}
 	n := len(r.evq)
-	for k := 0; k < n; k++ {
+	for k := range n {
 		q := r.evq[k]
 		args := r.evargs[q.off : q.off+q.n]
 		for _, id := range r.byNode[q.node] {

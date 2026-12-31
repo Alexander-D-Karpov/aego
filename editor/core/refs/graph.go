@@ -63,10 +63,8 @@ func (s *Service) CheckAnalysis(id ids.AssetID) error {
 
 // Only the endpoints of a scripted prefab lookup depend on the language service.
 func (s *Service) stamp(targets ...ids.AssetID) graphStamp {
-	for _, id := range targets {
-		if s.usesScriptLinks(id) {
-			return graphStamp{version: s.view.version, scripts: true}
-		}
+	if slices.ContainsFunc(targets, s.usesScriptLinks) {
+		return graphStamp{version: s.view.version, scripts: true}
 	}
 	return graphStamp{version: s.view.assetVersion}
 }

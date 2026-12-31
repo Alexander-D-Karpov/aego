@@ -39,7 +39,7 @@ func verifyStudioDependencyCoverage(root string) error {
 		return fmt.Errorf("cannot inspect release Go dependencies: %w", err)
 	}
 	roots := map[string]bool{"go.akarpov.ru/aego/tools/artstudio/wasm": false, "go.akarpov.ru/aego/tools/artstudio/previewwasm": false}
-	for _, line := range strings.Split(strings.TrimSpace(string(list)), "\n") {
+	for line := range strings.SplitSeq(strings.TrimSpace(string(list)), "\n") {
 		fields := strings.Split(line, "\t")
 		if len(fields) != 3 && len(fields) != 5 {
 			return fmt.Errorf("invalid release Go dependency listing")

@@ -14,8 +14,8 @@ var particleStreak = sync.OnceValue(func() *texture.Data { return particleMask(t
 func particleMask(streak bool) *texture.Data {
 	const n = 24
 	pixels := make([]byte, n*n*4)
-	for y := 0; y < n; y++ {
-		for x := 0; x < n; x++ {
+	for y := range n {
+		for x := range n {
 			dx, dy := (float64(x)+.5)*2/n-1, (float64(y)+.5)*2/n-1
 			if streak {
 				dx *= 5.5

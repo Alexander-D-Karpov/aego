@@ -71,7 +71,7 @@ func sortPasses(descs []PassDesc) ([]PassDesc, error) {
 	out := make([]PassDesc, 0, n)
 	for len(out) < n {
 		pick := -1
-		for i := 0; i < n; i++ {
+		for i := range n {
 			if !done[i] && indeg[i] == 0 {
 				pick = i
 				break
@@ -79,7 +79,7 @@ func sortPasses(descs []PassDesc) ([]PassDesc, error) {
 		}
 		if pick < 0 {
 			var cyc []string
-			for i := 0; i < n; i++ {
+			for i := range n {
 				if !done[i] {
 					cyc = append(cyc, descs[i].ID)
 				}

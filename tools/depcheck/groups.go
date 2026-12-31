@@ -1,6 +1,7 @@
 package main
 
 import (
+	"slices"
 	"strings"
 
 	"go.akarpov.ru/aego/app/export/pkgpolicy"
@@ -83,15 +84,11 @@ func groupOf(p string) (group, bool) {
 	case "examples":
 		return group{kind: kExample}, true
 	}
-	for _, r := range lowRoots {
-		if seg[0] == r {
-			return group{kind: kLow}, true
-		}
+	if slices.Contains(lowRoots, seg[0]) {
+		return group{kind: kLow}, true
 	}
-	for _, r := range kernelRoots {
-		if seg[0] == r {
-			return group{kind: kKernel}, true
-		}
+	if slices.Contains(kernelRoots, seg[0]) {
+		return group{kind: kKernel}, true
 	}
 	return group{}, false
 }

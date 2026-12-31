@@ -41,7 +41,7 @@ func TestRestartStatePreservesTheScene(t *testing.T) {
 	}
 	playerID := app.Scene.ID(player)
 	driver := app.Driver()
-	for i := 0; i < frames; i++ {
+	for i := range frames {
 		if !app.Engine.Step(driver) {
 			t.Fatalf("engine stopped at frame %d: %v", i, app.Engine.Err())
 		}
@@ -87,7 +87,7 @@ func TestRestartStatePreservesTheScene(t *testing.T) {
 		t.Fatalf("rotator after restart = %v, want speed %v", rotator, speed)
 	}
 	restoredDriver := restored.Driver()
-	for i := 0; i < 2; i++ {
+	for i := range 2 {
 		if !restored.Engine.Step(restoredDriver) {
 			t.Fatalf("restored engine stopped at frame %d: %v", i, restored.Engine.Err())
 		}

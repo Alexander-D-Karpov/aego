@@ -1,6 +1,7 @@
 package shell
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 
@@ -34,11 +35,8 @@ func (a *App) menuCategories() []string {
 			out = append(out, c)
 		}
 	}
-	for _, c := range reg.Categories() {
-		if moduleCategory(c) {
-			out = append(out, toolsMenu)
-			break
-		}
+	if slices.ContainsFunc(reg.Categories(), moduleCategory) {
+		out = append(out, toolsMenu)
 	}
 	for _, c := range []string{"Window", "Help"} {
 		if reg.HasCategory(c) {

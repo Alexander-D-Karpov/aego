@@ -43,7 +43,7 @@ func transcode(src []byte, sink playback) ([]byte, error) {
 	}
 	pcm := make([]int16, 2*samples)
 	rgba := image.NewRGBA(image.Rect(0, 0, width, height))
-	for i := 0; i < frames; i++ {
+	for i := range frames {
 		if m.FrameAt(m.PTS(i)) != i {
 			return nil, fmt.Errorf("seek to frame %d failed", i)
 		}

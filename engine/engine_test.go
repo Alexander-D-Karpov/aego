@@ -165,7 +165,7 @@ func TestFixedStepCount(t *testing.T) {
 	e, _ := newTestEngine(t)
 	defer e.Close()
 	app := &testApp{}
-	for i := 0; i < 120; i++ {
+	for i := range 120 {
 		if !e.Step(app) {
 			t.Fatalf("stopped at frame %d: %v", i, e.Err())
 		}

@@ -40,7 +40,7 @@ func overlayScene(s *scene.Scene) {
 	e := components.DefaultEdge()
 	e.Points = []mathx.Vec2{{X: -5}, {X: 5}}
 	*scene.Add[components.EdgeCollider2D](s, ground) = e
-	for i := 0; i < 4; i++ {
+	for i := range 4 {
 		n := s.Create(s.Root(), "Box"+strconv.Itoa(i))
 		s.SetPosition(n, mathx.Vec2{X: float32(i)*1.2 - 2, Y: 3.5})
 		*scene.Add[components.Body2D](s, n) = components.DefaultBody2D()
@@ -97,7 +97,7 @@ func TestGameViewPhysicsOverlay(t *testing.T) {
 	if err := pc.Start(d); err != nil {
 		t.Fatal(err)
 	}
-	for i := 0; i < 90; i++ {
+	for range 90 {
 		pc.Tick(1.0 / 60)
 	}
 	ctx.Overlay.Set(physicseditor.FlagContacts, true)

@@ -5,7 +5,7 @@ import "testing"
 func TestMissingIconWarnsOnce(t *testing.T) {
 	calls := 0
 	s := &Set{OnMissing: func(string) { calls++ }}
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		if _, ok := s.Region("tool.nope", 16, 1); ok {
 			t.Fatal("empty set returned a region")
 		}

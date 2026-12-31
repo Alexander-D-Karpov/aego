@@ -124,7 +124,7 @@ func TestHiddenSurfaceRGBDoesNotCoverVisibleData(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for x := 0; x < 2; x++ {
+	for x := range 2 {
 		if got := im.NRGBAAt(x, 0); got != (color.NRGBA{11, 22, 33, 200}) {
 			t.Fatalf("pixel %d: %v", x, got)
 		}

@@ -8,7 +8,7 @@ import (
 )
 
 func TestCodeThemeComplete(t *testing.T) {
-	colorT := reflect.TypeOf(mathx.Color{})
+	colorT := reflect.TypeFor[mathx.Color]()
 	for name, th := range map[string]Theme{"default": Default(), "editor": Editor(), "light": Light(), "contrast": HighContrast()} {
 		v := reflect.ValueOf(th.Code)
 		for i := 0; i < v.NumField(); i++ {

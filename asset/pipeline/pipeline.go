@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -361,11 +362,8 @@ func (p *Pipeline) Dependents(id ids.AssetID) []ids.AssetID {
 func (p *Pipeline) dependents(id ids.AssetID) []ids.AssetID {
 	var out []ids.AssetID
 	for _, r := range p.byID {
-		for _, d := range r.deps {
-			if d == id {
-				out = append(out, r.id)
-				break
-			}
+		if slices.Contains(r.deps, id) {
+			out = append(out, r.id)
 		}
 	}
 	return out
@@ -813,7 +811,7 @@ func (p *Pipeline) cacheKey(r *record, source []byte, deps []ids.AssetID, salts 
 
 func writeUint(h interface{ Write([]byte) (int, error) }, v uint64) {
 	var b [8]byte
-	for i := 0; i < 8; i++ {
+	for i := range 8 {
 		b[i] = byte(v >> (i * 8))
 	}
 	h.Write(b[:])
@@ -821,11 +819,9 @@ func writeUint(h interface{ Write([]byte) (int, error) }, v uint64) {
 
 func (p *Pipeline) addToGroup(group string, id ids.AssetID, res *Result) {
 	members := p.groups[group]
-	for _, existing := range members {
-		if existing == id {
-			p.groupResults[group][id] = res
-			return
-		}
+	if slices.Contains(members, id) {
+		p.groupResults[group][id] = res
+		return
 	}
 	p.groups[group] = append(members, id)
 	if p.groupResults == nil {
@@ -928,10 +924,7 @@ func (p *Pipeline) Watch(quiet time.Duration, fn func(*Batch)) (func(), error) {
 	if quiet <= 0 {
 		quiet = 150 * time.Millisecond
 	}
-	interval := quiet / 2
-	if interval < 50*time.Millisecond {
-		interval = 50 * time.Millisecond
-	}
+	interval := max(quiet/2, 50*time.Millisecond)
 	pending := map[string]ChangeKind{}
 	attempts := map[string]int{}
 	var timer *time.Timer
@@ -945,9 +938,7 @@ func (p *Pipeline) Watch(quiet time.Duration, fn func(*Batch)) (func(), error) {
 			return
 		}
 		paths := make(map[string]ChangeKind, len(pending))
-		for k, v := range pending {
-			paths[k] = v
-		}
+		maps.Copy(paths, pending)
 		pending = map[string]ChangeKind{}
 		p.pmu.Unlock()
 
@@ -1096,9 +1087,7 @@ func (p *Pipeline) applyChangesLocked(paths map[string]ChangeKind) (*Batch, erro
 	})
 	batch, err := p.importIDs(list...)
 	if batch != nil {
-		for id, err := range metadataFailed {
-			batch.Failed[id] = err
-		}
+		maps.Copy(batch.Failed, metadataFailed)
 		batch.Removed = append(batch.Removed, removed...)
 	}
 	return batch, err

@@ -132,7 +132,7 @@ func Sprint(sm *source.Manager, n Node) string {
 }
 
 func write(b *strings.Builder, sm *source.Manager, n Node, depth int) {
-	for i := 0; i < depth; i++ {
+	for range depth {
 		b.WriteString("  ")
 	}
 	b.WriteString(Label(n))

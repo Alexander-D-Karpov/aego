@@ -12,6 +12,7 @@ import (
 	"image/color"
 	"image/png"
 	"io"
+	"slices"
 	"sort"
 	"strconv"
 )
@@ -70,7 +71,7 @@ func (d *Document) Encode() ([]byte, error) {
 	for id := range s.Images {
 		ids = append(ids, id)
 	}
-	sort.Slice(ids, func(i, j int) bool { return ids[i] < ids[j] })
+	slices.Sort(ids)
 	var out bytes.Buffer
 	z := zip.NewWriter(&out)
 	for _, id := range ids {
@@ -230,7 +231,7 @@ func Decode(data []byte, limits Limits) (*Document, error) {
 		imageMode := s.forChannel(imageChannel).Canvas.Mode
 		p := newPixels(rec.Width, rec.Height)
 		off := 4
-		for n := int64(0); n < count; n++ {
+		for range count {
 			x, y := binary.LittleEndian.Uint32(b[off:]), binary.LittleEndian.Uint32(b[off+4:])
 			off += 8
 			if uint64(x)*TileSize >= uint64(rec.Width) || uint64(y)*TileSize >= uint64(rec.Height) {
@@ -242,7 +243,7 @@ func Decode(data []byte, limits Limits) (*Document, error) {
 			}
 			payload := b[off : off+TileSize*TileSize*4]
 			hash := sha256.Sum256(payload)
-			for k := 0; k < TileSize*TileSize; k++ {
+			for k := range TileSize * TileSize {
 				v := binary.LittleEndian.Uint32(payload[k*4:])
 				if imageMode == Indexed && uint64(v) >= uint64(len(s.Palette)) {
 					return nil, fmt.Errorf("art: invalid pixel index")

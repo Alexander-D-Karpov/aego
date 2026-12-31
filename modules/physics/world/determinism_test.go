@@ -6,17 +6,17 @@ func determinismScene(t *testing.T) *World {
 	w := newTestWorld(t, nil)
 	groundBox(t, w, nil)
 	addStatic(t, w, Vec2{X: 8, Y: -2}, 0.4, Box{Half: Vec2{X: 3, Y: 0.2}}, nil)
-	for i := 0; i < 10; i++ {
-		for k := 0; k < 10; k++ {
+	for i := range 10 {
+		for k := range 10 {
 			addDynamic(t, w, Vec2{X: float32(k)*0.52 - 2.5, Y: -0.25 - float32(i)*0.52}, 0, Box{Half: Vec2{X: 0.25, Y: 0.25}}, nil)
 		}
 	}
-	for i := 0; i < 12; i++ {
+	for i := range 12 {
 		addDynamic(t, w, Vec2{X: 6 + float32(i%3)*0.4, Y: -8 - float32(i)}, 0, Circle{R: 0.2}, func(_ *BodyDef, s *ShapeDef) { s.Restitution = 0.4 })
 	}
 	hub := must(w.CreateBody(BodyDef{Type: Static, Position: Vec2{X: -6, Y: -12}, Mask: ^uint32(0)}))
 	prev := hub
-	for i := 0; i < 8; i++ {
+	for i := range 8 {
 		link, _ := addDynamic(t, w, Vec2{X: -6 + 0.5*float32(i) + 0.25, Y: -12}, 0, Capsule{HalfLen: 0.25, R: 0.08}, nil)
 		la := Vec2{X: 0.25}
 		if prev == hub {

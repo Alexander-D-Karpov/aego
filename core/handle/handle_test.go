@@ -46,7 +46,7 @@ func TestGrowEachClear(t *testing.T) {
 	grows := 0
 	a.OnGrow = func(_, _ int) { grows++ }
 	var hs []Handle[int]
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		h, v := a.Alloc()
 		*v = i
 		hs = append(hs, h)

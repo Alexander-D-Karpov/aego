@@ -239,7 +239,7 @@ func TestKeyframeSeekInsideCoroutineWait(t *testing.T) {
 	_, pc := rewindSessionAt(t, brainProject(t), 0, combatModule{})
 	pc.SetKeyEvery(10)
 	hashes := map[int][32]byte{}
-	for i := 0; i < 120; i++ {
+	for i := range 120 {
 		pc.Tick(1.0 / 60)
 		hashes[i+1] = pausedHash(pc)
 	}
@@ -302,7 +302,7 @@ func TestKeyframeScrubFollowsTheJump(t *testing.T) {
 	s, pc := rewindSession(t)
 	e := s.Host.Engine
 	ys := map[int]float32{}
-	for i := 0; i < 400; i++ {
+	for i := range 400 {
 		keyHold(e, input.KeySpace, i%120 >= 60 && i%120 < 64)
 		pc.Tick(1.0 / 60)
 		ys[i+1] = playerPos(pc).Y

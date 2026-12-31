@@ -111,7 +111,7 @@ func TestScrollAreaClipsAndAdvances(t *testing.T) {
 	offset := float32(0)
 	inner := 0
 	ScrollArea(c, core.IDOf("scroll"), 100, &offset, func() {
-		for i := 0; i < 20; i++ {
+		for range 20 {
 			cur.Next(0)
 			inner++
 		}

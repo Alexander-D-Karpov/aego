@@ -3,6 +3,7 @@ package module
 import (
 	"bytes"
 	"errors"
+	"maps"
 	"reflect"
 	"slices"
 	"strconv"
@@ -351,14 +352,10 @@ func (s *Sections) Publish(changes map[string]any, commit func() error) error {
 	committed := false
 	defer func() {
 		if !committed {
-			for id, v := range old {
-				s.vals[id] = v
-			}
+			maps.Copy(s.vals, old)
 		}
 	}()
-	for id, v := range changes {
-		s.vals[id] = v
-	}
+	maps.Copy(s.vals, changes)
 	err := commit()
 	committed = err == nil
 	return err

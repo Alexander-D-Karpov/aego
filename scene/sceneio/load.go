@@ -568,17 +568,13 @@ func hasNodes(v schema.Value) bool {
 	case schema.KindNodeRef:
 		return !v.Node.IsZero()
 	case schema.KindList:
-		for _, e := range v.List {
-			if hasNodes(e) {
-				return true
-			}
+		if slices.ContainsFunc(v.List, hasNodes) {
+			return true
 		}
 	case schema.KindStruct:
 		if v.Obj != nil {
-			for _, e := range v.Obj.Fields {
-				if hasNodes(e) {
-					return true
-				}
+			if slices.ContainsFunc(v.Obj.Fields, hasNodes) {
+				return true
 			}
 		}
 	}

@@ -225,7 +225,7 @@ func TestShapeProviderDisableDestroyAndRepeatedLifetime(t *testing.T) {
 		t.Fatalf("destroyed node: %v", err)
 	}
 	s.Flush()
-	for i := 0; i < 100; i++ {
+	for range 100 {
 		h = s.CreateWithID(parent, "restored", id)
 		*scene.Add[components.BoxCollider2D](s, h) = components.DefaultBox()
 		s.Flush()

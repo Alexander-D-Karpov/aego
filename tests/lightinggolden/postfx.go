@@ -51,8 +51,8 @@ vec4 aego_effect(vec4 c, vec2 uv, vec2 size, vec4 params[4]) { return vec4(c.rgb
 			if s := g.Renderer.Stats(); s.PostFXPasses != 3 || s.PostFXTargets != 2 || s.ResolvePasses != 1 {
 				return fmt.Errorf("stats %+v", s)
 			}
-			for y := 0; y < Size; y++ {
-				for x := 0; x < Size; x++ {
+			for y := range Size {
+				for x := range Size {
 					want := [4]int{0, 255, 0, 255}
 					if x >= 7 && x < 18 && y >= 3 && y < 20 {
 						rgb := .5
@@ -242,8 +242,8 @@ vec4 aego_effect(vec4 c,vec2 uv,vec2 size,vec4 params[4]) { return vec4(0.5, c.g
 		if err := g.Device.ReadPixels(g.Target, 0, 0, Size, Size, g.Pixels); err != nil {
 			return err
 		}
-		for y := 0; y < Size; y++ {
-			for x := 0; x < Size; x++ {
+		for y := range Size {
+			for x := range Size {
 				want := [4]int{0, 0, 255, 255}
 				switch {
 				case x == 4 && y == 6:
@@ -280,8 +280,8 @@ vec4 aego_effect(vec4 c,vec2 uv,vec2 size,vec4 params[4]) { return aego_sample(u
 		if err = g.Renderer.PostProcessError(); err != nil {
 			return err
 		}
-		for y := 0; y < Size; y++ {
-			for x := 0; x < Size; x++ {
+		for y := range Size {
+			for x := range Size {
 				want := [4]byte{0, 255, 0, 255}
 				if x == 4 && y == 7 {
 					want = [4]byte{255, 0, 0, 255}

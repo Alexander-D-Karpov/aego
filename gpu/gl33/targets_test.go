@@ -45,7 +45,7 @@ func TestArrayLayerMipTargetsAndReadback(t *testing.T) {
 	}
 	colors := []mathx.Color{{R: 1, A: 1}, {G: 1, A: 1}, {B: 1, A: 1}}
 	for layer, c := range colors {
-		for mip := 0; mip < 4; mip++ {
+		for mip := range 4 {
 			f := d.BeginFrame(32, 32)
 			p := f.BeginPass(gpu.PassDesc{Target: h, TargetSubresource: gpu.TextureSubresource{Layer: layer, Mip: mip}, Color: gpu.LoadClear, ClearColor: c})
 			p.End()
@@ -56,12 +56,12 @@ func TestArrayLayerMipTargetsAndReadback(t *testing.T) {
 		t.Fatalf("framebuffer key aliases subresources: %d", len(d.fbos))
 	}
 	for layer := range colors {
-		for mip := 0; mip < 4; mip++ {
+		for mip := range 4 {
 			var got [4]byte
 			if err := d.ReadTexturePixels(h, gpu.TextureSubresource{Layer: layer, Mip: mip}, 0, 0, 1, 1, got[:]); err != nil {
 				t.Fatal(err)
 			}
-			for channel := 0; channel < 4; channel++ {
+			for channel := range 4 {
 				want := byte(0)
 				if channel == layer || channel == 3 {
 					want = 255

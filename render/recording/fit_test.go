@@ -9,8 +9,8 @@ func TestFitBackbuffer(t *testing.T) {
 	src := []byte{11, 12, 13, 0, 21, 22, 23, 0}
 	dst := image.NewRGBA(image.Rect(0, 0, 4, 4))
 	Fit(dst, src, 1, 2, true)
-	for y := 0; y < 4; y++ {
-		for x := 0; x < 4; x++ {
+	for y := range 4 {
+		for x := range 4 {
 			p := dst.RGBAAt(x, y)
 			r := uint8(0)
 			if x == 1 || x == 2 {

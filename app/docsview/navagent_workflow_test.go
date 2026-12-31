@@ -46,7 +46,7 @@ func TestNavAgentTryCompletesPatrolAroundOccupiedCells(t *testing.T) {
 		t.Fatal(err)
 	}
 	outbound := false
-	for i := 0; i < 480; i++ {
+	for range 480 {
 		if err := a.Step(1); err != nil {
 			t.Fatal(err)
 		}

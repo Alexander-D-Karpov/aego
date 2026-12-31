@@ -2,6 +2,7 @@ package audio
 
 import (
 	"bytes"
+	"maps"
 	"os/exec"
 	"strings"
 	"testing"
@@ -18,9 +19,7 @@ import (
 func importSound(t *testing.T, imp *audioimp.Importer, path string, src []byte, set map[string]aetext.Value) (*asset.AudioArtifact, error) {
 	t.Helper()
 	meta := pipeline.NewMeta(imp.ID(), imp.Version(), imp.Defaults())
-	for k, v := range set {
-		meta.Settings[k] = v
-	}
+	maps.Copy(meta.Settings, set)
 	res, err := imp.Import(&pipeline.ImportContext{ID: ids.NewAssetID(), Path: path, Source: src, Meta: meta})
 	if err != nil {
 		return nil, err

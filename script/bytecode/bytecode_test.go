@@ -70,7 +70,7 @@ func TestRoundTrip(t *testing.T) {
 
 func TestDecodeRejectsDamage(t *testing.T) {
 	data := Encode(sample())
-	for n := 0; n < len(data); n++ {
+	for n := range data {
 		if _, err := Decode(data[:n]); err == nil {
 			t.Fatalf("prefix of %d bytes decoded", n)
 		}

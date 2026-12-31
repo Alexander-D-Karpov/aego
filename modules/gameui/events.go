@@ -130,7 +130,7 @@ func (h *Host) emit(t target, e UIEvent) bool {
 	end := len(h.listeners)
 	send := func(phase EventPhase, key ids.NodeID) {
 		e.Phase, e.Current = phase, key
-		for j := 0; j < end; j++ {
+		for j := range end {
 			l := h.listeners[j]
 			if l.fn != nil && l.root == t.slot && l.key == key && l.phase == phase && (l.kind == "" || l.kind == e.Kind) {
 				l.fn(&e)

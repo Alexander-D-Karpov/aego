@@ -36,8 +36,8 @@ func (o *Ops) CreateSources(ctx *context.Editor, edits []pipeline.SourceEdit) ([
 	var created []ids.AssetID
 	seenIDs := map[ids.AssetID]bool{}
 	for _, edit := range step.createdSources {
-		if strings.HasSuffix(edit.Path, pipeline.MetaSuffix) {
-			if _, ok := byPath[strings.TrimSuffix(edit.Path, pipeline.MetaSuffix)]; !ok {
+		if before, ok := strings.CutSuffix(edit.Path, pipeline.MetaSuffix); ok {
+			if _, ok := byPath[before]; !ok {
 				return nil, fmt.Errorf("metadata %s has no source in this creation", edit.Path)
 			}
 			continue

@@ -115,8 +115,8 @@ func TestImagePreviewControlsAreLocalAndNoGPUIsExplicit(t *testing.T) {
 func TestImageCropPreservesFrameIdentityAndLogicalTrim(t *testing.T) {
 	d := texture.New(4, 4, gpu.TexRGBA8)
 	d.NonColor = true
-	for y := 0; y < 4; y++ {
-		for x := 0; x < 4; x++ {
+	for y := range 4 {
+		for x := range 4 {
 			i := (y*4 + x) * 4
 			d.Pixels[i] = byte(x)
 			d.Pixels[i+1] = byte(y)

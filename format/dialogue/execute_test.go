@@ -96,7 +96,7 @@ func TestTypedOffers(t *testing.T) {
 	if r.Count() != 2 || store.writes != 0 {
 		t.Fatal(r.Snapshot())
 	}
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		if changed, err := r.Refresh(r.Ticket()); err != nil || changed || store.writes != 0 {
 			t.Fatal(err)
 		}
@@ -114,7 +114,7 @@ func TestTypedOffers(t *testing.T) {
 	if r.Choose(r.Ticket(), "buy") != ErrChanged || r.Count() != 1 || len(r.Snapshot().Used) != 0 {
 		t.Fatal("hidden choice")
 	}
-	for i := 0; i < 2; i++ {
+	for range 2 {
 		if r.Choose(r.Ticket(), "listen") != nil || r.Count() != 1 || store.writes != 0 {
 			t.Fatal("repeatable option")
 		}

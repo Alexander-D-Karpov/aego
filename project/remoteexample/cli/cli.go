@@ -181,7 +181,7 @@ func Run(ctx context.Context, args []string, out, diagnostics io.Writer, options
 		}
 	}
 	var installed []string
-	for _, s := range strings.Split(modules, ",") {
+	for s := range strings.SplitSeq(modules, ",") {
 		if s = strings.TrimSpace(s); s != "" {
 			installed = append(installed, s)
 		}

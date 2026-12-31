@@ -1,6 +1,8 @@
 package langsvc
 
 import (
+	"slices"
+
 	"go.akarpov.ru/aego/script/ast"
 	"go.akarpov.ru/aego/script/checker"
 	"go.akarpov.ru/aego/script/resolver"
@@ -135,11 +137,9 @@ func structField(a *checker.Analysis, o *resolver.Object) *types.Field {
 	}
 	var out *types.Field
 	structDecls(a, func(t *types.Type, d *ast.StructDecl) bool {
-		for _, df := range d.Fields {
-			if df == fd {
-				out = t.Field(o.Name)
-				return false
-			}
+		if slices.Contains(d.Fields, fd) {
+			out = t.Field(o.Name)
+			return false
 		}
 		return true
 	})

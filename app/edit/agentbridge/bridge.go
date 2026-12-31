@@ -395,9 +395,7 @@ func (b *Bridge) Wrote(rels []string) {
 		}
 		seen[id] = true
 		if nb, err := pl.Reimport(id); err == nil && nb != nil {
-			for fid, ferr := range nb.Failed {
-				batch.Failed[fid] = ferr
-			}
+			maps.Copy(batch.Failed, nb.Failed)
 		}
 		if e, ok := pl.Index().Lookup(id); ok && !e.Missing {
 			batch.Imported = append(batch.Imported, *e)

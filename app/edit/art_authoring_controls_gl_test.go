@@ -288,8 +288,8 @@ func (f *artControlsArtUI) snapshot() []byte {
 func (f *artControlsArtUI) expectPixels(want map[image.Point]art.Color) {
 	f.t.Helper()
 	pixels := f.pixels()
-	for y := 0; y < 16; y++ {
-		for x := 0; x < 16; x++ {
+	for y := range 16 {
+		for x := range 16 {
 			point := image.Pt(x, y)
 			c := want[point]
 			expected := color.NRGBA{R: c.R, G: c.G, B: c.B, A: c.A}

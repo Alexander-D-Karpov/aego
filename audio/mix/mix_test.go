@@ -17,9 +17,9 @@ const rate = 48000
 
 func sine(freq float64, frames, ch int, amp float32) *Memory {
 	pcm := make([]float32, frames*ch)
-	for f := 0; f < frames; f++ {
+	for f := range frames {
 		s := amp * float32(math.Sin(2*math.Pi*freq*float64(f)/rate))
-		for c := 0; c < ch; c++ {
+		for c := range ch {
 			pcm[f*ch+c] = s
 		}
 	}
@@ -287,9 +287,7 @@ func TestQueueRace(t *testing.T) {
 	m := newMixer(t)
 	const total = 100000
 	var wg sync.WaitGroup
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
+	wg.Go(func() {
 		for i := 0; i < total; {
 			if m.SetBusGain(0, float32(i%2)) {
 				i++
@@ -297,7 +295,7 @@ func TestQueueRace(t *testing.T) {
 				runtime.Gosched()
 			}
 		}
-	}()
+	})
 	buf := make([]float32, 256)
 	for m.applied < total {
 		m.Mix(buf)
@@ -311,7 +309,7 @@ func TestQueueRace(t *testing.T) {
 func TestQueueOverflow(t *testing.T) {
 	m := newMixer(t)
 	refused := 0
-	for i := 0; i < 2*queueSize; i++ {
+	for range 2 * queueSize {
 		if !m.SetBusGain(0, 1) {
 			refused++
 		}
@@ -381,11 +379,11 @@ func TestStreamPlaysAndEnds(t *testing.T) {
 func loaded(tb testing.TB) (*Mixer, []float32) {
 	m := newMixer(tb)
 	mem := sine(440, rate, 1, 0.1)
-	for i := 0; i < 60; i++ {
+	for i := range 60 {
 		m.Play(PlayParams{Memory: mem, Gain: 0.1, Pan: float32(i%3 - 1), Pitch: 0.5 + float32(i)/40, Loop: true})
 	}
 	fill := make([]float32, 60000*2)
-	for i := 0; i < 4; i++ {
+	for range 4 {
 		s := NewStream(44100, 2, 1<<16)
 		s.Ring.Write(fill)
 		m.Play(PlayParams{Stream: s, Gain: 0.1, Pitch: 1})
@@ -473,7 +471,7 @@ func TestDirectPathMatchesHermite(t *testing.T) {
 			}
 			const n = 256
 			accA, accB := make([]float32, n*2), make([]float32, n*2)
-			for block := 0; block < 40; block++ {
+			for block := range 40 {
 				if block == 20 {
 					a.rampTo(0, 300)
 					b.rampTo(0, 300)
@@ -502,7 +500,7 @@ func TestDirectPathMatchesHermite(t *testing.T) {
 func loadedPitch1(tb testing.TB) (*Mixer, []float32) {
 	m := newMixer(tb)
 	mem := sine(440, rate/10, 1, 0.5)
-	for i := 0; i < 64; i++ {
+	for i := range 64 {
 		m.Play(PlayParams{Memory: mem, Gain: 0.1, Pan: float32(i%3 - 1), Pitch: 1, Loop: true})
 	}
 	buf := make([]float32, 512*2)
@@ -543,7 +541,7 @@ func TestSkipMatchesMix(t *testing.T) {
 	}
 	a, _ := setup()
 	b, _ := setup()
-	for i := 0; i < 20; i++ {
+	for i := range 20 {
 		render(a, 1200)
 		b.Skip(1200)
 		if a.Active() != b.Active() {

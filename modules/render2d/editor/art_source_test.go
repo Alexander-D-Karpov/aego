@@ -25,8 +25,8 @@ func linkedArtEditor(t *testing.T) (*context.Editor, ids.AssetID, [2]ids.AssetID
 	t.Helper()
 	ed, _, _ := importTestEditor(t)
 	pixels := image.NewNRGBA(image.Rect(0, 0, 4, 2))
-	for y := 0; y < 2; y++ {
-		for x := 0; x < 4; x++ {
+	for y := range 2 {
+		for x := range 4 {
 			pixels.SetNRGBA(x, y, color.NRGBA{R: uint8(20 + x*40), G: 100, B: 200, A: 255})
 		}
 	}

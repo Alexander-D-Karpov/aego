@@ -131,7 +131,7 @@ func TestRoomRendersAndRotates(t *testing.T) {
 		t.Fatalf("initial cube rotation = %v, want identity", got)
 	}
 	driver := app.Driver()
-	for i := 0; i < frames; i++ {
+	for i := range frames {
 		if !app.Engine.Step(driver) {
 			t.Fatalf("engine stopped at frame %d: %v", i, app.Engine.Err())
 		}
@@ -165,7 +165,7 @@ func TestRoomRoundTrip(t *testing.T) {
 func TestRoomFrameDoesNotAllocate(t *testing.T) {
 	app := openRoom(t)
 	driver := app.Driver()
-	for i := 0; i < 60; i++ {
+	for range 60 {
 		app.Engine.Step(driver)
 	}
 	if allocs := testing.AllocsPerRun(240, func() { app.Engine.Step(driver) }); allocs != 0 {

@@ -6,6 +6,7 @@ import (
 	"image/png"
 	"os"
 	"path"
+	"slices"
 	"strings"
 
 	"go.akarpov.ru/aego/asset"
@@ -33,12 +34,9 @@ func textureCommands() []*Command {
 			var err error
 			enum := false
 			if spec, ok := asset.TextureSetting(a.Str("setting")); ok && spec.Type == "enum" {
-				for _, choice := range spec.Choices {
-					if raw == choice {
-						value = aetext.String(raw)
-						enum = true
-						break
-					}
+				if slices.Contains(spec.Choices, raw) {
+					value = aetext.String(raw)
+					enum = true
 				}
 			}
 			if !enum {

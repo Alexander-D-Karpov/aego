@@ -45,7 +45,7 @@ func TestPostProcessBypassAndPoolLifetime(t *testing.T) {
 	if o.fxPool.Free() != 2 || o.fxPool.Live() != 2 {
 		t.Fatal("scratch targets not returned")
 	}
-	for i := 0; i < 10; i++ {
+	for range 10 {
 		draw(&plan)
 	}
 	if warm != d.ResourceStats() {

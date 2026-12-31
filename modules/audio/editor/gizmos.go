@@ -125,7 +125,7 @@ func (g *zoneGizmo) Draw(c *gizmo.DrawCtx) {
 		return
 	}
 	pts := gizmo.RectHandles(r)
-	for i := 0; i < 4; i++ {
+	for i := range 4 {
 		c.Line(m.Apply(pts[i]), m.Apply(pts[(i+1)%4]), colZone)
 	}
 	for i, pt := range pts {

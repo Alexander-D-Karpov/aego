@@ -45,7 +45,7 @@ func mustParse(t *testing.T, src string) *Document {
 func TestRoundTrip(t *testing.T) {
 	d := mustParse(t, sample)
 	next := mustParse(t, string(d.Text()))
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		reloaded, err := Decode(next.Binary(), "hud")
 		if err != nil {
 			t.Fatal(err)

@@ -246,8 +246,8 @@ func (p *Panel) uploadThumbnail(buf []byte) (texture.Region, error) {
 	if n := max(data.Width, data.Height); n > 512 {
 		w, h := max(1, data.Width*512/n), max(1, data.Height*512/n)
 		small := texture.New(w, h, data.Format)
-		for y := 0; y < h; y++ {
-			for x := 0; x < w; x++ {
+		for y := range h {
+			for x := range w {
 				i := 4 * ((y*data.Height/h)*data.Width + x*data.Width/w)
 				copy(small.Pixels[4*(y*w+x):4*(y*w+x)+4], data.Pixels[i:i+4])
 			}

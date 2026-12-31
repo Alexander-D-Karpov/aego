@@ -73,14 +73,14 @@ func (d *Demo) Init(e *engine.Engine) error {
 	white := d.Renderer.White()
 
 	d.roots = make([]scene.NodeHandle, 0, parents)
-	for i := 0; i < parents; i++ {
+	for range parents {
 		p := s.Create(s.Root(), "group")
 		s.SetPosition(p, mathx.Vec2{
 			X: r.Range(-extent, extent),
 			Y: r.Range(-extent, extent),
 		})
 		d.roots = append(d.roots, p)
-		for j := 0; j < children; j++ {
+		for j := range children {
 			c := s.Create(p, "sprite")
 			angle := float32(j) / float32(children) * mathx.TwoPi
 			s.SetLocal(c, scene.Transform2D{
@@ -118,10 +118,7 @@ func (d *Demo) Update(dt float64) {
 		return
 	}
 	start := d.Engine.Platform().Now()
-	step := len(d.roots) / 10
-	if step < 1 {
-		step = 1
-	}
+	step := max(len(d.roots)/10, 1)
 	for i := 0; i < len(d.roots); i += step {
 		d.scene.SetRotation(d.roots[i], d.time+float32(i))
 	}

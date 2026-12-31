@@ -9,7 +9,7 @@ import (
 func tree(depth, fan int) NodeView {
 	v := NodeView{Name: "n"}
 	if depth > 0 {
-		for i := 0; i < fan; i++ {
+		for range fan {
 			v.Children = append(v.Children, tree(depth-1, fan))
 		}
 	}

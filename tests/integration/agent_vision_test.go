@@ -27,7 +27,7 @@ func visualChallenge(t *testing.T, e *bridgeEnv) (*image.NRGBA, string) {
 	}
 	img := image.NewNRGBA(image.Rect(0, 0, 64, 40))
 	kind := "square"
-	for i := 0; i < 2; i++ {
+	for i := range 2 {
 		cx := 10 + int(entropy[i]%10) + 32*i
 		cy := 9 + int(entropy[i+2]%21)
 		circle := int(entropy[4]%2) == i
@@ -113,8 +113,8 @@ func checkVisualEdit(t *testing.T, e *bridgeEnv, before *image.NRGBA) {
 	if after.Bounds() != before.Bounds() {
 		t.Fatal("dimensions changed")
 	}
-	for y := 0; y < 40; y++ {
-		for x := 0; x < 64; x++ {
+	for y := range 40 {
+		for x := range 64 {
 			want := before.NRGBAAt(x, y)
 			if x < 32 && want.A != 0 {
 				want = color.NRGBA{255, 255, 255, 255}
@@ -139,7 +139,7 @@ func TestAgentViewPixelsThenEdit(t *testing.T) {
 	}
 	x, y := -1, -1
 	for j := 0; j < 40 && x < 0; j++ {
-		for i := 0; i < 32; i++ {
+		for i := range 32 {
 			_, _, _, a := seen.At(i, j).RGBA()
 			if a != 0 {
 				x, y = i, j

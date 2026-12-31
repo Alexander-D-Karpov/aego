@@ -73,9 +73,9 @@ func RunExtendedPostProcess(g *Rig, report *Report) {
 	}
 	report.Case("engine-identity-lut", func() error {
 		lut := make([]byte, 256*16*4)
-		for b := 0; b < 16; b++ {
-			for y := 0; y < 16; y++ {
-				for x := 0; x < 16; x++ {
+		for b := range 16 {
+			for y := range 16 {
+				for x := range 16 {
 					j := 4 * (y*256 + b*16 + x)
 					lut[j], lut[j+1], lut[j+2], lut[j+3] = byte(x*17), byte(y*17), byte(b*17), 255
 				}

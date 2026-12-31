@@ -126,8 +126,8 @@ func (e *Edit) expandCel(c Cel) (Cel, error) {
 	q := newPixels(r.Dx(), r.Dy())
 	mutable := make(map[tileKey]bool)
 	for key, block := range p.Tiles {
-		for y := 0; y < TileSize; y++ {
-			for x := 0; x < TileSize; x++ {
+		for y := range TileSize {
+			for x := range TileSize {
 				v := block[y*TileSize+x]
 				sx, sy := key.X*TileSize+x, key.Y*TileSize+y
 				if v == 0 || sx >= p.Width || sy >= p.Height {

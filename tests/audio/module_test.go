@@ -53,7 +53,7 @@ func boot(t *testing.T) (*engine.Engine, *audiomod.Module, *settings.Store) {
 
 func step(t *testing.T, e *engine.Engine, n int) {
 	t.Helper()
-	for i := 0; i < n; i++ {
+	for range n {
 		if !e.Step(demos.Base{}) {
 			t.Fatalf("engine stopped: %v", e.Err())
 		}

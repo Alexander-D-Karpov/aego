@@ -24,7 +24,7 @@ func TestLastSignalUIFixtures(t *testing.T) {
 	}
 	var out, diagnostics bytes.Buffer
 	if code := run.Tool(p, []string{"test"}, &out, &diagnostics); code != 0 {
-		for _, line := range bytes.Split(diagnostics.Bytes(), []byte("\n")) {
+		for line := range bytes.SplitSeq(diagnostics.Bytes(), []byte("\n")) {
 			if len(line) > 0 && line[0] != '{' {
 				t.Log(string(line))
 			}

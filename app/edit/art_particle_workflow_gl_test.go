@@ -334,7 +334,7 @@ func TestVFXCanvasAndParticlePresetNative(t *testing.T) {
 	if third == "" {
 		t.Fatal("new frame identity is missing")
 	}
-	for i := 0; i < 300; i++ {
+	for range 300 {
 		_, indexed := ed.Pipeline.Lookup(artDoc.Path + "#" + artsource.FrameName(third, art.Albedo))
 		if indexed && ed.Pipeline.VerifyCurrent(artID) == nil {
 			break

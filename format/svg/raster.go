@@ -143,7 +143,7 @@ func fill(img *image.NRGBA, polys [][]pt, evenOdd bool, c color.NRGBA, opacity f
 	for y := y0; y < y1; y++ {
 		clear(cov)
 		touched := false
-		for s := 0; s < sub; s++ {
+		for s := range sub {
 			sy := float64(y) + (float64(s)+0.5)/sub
 			xs = xs[:0]
 			for _, e := range edges {
@@ -172,7 +172,7 @@ func fill(img *image.NRGBA, polys [][]pt, evenOdd bool, c color.NRGBA, opacity f
 			continue
 		}
 		row := img.Pix[(y-b.Min.Y)*img.Stride:]
-		for x := 0; x < w; x++ {
+		for x := range w {
 			if a := math.Min(1, cov[x]) * opacity * float64(c.A) / 255; a > 0 {
 				over(row[x*4:x*4+4], c, a)
 			}

@@ -88,7 +88,7 @@ func (p *Pipeline) sourceBytesWithLimit(root *os.Root, rel string, limit int64) 
 		return nil, fmt.Errorf("not a project source path: %s", rel)
 	}
 	current := ""
-	for _, part := range strings.Split(rel, "/") {
+	for part := range strings.SplitSeq(rel, "/") {
 		if strings.HasPrefix(part, ".") {
 			return nil, fmt.Errorf("hidden asset path: %s", rel)
 		}

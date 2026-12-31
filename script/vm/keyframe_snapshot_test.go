@@ -21,7 +21,7 @@ func TestKeyframeSliceCounterAcrossAllocationCollectionAndRestore(t *testing.T) 
 		m := New(Options{})
 		var roots snapshotRoots
 		var saved State
-		for step := 0; step < 500; step++ {
+		for step := range 500 {
 			switch rng.Intn(5) {
 			case 0:
 				roots = append(roots, m.NewString("snapshot"))
@@ -78,7 +78,7 @@ func snapshotHash(m *Machine) [32]byte {
 func TestKeyframeAcrossStringAndSliceHeaps(t *testing.T) {
 	m := New(Options{})
 	word := m.NewString("kept")
-	for i := 0; i < 40; i++ {
+	for range 40 {
 		m.NewString("temporary")
 	}
 	if m.heap.sliceCount != 0 {

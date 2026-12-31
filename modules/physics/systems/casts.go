@@ -77,7 +77,7 @@ func (m *Sim) Penetration(body scene.NodeHandle, f physics2d.QueryFilter, out []
 	}
 	buf := m.qcasts[:len(out)]
 	n := m.w.Penetration(bh, m.filter(f), buf)
-	for i := 0; i < n; i++ {
+	for i := range n {
 		out[i] = m.castHit(buf[i])
 	}
 	return n

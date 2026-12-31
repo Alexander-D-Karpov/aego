@@ -647,7 +647,7 @@ func (r *Runtime) compact() {
 }
 
 func (r *Runtime) flush() {
-	for round := 0; round < 8; round++ {
+	for range 8 {
 		for i := 0; i < len(r.spawn); i++ {
 			r.spawnNode(r.spawn[i])
 		}

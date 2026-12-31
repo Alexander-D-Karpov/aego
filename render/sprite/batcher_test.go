@@ -73,7 +73,7 @@ func TestBatchMergesWithinLayer(t *testing.T) {
 	defer b.Close()
 	reg := fakeRegion(t, dev, "a")
 	s := gpu.SamplerHandle{Index: 1, Gen: 1}
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		d := Draw{Region: reg, Size: mathx.Vec2{X: 1, Y: 1}, Layer: int16(i % 3)}
 		b.Push(&d, s, mathx.Rect{}, false)
 	}
@@ -88,7 +88,7 @@ func TestBudgetDrops(t *testing.T) {
 	defer b.Close()
 	reg := fakeRegion(t, dev, "a")
 	s := gpu.SamplerHandle{Index: 1, Gen: 1}
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		d := Draw{Region: reg, Size: mathx.Vec2{X: 1, Y: 1}}
 		b.Push(&d, s, mathx.Rect{}, false)
 	}
@@ -116,7 +116,7 @@ func TestBatcherGrowsUpToTheLimit(t *testing.T) {
 	b.SetLimit(6)
 	reg := fakeRegion(t, dev, "a")
 	s := gpu.SamplerHandle{Index: 1, Gen: 1}
-	for i := 0; i < 8; i++ {
+	for range 8 {
 		d := Draw{Region: reg, Size: mathx.Vec2{X: 1, Y: 1}}
 		b.Push(&d, s, mathx.Rect{}, false)
 	}

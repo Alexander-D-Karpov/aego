@@ -345,7 +345,7 @@ func (p *Panel) drawCompletion(ui *core.Context) {
 	ui.BeginOverlay(r, draw.LayerTop)
 	ui.Rect(r, th.PanelAlt)
 	ui.Outline(r, th.Border)
-	for i := 0; i < rows; i++ {
+	for i := range rows {
 		k := top + i
 		it := p.comp.items[p.comp.view[k]]
 		rr := mathx.Rect{X: r.X + 2, Y: r.Y + 2 + float32(i)*rh, W: r.W - 4, H: rh}

@@ -118,7 +118,7 @@ func staticSite(dir string, m buildManifest, docs bool) http.Handler {
 	})
 }
 func acceptsGzip(s string) bool {
-	for _, token := range strings.Split(s, ",") {
+	for token := range strings.SplitSeq(s, ",") {
 		parts := strings.Split(strings.TrimSpace(token), ";")
 		if parts[0] != "gzip" {
 			continue

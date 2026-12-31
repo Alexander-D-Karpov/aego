@@ -95,7 +95,7 @@ func TestSaveIsByteIdenticalAfterLoad(t *testing.T) {
 
 func firstDiff(want, got []byte) string {
 	n := min(len(want), len(got))
-	for i := 0; i < n; i++ {
+	for i := range n {
 		if want[i] != got[i] {
 			lo := max(0, i-40)
 			hiW := min(len(want), i+40)

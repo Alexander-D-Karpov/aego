@@ -6,6 +6,7 @@ import (
 	"go/token"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -38,10 +39,8 @@ type collector struct {
 func (c *collector) add(variant, rule, where, detail string) {
 	key := rule + "\x00" + where + "\x00" + detail
 	if v, ok := c.byKey[key]; ok {
-		for _, x := range v.Variants {
-			if x == variant {
-				return
-			}
+		if slices.Contains(v.Variants, variant) {
+			return
 		}
 		v.Variants = append(v.Variants, variant)
 		return

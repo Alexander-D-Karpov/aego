@@ -16,7 +16,7 @@ func TestBufferOwnsPointsAndOffsetsSurviveGrowth(t *testing.T) {
 	}
 	first := b.Contours[0]
 	source[1].X = 99
-	for i := 0; i < 20; i++ {
+	for range 20 {
 		if err := b.Append(Contour{Closed: true}, source); err != nil {
 			t.Fatal(err)
 		}

@@ -282,7 +282,7 @@ func TestVolatileRecoveryMutationsNeverPanic(t *testing.T) {
 		t.Fatal(err)
 	}
 	rng := rand.New(rand.NewSource(1942))
-	for iteration := 0; iteration < 512; iteration++ {
+	for range 512 {
 		bad := bytes.Clone(raw)
 		for changes := 1 + rng.Intn(4); changes > 0; changes-- {
 			i := rng.Intn(len(bad) - sha256.Size)
@@ -420,7 +420,7 @@ func TestVolatileRecoveryCooperativeCancellation(t *testing.T) {
 }
 
 func TestVolatileRecoveryRandomizedHistory(t *testing.T) {
-	for seed := int64(0); seed < 40; seed++ {
+	for seed := range int64(40) {
 		rng := rand.New(rand.NewSource(seed))
 		saved := []byte("base\n")
 		d := New(saved)

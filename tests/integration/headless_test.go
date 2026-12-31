@@ -27,7 +27,7 @@ func newEngine(t *testing.T) (*engine.Engine, *basic.Demo) {
 func TestHeadlessSmoke(t *testing.T) {
 	e, demo := newEngine(t)
 	defer e.Close()
-	for i := 0; i < 600; i++ {
+	for i := range 600 {
 		if !e.Step(demo) {
 			t.Fatalf("engine stopped at frame %d: %v", i, e.Err())
 		}

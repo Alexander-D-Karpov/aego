@@ -158,7 +158,7 @@ func (g *git) Log(rel string, n int) ([]Commit, error) {
 
 func parseLog(out []byte) []Commit {
 	var res []Commit
-	for _, rec := range strings.Split(string(out), "\x1e") {
+	for rec := range strings.SplitSeq(string(out), "\x1e") {
 		rec = strings.TrimSpace(rec)
 		if rec == "" {
 			continue

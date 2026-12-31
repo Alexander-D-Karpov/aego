@@ -218,21 +218,21 @@ func firstControl(in *raw.State, pads uint8) (Control, int) {
 			return Control{DevKey, uint16(k)}, -1
 		}
 	}
-	for b := 0; b < int(raw.ButtonCount); b++ {
+	for b := range int(raw.ButtonCount) {
 		if in.ButtonPressed(raw.Button(b)) {
 			return Control{DevMouse, uint16(b)}, -1
 		}
 	}
-	for i := 0; i < raw.MaxPads; i++ {
+	for i := range raw.MaxPads {
 		if pads&(1<<i) == 0 {
 			continue
 		}
-		for b := raw.PadButton(0); b < raw.PadButtonCount; b++ {
+		for b := range raw.PadButtonCount {
 			if in.PadPressed(i, b) {
 				return Control{DevPadButton, uint16(b)}, i
 			}
 		}
-		for a := raw.PadAxis(0); a < raw.PadAxisCount; a++ {
+		for a := range raw.PadAxisCount {
 			if mathx.Abs(in.PadAxisValue(i, a)) > 0.6 {
 				return Control{DevPadAxis, uint16(a)}, i
 			}

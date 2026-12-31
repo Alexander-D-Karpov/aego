@@ -1,6 +1,8 @@
 package checker
 
 import (
+	"slices"
+
 	"go.akarpov.ru/aego/script/abi"
 	"go.akarpov.ru/aego/script/ast"
 	"go.akarpov.ru/aego/script/diag"
@@ -162,12 +164,7 @@ func (st *ScriptType) Signal(name string) *ScriptSignal {
 }
 
 func (st *ScriptType) IsEvent(f *Func) bool {
-	for _, e := range st.Events {
-		if e == f {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(st.Events, f)
 }
 
 func (st *ScriptType) IsLifecycle(f *Func) bool {

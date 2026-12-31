@@ -92,7 +92,7 @@ func TestGraphBinaryRoundTrip(t *testing.T) {
 	if !reflect.DeepEqual(g, again) {
 		t.Fatalf("round trip:\n%+v\n%+v", g, again)
 	}
-	for n := 0; n < len(data); n++ {
+	for n := range data {
 		if _, err := UnmarshalGraph(data[:n]); err == nil {
 			t.Fatalf("a prefix of %d bytes was accepted", n)
 		}

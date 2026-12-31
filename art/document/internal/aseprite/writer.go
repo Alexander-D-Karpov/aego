@@ -88,7 +88,7 @@ func (w *Output) Chunk(kind uint16, payload func()) {
 // DeflateRows writes each supplied row as a separate zlib write, preserving the encoder's stream and early-error behavior without knowing pixel types.
 func DeflateRows(w io.Writer, height int, row func(int) ([]byte, error)) error {
 	z := zlib.NewWriter(w)
-	for y := 0; y < height; y++ {
+	for y := range height {
 		b, err := row(y)
 		if err != nil {
 			_ = z.Close()

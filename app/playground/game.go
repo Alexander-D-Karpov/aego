@@ -208,7 +208,7 @@ func (g *Game) start() {
 }
 
 func (g *Game) Step(n int) error {
-	for i := 0; i < n; i++ {
+	for range n {
 		if !g.e.Step(driver{g: g}) {
 			return g.e.Err()
 		}

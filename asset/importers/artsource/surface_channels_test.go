@@ -77,8 +77,8 @@ func TestRunnerSurfaceArtifactsKeepFramePixels(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			for y := 0; y < 16; y++ {
-				for x := 0; x < 16; x++ {
+			for y := range 16 {
+				for x := range 16 {
 					v := color.NRGBAModel.Convert(source.img.At(r[0]+x, r[1]+y)).(color.NRGBA)
 					if err := e.SetPixel(cel, x, y, art.Paint{Color: art.Color{R: v.R, G: v.G, B: v.B, A: v.A}}, nil, false); err != nil {
 						t.Fatal(err)

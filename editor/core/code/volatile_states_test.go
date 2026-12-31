@@ -215,7 +215,7 @@ func TestValidateVolatileStatesRejectsOversizedBeforeCallback(t *testing.T) {
 }
 
 func TestValidateVolatileStatesMatchesUndoRedoTraversal(t *testing.T) {
-	for seed := int64(0); seed < 24; seed++ {
+	for seed := range int64(24) {
 		rng := rand.New(rand.NewSource(seed))
 		saved := []byte("base\n")
 		d := New(saved)

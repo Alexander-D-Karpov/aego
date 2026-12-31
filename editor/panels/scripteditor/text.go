@@ -119,7 +119,7 @@ func hashBytes(b []byte) uint64 {
 func expand(raw []byte, disp []rune, idx []int) ([]rune, []int) {
 	for i := 0; i < len(raw); {
 		r, size := utf8.DecodeRune(raw[i:])
-		for k := 0; k < size; k++ {
+		for range size {
 			idx = append(idx, len(disp))
 		}
 		if r == '\t' {

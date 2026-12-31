@@ -380,7 +380,7 @@ func (p *Panel) drawOutline(ui *core.Context) {
 		p.filterOutline()
 	}
 	start := max(0, min(o.sel-rows+1, len(o.view)-rows))
-	for i := 0; i < rows; i++ {
+	for i := range rows {
 		k := start + i
 		it := o.items[o.view[k]]
 		rr := mathx.Rect{X: r.X + 2, Y: fr.Y + fr.H + 4 + float32(i)*rh, W: r.W - 4, H: rh}
@@ -512,7 +512,7 @@ func (p *Panel) drawPeek(ui *core.Context) {
 	pk.top = mathx.Clamp(pk.top, 0, max(0, pk.doc.Lines()-peekLines))
 	ui.PushClip(body)
 	x0 := body.X + 8
-	for i := 0; i < peekLines; i++ {
+	for i := range peekLines {
 		l := pk.top + i
 		if l >= pk.doc.Lines() {
 			break

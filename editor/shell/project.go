@@ -63,7 +63,7 @@ func (a *App) registerProject() error {
 		{ID: CommandReportBug, Name: "Report a Bug…", Category: "Help", Order: 220,
 			Run: func() error { return sysopen.Open(a.bugURL()) }},
 	}
-	for i := 0; i < recentCommands; i++ {
+	for i := range recentCommands {
 		name := "Open Recent " + strconv.Itoa(i+1)
 		n := i + 1
 		list = append(list, command.Desc{

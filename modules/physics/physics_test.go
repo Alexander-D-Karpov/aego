@@ -94,7 +94,7 @@ func (f *fixture) crate(at mathx.Vec2) (scene.NodeHandle, *components.Body2D) {
 }
 
 func (f *fixture) step(n int) {
-	for i := 0; i < n; i++ {
+	for range n {
 		f.s.Flush()
 		f.sim.Sync()
 		f.sim.Step(dt)
@@ -418,7 +418,7 @@ func TestAttachOnlyInPlay(t *testing.T) {
 func TestStepAllocatesNothing(t *testing.T) {
 	f := newFixture(t)
 	f.ground()
-	for i := 0; i < 20; i++ {
+	for i := range 20 {
 		f.crate(mathx.Vec2{X: float32(i%5) - 2, Y: float32(-i)})
 	}
 	f.step(120)

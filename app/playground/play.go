@@ -3,6 +3,7 @@ package playground
 import (
 	"errors"
 	"fmt"
+	"maps"
 	"path"
 	"sort"
 	"strings"
@@ -64,9 +65,7 @@ func (p *Playground) Play(example string, files map[string]string) PlayResult {
 		if err != nil {
 			return PlayResult{Diagnostics: failed(err)}
 		}
-		for k, v := range placed {
-			all[k] = v
-		}
+		maps.Copy(all, placed)
 	}
 	p.ws.Sync(all)
 	gen, ds := p.ws.Build()

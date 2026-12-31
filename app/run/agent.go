@@ -228,7 +228,7 @@ func AgentRunner(mods ...sdk.Module) agent.Runner {
 
 func logLines(s string) []string {
 	var out []string
-	for _, l := range strings.Split(strings.TrimSpace(s), "\n") {
+	for l := range strings.SplitSeq(strings.TrimSpace(s), "\n") {
 		if l = strings.TrimSpace(l); l != "" {
 			out = append(out, l)
 		}

@@ -420,7 +420,7 @@ func (d *UIDriver) Perform(s UIStep) error {
 		if !(s.X >= -1 && s.X <= 1) {
 			return fmt.Errorf("pad axis is outside [-1,1]")
 		}
-		for a := raw.PadAxis(0); a < raw.PadAxisCount; a++ {
+		for a := range raw.PadAxisCount {
 			if a.String() == s.Name {
 				return d.Frame(platform.Event{Kind: platform.EvPadAxis, Pad: raw.PadEvent{ID: s.Device, Axis: a, Value: s.X}})
 			}
@@ -435,7 +435,7 @@ func (d *UIDriver) Perform(s UIStep) error {
 			ev.Kind = platform.EvPadRemoved
 			return d.Frame(ev)
 		}
-		for b := raw.PadButton(0); b < raw.PadButtonCount; b++ {
+		for b := range raw.PadButtonCount {
 			if b.String() != s.Name {
 				continue
 			}

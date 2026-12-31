@@ -27,7 +27,7 @@ func (m *mockAPI) Scissor(bool, Rect)                    { m.calls["scissor"]++ 
 func TestRedundantCallsSkipped(t *testing.T) {
 	m := newMock()
 	c := New(m)
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		c.UseProgram(3)
 		c.BindVertexArray(4)
 		c.BindUniformBuffer(0, 7)

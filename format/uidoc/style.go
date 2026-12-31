@@ -373,7 +373,7 @@ func (p *Placement) Style(state State, trace Trace) Style {
 			}
 			name = stateOrder[i].name
 		}
-		for j := 0; j < 2; j++ {
+		for j := range 2 {
 			key := selector{kind: p.Element.Kind, state: name}
 			layer := name
 			if j == 0 {

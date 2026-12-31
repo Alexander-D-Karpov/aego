@@ -30,7 +30,7 @@ func TestBloomIntensityUpdatesDoNotRebuildPlan(t *testing.T) {
 		t.Fatal("active Bloom has no cached pass")
 	}
 	builds := cached.builds
-	for i := 0; i < 60; i++ {
+	for i := range 60 {
 		want := float32(.1)
 		if i%2 != 0 {
 			want = .9

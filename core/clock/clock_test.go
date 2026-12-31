@@ -45,7 +45,7 @@ func TestNegativeAndNaN(t *testing.T) {
 func TestLongRunStepCount(t *testing.T) {
 	s := FixedStepper{FixedDelta: 1.0 / 50}
 	total := 0
-	for i := 0; i < 600; i++ {
+	for range 600 {
 		steps, alpha := s.Advance(1.0 / 60)
 		if alpha < 0 || alpha >= 1 {
 			t.Fatalf("alpha out of range: %f", alpha)

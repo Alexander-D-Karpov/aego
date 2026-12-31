@@ -41,7 +41,7 @@ func TestHistoryWalksExplicitSelections(t *testing.T) {
 
 func TestHistoryDepth(t *testing.T) {
 	s := New()
-	for i := 0; i < trailMax+10; i++ {
+	for range trailMax + 10 {
 		s.Set(Item{Doc: 1, Node: ids.NewNodeID()})
 	}
 	steps := 0

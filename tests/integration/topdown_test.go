@@ -73,7 +73,7 @@ func (td *topdown) walk(to mathx.Vec2) float32 {
 
 func (td *topdown) step() {
 	tick := td.app.Engine.MainWorld().Time.Tick()
-	for i := 0; i < 4096; i++ {
+	for range 4096 {
 		td.app.Engine.Step(td.app.Driver())
 		if td.app.Engine.MainWorld().Time.Tick() != tick {
 			return
@@ -97,7 +97,7 @@ func driveTopdown(t *testing.T) topdownRun {
 	svc := gameplay.Of(td.app.Engine.MainWorld())
 	var res topdownRun
 	phase := 0
-	for i := 0; i < 600; i++ {
+	for i := range 600 {
 		fsm, _ := scene.Get[gameplay.StateMachine](sc, grunt)
 		hp, _ := scene.Get[gameplay.Health](sc, grunt)
 		if fsm != nil && fsm.Current == "Chase" {
@@ -182,7 +182,7 @@ func TestTopdownStreamsFourRegionsAndRestoresEdits(t *testing.T) {
 	regions := []string{"west_cache", "north_relay", "east_cache", "east_relay"}
 	waitFor := func(id ids.NodeID, loaded bool) scene.NodeHandle {
 		t.Helper()
-		for i := 0; i < 240; i++ {
+		for range 240 {
 			td.step()
 			h := sc.Handle(id)
 			if (!h.IsZero()) == loaded {

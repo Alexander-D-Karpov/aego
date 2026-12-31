@@ -35,8 +35,8 @@ func Cube(size float32) *Data {
 
 func grid(d *Data, cols, rows int) {
 	stride := uint32(cols + 1)
-	for j := 0; j < rows; j++ {
-		for i := 0; i < cols; i++ {
+	for j := range rows {
+		for i := range cols {
 			a := uint32(j)*stride + uint32(i)
 			b, c, e := a+1, a+stride+1, a+stride
 			d.Indices = append(d.Indices, a, b, c, a, c, e)

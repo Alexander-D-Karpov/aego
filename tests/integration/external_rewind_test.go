@@ -93,7 +93,7 @@ func TestRewindExternalResultsAndSlot(t *testing.T) {
 	if store.Exists("offer") {
 		t.Fatal("live delete failed")
 	}
-	for i := 0; i < 2; i++ {
+	for i := range 2 {
 		if i == 1 {
 			if err := store.Write("offer", []byte("future"), nil); err != nil {
 				t.Fatal(err)

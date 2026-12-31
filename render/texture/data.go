@@ -105,7 +105,7 @@ func (d *Data) Premultiply() {
 			d.Pixels[i+2] = row[d.Pixels[i+2]]
 			continue
 		}
-		for c := 0; c < 3; c++ {
+		for c := range 3 {
 			v := float32(d.Pixels[i+c]) / 255
 			v *= float32(a) / 255
 			d.Pixels[i+c] = byte(mathx.Clamp(v, 0, 1)*255 + 0.5)
@@ -133,8 +133,8 @@ func (d *Data) SetPixel(x, y int, c mathx.Color) {
 
 func Solid(w, h int, c mathx.Color) *Data {
 	d := New(w, h, gpu.TexSRGBA8)
-	for y := 0; y < h; y++ {
-		for x := 0; x < w; x++ {
+	for y := range h {
+		for x := range w {
 			d.SetPixel(x, y, c)
 		}
 	}
@@ -146,8 +146,8 @@ func Checker(w, h, cell int, a, b mathx.Color) *Data {
 		cell = 1
 	}
 	d := New(w, h, gpu.TexSRGBA8)
-	for y := 0; y < h; y++ {
-		for x := 0; x < w; x++ {
+	for y := range h {
+		for x := range w {
 			c := a
 			if ((x/cell)+(y/cell))%2 == 1 {
 				c = b

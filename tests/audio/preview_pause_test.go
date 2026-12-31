@@ -69,7 +69,7 @@ func TestPausePreviewLeavesGameVoiceRunning(t *testing.T) {
 				t.Fatal(err)
 			}
 			var before float32
-			for tries := 0; tries < 500; tries++ {
+			for range 500 {
 				r.frames(1)
 				before, _ = r.mod.PreviewPosition()
 				if before > .01 && r.mod.Mixer().Position(game) > .01 {

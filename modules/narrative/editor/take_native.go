@@ -9,6 +9,7 @@ import (
 	"image"
 	"maps"
 	"path/filepath"
+	"slices"
 	"sync/atomic"
 	"time"
 
@@ -334,13 +335,7 @@ func (j *takeJob) isolateShots() error {
 		if _, ok := sc.GetByType(h, td.ID); !ok {
 			continue
 		}
-		include := false
-		for _, cam := range chosen {
-			if h == cam {
-				include = true
-				break
-			}
-		}
+		include := slices.Contains(chosen, h)
 		if !include {
 			if err := j.preview.set(h, "engine.Camera2D", "active", schema.Bool(false)); err != nil {
 				return err

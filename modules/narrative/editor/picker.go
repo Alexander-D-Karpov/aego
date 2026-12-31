@@ -32,7 +32,7 @@ func (v *graphView) socketAt(area mathx.Rect, m mathx.Vec2) (int, int, bool) {
 			continue
 		}
 		total := len(v.cards[i].outs)
-		for j := 0; j < total; j++ {
+		for j := range total {
 			pt := socket(r, j, total)
 			if y := m.Y - pt.Y; y >= -6 && y <= 6 {
 				return i, j, true

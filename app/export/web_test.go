@@ -187,7 +187,7 @@ func TestCompressWebRepeatDoesNotCompressEncodingSidecars(t *testing.T) {
 		t.Fatal(err)
 	}
 	var prior map[string][32]byte
-	for n := 0; n < 2; n++ {
+	for n := range 2 {
 		if err := j.compressWeb(""); err != nil {
 			t.Fatal(err)
 		}

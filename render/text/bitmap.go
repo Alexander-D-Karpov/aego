@@ -113,7 +113,7 @@ func (f *BitmapFont) Font() *Font {
 	out.Name = "debug"
 	out.Texture = f.Texture
 	out.White = f.White
-	for c := 0; c < len(f.Glyphs); c++ {
+	for c := range len(f.Glyphs) {
 		g := f.Glyphs[c]
 		if !g.Valid {
 			continue

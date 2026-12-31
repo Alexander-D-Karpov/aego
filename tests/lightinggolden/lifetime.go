@@ -61,7 +61,7 @@ func RunLifetime(dev gpu.Device, files vfs.FS, report *Report) {
 	}
 	report.Case("lighting-reload-resize-close-resource-lifetime", func() error {
 		before := reporter.ResourceStats()
-		for session := 0; session < 3; session++ {
+		for session := range 3 {
 			g, err := New(dev, dev.Caps(), files)
 			if err != nil {
 				return err
@@ -80,7 +80,7 @@ func RunLifetime(dev gpu.Device, files vfs.FS, report *Report) {
 				}
 				want := slices.Clone(first)
 				baseline := reporter.ResourceStats()
-				for generation := 0; generation < 8; generation++ {
+				for generation := range 8 {
 					old := g.Lit.Shader()
 					next := CloneShader(old, fmt.Sprintf("lighting-reload-%d-%d", session, generation), false)
 					g.Renderer.Materials().QueueReload(old, next, []*material.Material{g.Lit}, nil)

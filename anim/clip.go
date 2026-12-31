@@ -121,7 +121,7 @@ func (t *Track) smooth() {
 			continue
 		}
 		hasL, hasR := i > 0, i < n-1
-		for l := 0; l < lanes; l++ {
+		for l := range lanes {
 			var a, b, in, out float32
 			if hasL {
 				a = secant(&ks[i-1], k, l)

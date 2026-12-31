@@ -123,7 +123,7 @@ func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 	tileH := thumb + 2*th.RowHeight + 12
 	rows := (len(p.view) + cols - 1) / cols
 	widgets.VirtualList(ui, ui.ID("grid"), body, rows, tileH, &p.scroll, func(row int, rr mathx.Rect) {
-		for c := 0; c < cols; c++ {
+		for c := range cols {
 			i := row*cols + c
 			if i >= len(p.view) {
 				return

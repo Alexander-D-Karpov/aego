@@ -37,10 +37,10 @@ func TestStreamLoopSeam(t *testing.T) {
 	buf := make([]float32, 512*2)
 	var prev float32
 	worst := 0.0
-	for i := 0; i < 40; i++ {
+	for range 40 {
 		waitRing(t, st, 600)
 		m.Mix(buf)
-		for f := 0; f < 512; f++ {
+		for f := range 512 {
 			worst = max(worst, math.Abs(float64(buf[2*f]-prev)))
 			prev = buf[2*f]
 		}

@@ -72,7 +72,7 @@ func clipCard(c *preview.Card) (bool, error) {
 	frames := clipFrames(a).IDs
 	if len(frames) > 0 {
 		n := min(len(frames), 4)
-		for i := 0; i < n; i++ {
+		for i := range n {
 			id := frames[i*(len(frames)-1)/max(1, n-1)]
 			x, y := i%2*64, i/2*55
 			if _, err := c.Blit(id, image.Rect(x, y, x+64, y+54)); err != nil {

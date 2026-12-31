@@ -11,12 +11,12 @@ func stacks(tb testing.TB, sleep bool) *World {
 		c.InitialBodies, c.InitialShapes, c.InitialContacts = 4096, 4096, 8192
 	})
 	groundBox(tb, w, nil)
-	for s := 0; s < 100; s++ {
-		for k := 0; k < 10; k++ {
+	for s := range 100 {
+		for k := range 10 {
 			addDynamic(tb, w, Vec2{X: -125 + float32(s)*2.5, Y: -0.5 - float32(k)}, 0, Box{Half: Vec2{X: 0.5, Y: 0.5}}, func(d *BodyDef, _ *ShapeDef) { d.AllowSleep = sleep })
 		}
 	}
-	for i := 0; i < 2000; i++ {
+	for i := range 2000 {
 		addStatic(tb, w, Vec2{X: -150 + float32(i%100)*3, Y: 20 + float32(i/100)*3}, 0, Box{Half: Vec2{X: 0.4, Y: 0.4}}, nil)
 	}
 	return w
@@ -50,7 +50,7 @@ func avgStep(w *World, n int) time.Duration {
 
 func bestStep(w *World, rounds, n int) time.Duration {
 	best := time.Duration(1<<63 - 1)
-	for i := 0; i < rounds; i++ {
+	for range rounds {
 		best = min(best, avgStep(w, n))
 	}
 	return best
@@ -66,7 +66,7 @@ func TestStepBudget(t *testing.T) {
 	active := bestStep(w, 3, 240)
 	sl := newTestWorld(t, func(c *Config) { c.InitialBodies, c.InitialShapes, c.InitialContacts = 10240, 10240, 16384 })
 	addStatic(t, sl, Vec2{Y: 1}, 0, Box{Half: Vec2{X: 2600, Y: 1}}, nil)
-	for i := 0; i < 10000; i++ {
+	for i := range 10000 {
 		addDynamic(t, sl, Vec2{X: -2500 + float32(i)*0.5, Y: -0.2}, 0, Box{Half: Vec2{X: 0.2, Y: 0.2}}, nil)
 	}
 	run(sl, 120)
@@ -104,7 +104,7 @@ func BenchmarkRaycast(b *testing.B) {
 func TestSleepingWorldIsCheap(t *testing.T) {
 	w := newTestWorld(t, func(c *Config) { c.InitialBodies, c.InitialShapes, c.InitialContacts = 10240, 10240, 16384 })
 	addStatic(t, w, Vec2{Y: 1}, 0, Box{Half: Vec2{X: 2600, Y: 1}}, nil)
-	for i := 0; i < 10000; i++ {
+	for i := range 10000 {
 		addDynamic(t, w, Vec2{X: -2500 + float32(i)*0.5, Y: -0.2}, 0, Box{Half: Vec2{X: 0.2, Y: 0.2}}, nil)
 	}
 	run(w, 120)

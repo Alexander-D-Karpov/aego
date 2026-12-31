@@ -387,7 +387,7 @@ func (a *aseImport) chunk(frame int, kind uint16, b []byte) error {
 		count := int(r.u16())
 		index := 0
 		p := append([]Swatch(nil), a.palette...)
-		for n := 0; n < count; n++ {
+		for range count {
 			index += int(r.u8())
 			colors := int(r.u8())
 			if colors == 0 {
@@ -423,7 +423,7 @@ func (a *aseImport) chunk(frame int, kind uint16, b []byte) error {
 		if count > a.lim.MaxFrames-len(a.tags) {
 			return ErrLimit
 		}
-		for i := 0; i < count; i++ {
+		for range count {
 			v := aseTag{from: int(r.u16()), to: int(r.u16())}
 			dir := r.u8()
 			repeat := r.u16()
@@ -459,7 +459,7 @@ func (a *aseImport) chunk(frame int, kind uint16, b []byte) error {
 		if count > int64(a.lim.MaxFrames-len(a.slices)) || flags&^uint32(3) != 0 {
 			return ErrLimit
 		}
-		for i := int64(0); i < count; i++ {
+		for range count {
 			v := aseSlice{name: name, frame: int(r.u32())}
 			v.global = count == 1 && v.frame == 0
 			x, y := r.i32(), r.i32()

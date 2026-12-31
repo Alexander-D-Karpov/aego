@@ -132,7 +132,7 @@ func TestRemoteMixerMatchesCommandsAndVoiceState(t *testing.T) {
 
 func TestRemoteBackpressureIncludesCommandsInFlight(t *testing.T) {
 	local, _, client, remote := remotePair(t, Config{SampleRate: rate})
-	for i := 0; i < queueSize; i++ {
+	for i := range queueSize {
 		if !local.SetBusGain(0, 1) {
 			t.Fatalf("command %d refused early", i)
 		}
@@ -188,7 +188,7 @@ func TestRemoteRetainsReleasesAcrossUndrainedRenders(t *testing.T) {
 	local, reference, client, remote := remotePair(t, Config{SampleRate: rate, Voices: 4, Block: 64})
 	src := dc(.25, 128)
 	ids := make([]VoiceID, 0, 16)
-	for i := 0; i < 16; i++ {
+	for i := range 16 {
 		params := PlayParams{Memory: src, Gain: 1}
 		a, b := local.Play(params), reference.Play(params)
 		if a != b || !a.Valid() {
@@ -197,7 +197,7 @@ func TestRemoteRetainsReleasesAcrossUndrainedRenders(t *testing.T) {
 		ids = append(ids, a)
 	}
 	transferRemote(t, client, remote)
-	for i := 0; i < 600; i++ {
+	for i := range 600 {
 		want, got := make([]float32, 128), make([]float32, 128)
 		reference.Mix(want)
 		if err := remote.Mix(got); err != nil {
@@ -250,7 +250,7 @@ func TestRemoteReleaseLedgerCoversConfiguredVoiceCapacity(t *testing.T) {
 	src := dc(.2, 128)
 	for left := voices; left > 0; {
 		n := min(left, queueSize)
-		for i := 0; i < n; i++ {
+		for i := range n {
 			if id := m.Play(PlayParams{Memory: src, Gain: 1}); !id.Valid() {
 				t.Fatalf("play refused with %d voices left", left-i)
 			}
@@ -540,7 +540,7 @@ func TestRemoteSeededCommandSequenceMatchesLocal(t *testing.T) {
 	rng := rand.New(rand.NewSource(426))
 	src := sine(440, 128, 1, .2)
 	var ids []VoiceID
-	for tick := 0; tick < 600; tick++ {
+	for tick := range 600 {
 		for n := 0; n < 1+rng.Intn(8); n++ {
 			op := rng.Intn(10)
 			if op < 3 || len(ids) == 0 {
@@ -619,7 +619,7 @@ func TestRemoteStreamMixerMatchesLocalWithTransferredPCM(t *testing.T) {
 	if err := remote.Accept(packet); err != nil {
 		t.Fatal(err)
 	}
-	for i := 0; i < 20; i++ {
+	for range 20 {
 		compareRemoteBlock(t, local, reference, client, remote, 64)
 	}
 	if local.Live(a) || reference.Live(a) {

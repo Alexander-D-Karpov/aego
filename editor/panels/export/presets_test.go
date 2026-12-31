@@ -89,7 +89,7 @@ func TestPresetHistoryLocalOutputAndRecovery(t *testing.T) {
 
 func TestRecentBuildsBounded(t *testing.T) {
 	p := New(Deps{})
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		v := p.current()
 		v.Build.MaxBytes = int64(i)
 		p.remember(v)

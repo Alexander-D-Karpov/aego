@@ -24,7 +24,7 @@ func ValidateVertexLayout(l VertexLayout, caps Capabilities) error {
 		if l.Strides[a.Slot] == 0 || int(a.Offset)+a.Format.Size() > int(l.Strides[a.Slot]) {
 			return fmt.Errorf("vertex attribute %d exceeds its stride", a.Location)
 		}
-		for j := 0; j < i; j++ {
+		for j := range i {
 			if l.Attrs[j].Location == a.Location {
 				return fmt.Errorf("duplicate vertex attribute location %d", a.Location)
 			}

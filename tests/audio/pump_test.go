@@ -21,7 +21,7 @@ func TestPumpHeadless(t *testing.T) {
 	p := pump.New(m, out, pump.Config{SampleRate: rate, Channels: 2, Block: 512, Target: 3})
 	poll := func() { plat.PollEvents(func(platform.Event) {}) }
 	p.Fill()
-	for i := 0; i < 60; i++ {
+	for i := range 60 {
 		poll()
 		p.Fill()
 		if q := out.Queued(); q < 512 || q > 4*512 {
@@ -31,7 +31,7 @@ func TestPumpHeadless(t *testing.T) {
 	if s := p.Stats(); s.Underruns != 0 {
 		t.Fatalf("%d underruns in a second", s.Underruns)
 	}
-	for i := 0; i < 10; i++ {
+	for range 10 {
 		poll()
 	}
 	if q := out.Queued(); q != 0 {
@@ -41,7 +41,7 @@ func TestPumpHeadless(t *testing.T) {
 	if s := p.Stats(); s.Underruns != 1 {
 		t.Fatalf("%d underruns after the queue ran dry, want 1", s.Underruns)
 	}
-	for i := 0; i < 10; i++ {
+	for range 10 {
 		poll()
 		p.Fill()
 	}

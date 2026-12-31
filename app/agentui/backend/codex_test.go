@@ -186,7 +186,7 @@ func codexFixture() error {
 				continue
 			}
 			if p.Input[0].Text == "flood" {
-				for i := 0; i < 10000; i++ {
+				for range 10000 {
 					notify("item/agentMessage/delta", map[string]string{"threadId": thread, "turnId": turn, "itemId": "flood", "delta": "x"})
 				}
 				continue

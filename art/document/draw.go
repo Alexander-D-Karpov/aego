@@ -263,7 +263,7 @@ func (g *Gesture) stamp(p image.Point, delta int) error {
 	}
 	if b.MirrorY {
 		n := len(centers)
-		for i := 0; i < n; i++ {
+		for i := range n {
 			centers = append(centers, image.Pt(centers[i].X, s.Canvas.Height-1-centers[i].Y))
 		}
 	}

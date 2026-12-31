@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"image"
 	"image/color"
-	"sort"
+	"slices"
 	"strings"
 	"unicode"
 
@@ -68,7 +68,7 @@ func (p Palette) Keys() string {
 	for k := range p {
 		ks = append(ks, k)
 	}
-	sort.Slice(ks, func(i, j int) bool { return ks[i] < ks[j] })
+	slices.Sort(ks)
 	return string(ks)
 }
 
@@ -177,8 +177,8 @@ func Parse(text string, pal Palette, scale int) (*Sheet, error) {
 				if c.A == 0 {
 					continue
 				}
-				for dy := 0; dy < scale; dy++ {
-					for dx := 0; dx < scale; dx++ {
+				for dy := range scale {
+					for dx := range scale {
 						s.Image.SetNRGBA(ox+x*scale+dx, oy+y*scale+dy, c)
 					}
 				}

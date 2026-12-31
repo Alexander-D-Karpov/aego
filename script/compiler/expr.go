@@ -27,7 +27,7 @@ func (c *fn) move(dst, src, n int) {
 }
 
 func (c *fn) zero(dst, n int) {
-	for i := 0; i < n; i++ {
+	for i := range n {
 		c.b.ABC(bytecode.LOADNIL, dst+i, 0, 0)
 	}
 }

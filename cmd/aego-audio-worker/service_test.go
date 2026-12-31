@@ -546,7 +546,7 @@ func TestControllerRoundTripWithWorkerService(t *testing.T) {
 	memoryVoice := mixer.Play(mix.PlayParams{Memory: mem, Gain: 1})
 	drive := func() {
 		t.Helper()
-		for i := 0; i < 1000; i++ {
+		for range 1000 {
 			step, ok, err := controller.Next()
 			if err != nil {
 				t.Fatal(err)

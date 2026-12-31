@@ -17,11 +17,9 @@ func TestPreviewAtlasArtifactDuringIndexRefresh(t *testing.T) {
 	set("A")
 	start := make(chan struct{})
 	var workers sync.WaitGroup
-	workers.Add(1)
-	go func() {
-		defer workers.Done()
+	workers.Go(func() {
 		<-start
-		for i := 0; i < 3000; i++ {
+		for i := range 3000 {
 			p.mu.Lock()
 			if i%2 == 0 {
 				set("A")
@@ -30,9 +28,9 @@ func TestPreviewAtlasArtifactDuringIndexRefresh(t *testing.T) {
 			}
 			p.mu.Unlock()
 		}
-	}()
+	})
 	close(start)
-	for i := 0; i < 3000; i++ {
+	for range 3000 {
 		a, ok := p.PrimaryArtifact(id)
 		if !ok || (a.Path != "A" && a.Path != "B") || a.Hash != a.Path {
 			t.Errorf("inconsistent atlas artifact: %+v", a)

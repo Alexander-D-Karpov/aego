@@ -2,6 +2,7 @@ package material
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 
 	"go.akarpov.ru/aego/gpu"
@@ -716,9 +717,7 @@ func (c *Cache) QueueReloadDefinitions(old, next *Shader, definitions map[*Mater
 	token := c.QueueReload(old, next, mats, commit)
 	if r := c.reloads[old]; r != nil {
 		r.definitions = make(map[*Material]*Material, len(definitions))
-		for m, def := range definitions {
-			r.definitions[m] = def
-		}
+		maps.Copy(r.definitions, definitions)
 	}
 	return token
 }

@@ -232,7 +232,7 @@ func TestSeedIsolationAndWarmAllocations(t *testing.T) {
 	b.Reset(seed)
 	a.Play()
 	b.Play()
-	for i := 0; i < 300; i++ {
+	for i := range 300 {
 		d := .013 + float64(i%5)*.002
 		a.Step(&c, d, world)
 		neighbor.Burst(&c, i%13, world)

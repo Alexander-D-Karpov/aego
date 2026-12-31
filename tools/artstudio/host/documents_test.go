@@ -139,7 +139,7 @@ func TestCancelledSaveDoesNotClearDirty(t *testing.T) {
 func TestReceiptAndDocumentLimits(t *testing.T) {
 	h := New()
 	key := document(t, h, "A")
-	for n := 0; n < MaxPendingSaves; n++ {
+	for range MaxPendingSaves {
 		export(t, h, key)
 	}
 	if _, err := h.Export(key, "aeart", 1); err == nil {

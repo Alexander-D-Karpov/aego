@@ -102,7 +102,7 @@ func drawSpectrum(ui *core.Context, s *audioedit.Spectrogram) {
 			a := s.Column(ch, col)
 			x := r.X + r.W*float32(col)/float32(s.Columns)
 			right := r.X + r.W*float32(col+1)/float32(s.Columns)
-			for row := 0; row < rows; row++ {
+			for row := range rows {
 				lo, hi := len(a)*row/rows, len(a)*(row+1)/rows
 				peak := lo
 				for k := lo + 1; k < hi; k++ {

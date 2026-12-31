@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"maps"
 	"math"
 
 	"go.akarpov.ru/aego/anim"
@@ -125,9 +126,7 @@ func (*Importer) Import(ctx *pipeline.ImportContext) (*pipeline.Result, error) {
 			pageID = sourceID(ctx.Meta, ctx.ID, "surface_"+string(ch))
 		}
 		settings := asset.TextureDefaults()
-		for k, v := range ctx.Meta.Settings {
-			settings[k] = v
-		}
+		maps.Copy(settings, ctx.Meta.Settings)
 		settings["atlas"] = aetext.String("")
 		settings["trim"] = aetext.Bool(false)
 		settings["auto_normal"] = aetext.Bool(false)

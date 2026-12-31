@@ -54,8 +54,8 @@ func (d *Demo) Init(e *engine.Engine) error {
 	}
 	d.atlas = atlas
 	d.map_ = make([]sprite.Draw, 0, tiles*tiles)
-	for y := 0; y < tiles; y++ {
-		for x := 0; x < tiles; x++ {
+	for y := range tiles {
+		for x := range tiles {
 			d.map_ = append(d.map_, sprite.Draw{
 				Region:   scene.Cell(atlas, (x+y)%4),
 				Position: mathx.Vec2{X: float32(x), Y: float32(y)},

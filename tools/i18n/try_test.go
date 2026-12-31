@@ -22,7 +22,7 @@ func TestTryControlTranslations(t *testing.T) {
 		t.Fatalf("Try packages: %v: %s", err, out)
 	}
 	files := map[string]bool{}
-	for _, f := range strings.Split(string(out), "\n") {
+	for f := range strings.SplitSeq(string(out), "\n") {
 		if f = strings.TrimSpace(f); f != "" {
 			files[filepath.Clean(f)] = true
 		}

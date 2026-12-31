@@ -27,13 +27,13 @@ func TestRunnerEveryOpaquePixel(t *testing.T) {
 	if b.Dx() != 128 || b.Dy() != 16 {
 		t.Fatal(b)
 	}
-	for frame := 0; frame < 8; frame++ {
+	for frame := range 8 {
 		s, e := Trace(pix, 128, 16, Rect{16 * frame, 0, 16, 16}, 16, 16, 0, 0)
 		if e != nil {
 			t.Fatal(e)
 		}
-		for y := 0; y < 16; y++ {
-			for x := 0; x < 16; x++ {
+		for y := range 16 {
+			for x := range 16 {
 				count := 0
 				for _, r := range s.Parts {
 					if x >= r.X && x < r.X+r.W && y >= r.Y && y < r.Y+r.H {
@@ -59,7 +59,7 @@ func TestTrimAndBudget(t *testing.T) {
 		t.Fatal(s, e)
 	}
 	p = make([]byte, 64*64*4)
-	for i := 0; i < 4096; i++ {
+	for i := range 4096 {
 		if (i+i/64)%2 == 0 {
 			p[4*i+3] = 255
 		}

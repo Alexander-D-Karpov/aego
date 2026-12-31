@@ -39,7 +39,7 @@ func TestWorkRunsByPriority(t *testing.T) {
 			return nil
 		})
 	}
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		q.Tick()
 		h.drain()
 	}

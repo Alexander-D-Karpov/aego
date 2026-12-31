@@ -32,10 +32,10 @@ func TestDeviceResourceLimitRejectsWholeCandidateAndPreservesLastGood(t *testing
 				next.Schema.Lanes = 4
 				template = func(_ shader.Domain, lanes int, _ shader.Blend) gpu.PipelineDesc {
 					layout := gpu.VertexLayout{Strides: [gpu.MaxVertexSlots]uint16{64, 64}}
-					for i := 0; i < 4; i++ {
+					for i := range 4 {
 						layout.Attrs = append(layout.Attrs, gpu.VertexAttr{Location: uint8(i), Format: gpu.VFFloat4, Offset: uint16(i * 16)})
 					}
-					for i := 0; i < lanes; i++ {
+					for i := range lanes {
 						layout.Attrs = append(layout.Attrs, gpu.VertexAttr{Location: uint8(4 + i), Slot: 1, Format: gpu.VFUInt4, Offset: uint16(i * 16)})
 					}
 					return gpu.PipelineDesc{Layout: layout, Primitive: gpu.PrimTriangles}
@@ -84,7 +84,7 @@ func TestRepeatedMaterialUnloadReleasesGPUResources(t *testing.T) {
 	c := NewCache(dev, false, spritePipe)
 	defer c.Close()
 	baseline := dev.ResourceStats()
-	for i := 0; i < 32; i++ {
+	for i := range 32 {
 		sh := testShader("temporary-preview", nil, []uint32{0}, pspec{"Value", shader.KindFloat, [4]float32{.5}, false})
 		m, _ := New("preview", sh, 0, shader.BlendPremultiplied)
 		c.Begin()

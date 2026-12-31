@@ -349,7 +349,7 @@ func utf16Offsets(src []byte) []int {
 	u := 0
 	for i := 0; i < len(src); {
 		r, n := utf8.DecodeRune(src[i:])
-		for k := 0; k < n; k++ {
+		for k := range n {
 			out[i+k] = u
 		}
 		if r >= 0x10000 {

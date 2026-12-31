@@ -9,7 +9,7 @@ func TestStackSettles(t *testing.T) {
 	w := newTestWorld(t, nil)
 	groundBox(t, w, nil)
 	var boxes []BodyHandle
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		b, _ := addDynamic(t, w, Vec2{Y: -0.5 - float32(i)}, 0, Box{Half: Vec2{X: 0.5, Y: 0.5}}, func(d *BodyDef, _ *ShapeDef) { d.AllowSleep = false })
 		boxes = append(boxes, b)
 	}
@@ -39,9 +39,9 @@ func TestPyramidStands(t *testing.T) {
 	}
 	var all []item
 	const rows = 15
-	for r := 0; r < rows; r++ {
+	for r := range rows {
 		n := rows - r
-		for k := 0; k < n; k++ {
+		for k := range n {
 			p := Vec2{X: (float32(k) - float32(n-1)/2) * 0.5, Y: -0.25 - float32(r)*0.5}
 			b, _ := addDynamic(t, w, p, 0, Box{Half: Vec2{X: 0.25, Y: 0.25}}, nil)
 			all = append(all, item{b, p})
@@ -118,7 +118,7 @@ func TestBulletDoesNotTunnel(t *testing.T) {
 		d.Bullet = true
 		d.LinearVelocity = Vec2{X: 200}
 	})
-	for i := 0; i < 60; i++ {
+	for i := range 60 {
 		w.Step(dt)
 		if p := posOf(w, b); p.X > 9.95 {
 			t.Fatalf("bullet passed the wall at step %d: %v", i, p)
@@ -160,7 +160,7 @@ func columnTop(t *testing.T, n int, mod func(*Config)) Vec2 {
 	w := newTestWorld(t, mod)
 	groundBox(t, w, nil)
 	var top BodyHandle
-	for i := 0; i < n; i++ {
+	for i := range n {
 		top, _ = addDynamic(t, w, Vec2{Y: -0.5 - float32(i)}, 0, Box{Half: Vec2{X: 0.5, Y: 0.5}}, func(d *BodyDef, _ *ShapeDef) { d.AllowSleep = false })
 	}
 	run(w, 600)

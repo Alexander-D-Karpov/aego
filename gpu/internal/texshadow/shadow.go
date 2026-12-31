@@ -68,7 +68,7 @@ func (s *Shadow) ManualMipRuns(fn func(gpu.TextureUpdate)) {
 		}
 		w, h, _ := s.desc.SubresourceSize(gpu.TextureSubresource{Mip: mip})
 		for layer := 0; layer < s.desc.LayerCount(); layer++ {
-			for y := 0; y < h; y++ {
+			for y := range h {
 				row := (layer*h + y) * w
 				for x := 0; x < w; {
 					p := row + x

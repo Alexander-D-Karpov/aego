@@ -119,7 +119,7 @@ func (c *DrawCtx) Thick(a, b mathx.Vec2, col mathx.Color, px float32) {
 	n := mathx.Vec2{X: -d.Y / l, Y: d.X / l}
 	k := max(1, int(px/0.75))
 	step := c.PxToWorld(0.75)
-	for i := 0; i < k; i++ {
+	for i := range k {
 		o := n.Scale((float32(i) - float32(k-1)/2) * step)
 		c.Debug.Line(a.Add(o), b.Add(o), col)
 	}
@@ -151,7 +151,7 @@ func (c *DrawCtx) FillHandle(center mathx.Vec2, sizePx float32, col mathx.Color)
 
 func (c *DrawCtx) Ring(center mathx.Vec2, rPx, px float32, col mathx.Color) {
 	k := max(1, int(px/0.75))
-	for i := 0; i < k; i++ {
+	for i := range k {
 		r := rPx + (float32(i)-float32(k-1)/2)*0.75
 		c.Debug.Circle(center, c.PxToWorld(r), 64, col)
 	}

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"flag"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"strings"
@@ -159,9 +160,7 @@ func TestSetGetAndDryRun(t *testing.T) {
 	})
 	for _, w := range writes {
 		a := agent.Args{"dry-run": "true"}
-		for k, v := range w.args {
-			a[k] = v
-		}
+		maps.Copy(a, w.args)
 		out := e.must(w.cmd, a)
 		if !out.DryRun {
 			t.Fatalf("%s: not reported as a dry run", w.cmd)

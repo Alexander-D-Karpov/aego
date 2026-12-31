@@ -43,7 +43,7 @@ func exerciseArtThumbnailResources(t *testing.T, dev gpu.Device, renderer *rende
 	if report.ResourceStats() != baseline {
 		t.Fatal("evicted or closed thumbnail resources leaked", report.ResourceStats(), baseline)
 	}
-	for cycle := 0; cycle < 30; cycle++ {
+	for cycle := range 30 {
 		draw(false)
 		if report.ResourceStats().Textures <= baseline.Textures {
 			t.Fatal("thumbnail cycle did not allocate real texture objects")

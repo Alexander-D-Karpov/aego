@@ -27,7 +27,7 @@ func TestScriptKeyframeOwnsNestedPropertiesAndUnknownFields(t *testing.T) {
 	s.Flush()
 	c, _ = scene.Get[ScriptComponent](s, node)
 	key := s.Capture(nil)
-	for i := 0; i < 2; i++ {
+	for i := range 2 {
 		a := &c.Attachments[0]
 		a.Enabled = false
 		a.Unknown[0].Value.List[0].List[0].Int = 42

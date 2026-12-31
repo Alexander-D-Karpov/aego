@@ -9,7 +9,7 @@ import (
 // Exhaust all 81 combinations of opaque/transparent/no clear, including overlap, gaps and a last no-clear view.
 func TestComposedCameraCoverage(t *testing.T) {
 	areas := []mathx.Rect{{W: 5, H: 5}, {X: 2, W: 4, H: 5}, {Y: 1, W: 6, H: 2}, {W: 6, H: 5}}
-	for combination := 0; combination < 81; combination++ {
+	for combination := range 81 {
 		var set OutputCoverage
 		var alpha [5][6]bool
 		flags := combination
@@ -22,8 +22,8 @@ func TestComposedCameraCoverage(t *testing.T) {
 			}
 			set.Add(v, int32(i))
 			if v.DoClear {
-				for y := 0; y < 5; y++ {
-					for x := 0; x < 6; x++ {
+				for y := range 5 {
+					for x := range 6 {
 						if r.Contains(mathx.V2(float32(x)+.5, float32(y)+.5)) {
 							alpha[y][x] = v.Clear.A == 1
 						}

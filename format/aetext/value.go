@@ -217,7 +217,7 @@ func (v Value) Lanes(n int) ([4]float32, bool) {
 	if v.Kind != VList || len(v.List) != n {
 		return out, false
 	}
-	for i := 0; i < n; i++ {
+	for i := range n {
 		out[i] = float32(v.List[i].AsFloat())
 	}
 	return out, true

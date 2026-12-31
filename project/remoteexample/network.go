@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/netip"
 	"net/url"
+	"slices"
 	"time"
 )
 
@@ -94,10 +95,8 @@ func (c *Client) approve(raw, approved string) (*url.URL, error) {
 		return nil, e
 	}
 	origin := originOf(u)
-	for _, trusted := range c.policy.TrustedOrigins {
-		if trusted == origin {
-			return u, nil
-		}
+	if slices.Contains(c.policy.TrustedOrigins, origin) {
+		return u, nil
 	}
 	if approved != origin {
 		return nil, fmt.Errorf("explicit confirmation required for origin %s", origin)

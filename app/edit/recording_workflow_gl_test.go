@@ -689,7 +689,7 @@ func TestSequenceRecordingNative(t *testing.T) {
 	white := func(img image.Image) int {
 		count := 0
 		for y := 201; y < 269; y++ {
-			for x := 0; x < 480; x++ {
+			for x := range 480 {
 				if green(img, x, y) > 188 {
 					count++
 				}

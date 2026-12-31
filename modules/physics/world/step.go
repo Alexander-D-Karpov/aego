@@ -72,7 +72,7 @@ func (w *World) createProxies(sh ShapeHandle, s *shape, b *body) {
 	n := s.g.children()
 	s.proxies = s.proxies[:0]
 	m := w.margin()
-	for ci := 0; ci < n; ci++ {
+	for ci := range n {
 		tight := s.g.childAABB(ci, b.xf)
 		id := w.tree.create(boxExpand(tight, m), 0)
 		w.tree.setData(id, id)

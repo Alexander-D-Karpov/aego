@@ -20,7 +20,7 @@ func ParseKey(s string) (Key, bool) {
 	if s == "" {
 		return "", false
 	}
-	for _, p := range strings.Split(s, "/") {
+	for p := range strings.SplitSeq(s, "/") {
 		if _, err := ids.ParseNodeID(p); err != nil {
 			return "", false
 		}

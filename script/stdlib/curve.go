@@ -27,7 +27,7 @@ func resolveCurve(c *bind.Ctx, cv bind.Curve) *curve.Curve {
 func installCurve(r *bind.Registry) {
 	m := r.Module(ModCurve)
 	members := make([]abi.EnumMember, 0, int(curve.EasingCount))
-	for e := curve.None; e < curve.EasingCount; e++ {
+	for e := range curve.EasingCount {
 		members = append(members, bind.Member(easingName(e), e))
 	}
 	bind.Enum[curve.Easing](m, "Easing", members...)

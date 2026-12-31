@@ -90,7 +90,7 @@ func (g *gen) library() (library, *prefab.Node) {
 	lib := library{}
 	var avail []prefab.PrefabID
 	var top *prefab.Node
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		p := g.prefab(lib, avail)
 		id := ids.AssetID{Hi: g.r.Uint64(), Lo: g.r.Uint64()}
 		lib[id] = p

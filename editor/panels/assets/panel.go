@@ -251,13 +251,7 @@ func (p *Panel) refresh() {
 		p.dirRefreshes++
 	}
 
-	found := false
-	for _, d := range p.dirs {
-		if d == p.folder {
-			found = true
-			break
-		}
-	}
+	found := slices.Contains(p.dirs, p.folder)
 	if !found && len(p.dirs) > 0 {
 		p.folder = p.dirs[0]
 		if slices.Contains(p.dirs, "assets") {
@@ -600,7 +594,7 @@ func (p *Panel) drawGrid(r mathx.Rect) {
 		gridContent.W = max(0, gridContent.W-th.ScrollbarW)
 	}
 	widgets.VirtualList(ui, ui.ID("grid"), r, rows, tileH, &p.gridScroll, func(row int, rr mathx.Rect) {
-		for c := 0; c < cols; c++ {
+		for c := range cols {
 			i := row*cols + c
 			if i >= count {
 				break
@@ -619,7 +613,7 @@ func (p *Panel) drawGrid(r mathx.Rect) {
 	first := max(0, int(p.gridScroll/tileH)-1)
 	last := min(rows, int((p.gridScroll+r.H)/tileH)+2)
 	for _, row := range []int{first, last - 1} {
-		for c := 0; c < cols; c++ {
+		for c := range cols {
 			idx := row*cols + c - len(p.subdirs)
 			if idx >= 0 && idx < len(p.view) {
 				item := p.items[p.view[idx]]
@@ -1003,11 +997,8 @@ func (p *Panel) Reveal(rel string) {
 			break
 		}
 	}
-	for _, d := range p.dirs {
-		if d == rel {
-			folder = rel
-			break
-		}
+	if slices.Contains(p.dirs, rel) {
+		folder = rel
 	}
 	p.folder = folder
 	for d := folder; d != "." && d != "/"; d = path.Dir(d) {

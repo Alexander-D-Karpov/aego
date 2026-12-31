@@ -90,7 +90,7 @@ func RunOutputs(g *Rig, report *Report) {
 		}
 		i := (16*Size + 16) * 4
 		expected := PMA(a.Tint)
-		for c := 0; c < 3; c++ {
+		for c := range 3 {
 			if math.Abs(float64(pixels[i+c])-expected[c]) > .002 {
 				return fmt.Errorf("additive RGB lost at alpha zero: %v", pixels[i:i+4])
 			}
@@ -226,11 +226,11 @@ func runSRGBTransparentOutput(g *Rig, report *Report) {
 		a := color[3]
 		background := [3]float64{quant(.15), quant(.25), quant(.4)}
 		want := make([]byte, Size*Size*4)
-		for y := 0; y < Size; y++ {
-			for x := 0; x < Size; x++ {
+		for y := range Size {
+			for x := range Size {
 				i := (y*Size + x) * 4
 				inside := x >= 4 && x < 28 && y >= 4 && y < 28
-				for c := 0; c < 3; c++ {
+				for c := range 3 {
 					linear := background[c]
 					if inside {
 						straight := color[c] / a * 2
@@ -269,12 +269,12 @@ func runDisplayComposition(g *Rig, report *Report) {
 		want := slices.Clone(background)
 		for i := 0; i < len(want); i += 4 {
 			a := float64(foreground[i+3]) / 255
-			for c := 0; c < 3; c++ {
+			for c := range 3 {
 				want[i+c] = byte(clamp01(float64(foreground[i+c])/255+float64(background[i+c])/255*(1-a))*255 + .5)
 			}
 		}
 		var first []byte
-		for frame := 0; frame < 3; frame++ {
+		for frame := range 3 {
 			g.Device.UpdateTexture(g.Target, 0, 0, Size, Size, background)
 			got, err := g.DrawView(v, &in, func(v *render.ViewFrame) { v.Sprite(d) })
 			if err != nil {

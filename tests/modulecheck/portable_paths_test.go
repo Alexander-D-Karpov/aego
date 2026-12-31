@@ -64,7 +64,7 @@ func TestGitTreeIsWindowsPortable(t *testing.T) {
 		t.Fatal(err)
 	}
 	seen := make(map[string]string)
-	for _, path := range strings.Split(string(out), "\x00") {
+	for path := range strings.SplitSeq(string(out), "\x00") {
 		if path == "" {
 			continue
 		}

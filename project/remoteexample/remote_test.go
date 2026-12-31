@@ -361,7 +361,7 @@ func TestDuplicateZipEntriesRejected(t *testing.T) {
 	f := newFixture(t)
 	var b bytes.Buffer
 	z := zip.NewWriter(&b)
-	for i := 0; i < 2; i++ {
+	for range 2 {
 		w, _ := z.Create("scenes/main.aescene")
 		_, _ = w.Write([]byte("scene {}"))
 	}

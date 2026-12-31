@@ -38,7 +38,7 @@ func physicsScene(s *scene.Scene) {
 	e := components.DefaultEdge()
 	e.Points = []mathx.Vec2{{X: -10}, {X: 10}}
 	*scene.Add[components.EdgeCollider2D](s, ground) = e
-	for i := 0; i < physicsBoxes; i++ {
+	for i := range physicsBoxes {
 		n := s.Create(s.Root(), "Box"+strconv.Itoa(i))
 		s.SetPosition(n, mathx.Vec2{X: float32(i%3) * 0.2, Y: 3 - float32(i)*1.3})
 		s.SetRotation(n, float32(i)*0.1)
@@ -113,7 +113,7 @@ func runPhysics(t *testing.T, overlay bool) ([]mathx.Vec2, int) {
 	if physics.SimOf(pc.World()) == nil {
 		t.Fatal("physics is not attached to the play world")
 	}
-	for i := 0; i < 300; i++ {
+	for i := range 300 {
 		pc.Tick(1.0 / 60)
 		renderFrame(t, s, 320, 180, func() {
 			pc.Render(target)
@@ -176,7 +176,7 @@ func TestProfilerSectionsFollowPlay(t *testing.T) {
 	if err := pc.Start(d); err != nil {
 		t.Fatal(err)
 	}
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		s.Step()
 	}
 	drawPanel(s, prof)

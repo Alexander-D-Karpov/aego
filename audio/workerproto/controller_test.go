@@ -274,7 +274,7 @@ func TestControllerSkipWaitsForAlreadyTransferredCommand(t *testing.T) {
 
 func TestControllerSkipLimitsBoundariesAndPreservesRejectedWork(t *testing.T) {
 	f := newControllerFixture(t)
-	for i := 0; i < maxSkipBoundaries; i++ {
+	for i := range maxSkipBoundaries {
 		if !f.mixer.SetBusGain(0, .5) || f.client.QueueSkip(1) != nil {
 			t.Fatalf("could not schedule boundary %d", i)
 		}
@@ -330,7 +330,7 @@ func TestControllerSkipRejectsInvalidAndOverflow(t *testing.T) {
 
 func (f *controllerFixture) drive() {
 	f.t.Helper()
-	for i := 0; i < 1000; i++ {
+	for range 1000 {
 		step, ok, err := f.client.Next()
 		if err != nil {
 			f.t.Fatal(err)
@@ -552,7 +552,7 @@ func TestControllerInvalidStreamFormatKeepsMixerRejection(t *testing.T) {
 
 func TestControllerPollsStreamsFairly(t *testing.T) {
 	f := newControllerFixture(t)
-	for i := 0; i < 2; i++ {
+	for range 2 {
 		stream := mix.NewStream(48000, 1, 32)
 		stream.Ring.Write([]float32{.1, .2, .3, .4, .5, .6, .7, .8})
 		if !f.mixer.Play(mix.PlayParams{Stream: stream, Gain: 1}).Valid() {
@@ -588,7 +588,7 @@ func TestControllerPollsStreamsFairly(t *testing.T) {
 func TestControllerPollsCannotStarveQueuedCommands(t *testing.T) {
 	f := newControllerFixture(t)
 	var producing *mix.Stream
-	for i := 0; i < 2; i++ {
+	for i := range 2 {
 		stream := mix.NewStream(48000, 1, 32)
 		stream.Ring.Write([]float32{.1, .2, .3, .4, .5, .6, .7, .8})
 		f.mixer.Play(mix.PlayParams{Stream: stream, Gain: 1})
@@ -599,7 +599,7 @@ func TestControllerPollsCannotStarveQueuedCommands(t *testing.T) {
 	f.drive()
 	f.mix(1)
 	f.mixer.Play(mix.PlayParams{Memory: &mix.Memory{PCM: []float32{1}, Rate: 48000, Channels: 1}, Gain: 1})
-	for i := 0; i < 20; i++ {
+	for range 20 {
 		producing.Ring.Write([]float32{.1})
 		if err := f.client.PollStreams(); err != nil {
 			t.Fatal(err)

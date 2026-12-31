@@ -40,7 +40,7 @@ func ValidateContour(points []mathx.Vec2, closed bool) error {
 			}
 		}
 	}
-	for i := 0; i < len(points); i++ {
+	for i := range points {
 		if !closed && (i == 0 || i == len(points)-1) {
 			continue
 		}

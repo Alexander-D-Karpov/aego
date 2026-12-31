@@ -62,7 +62,7 @@ func TestTransactionIsOneStepAndMerges(t *testing.T) {
 	c := &counter{}
 	h := New(nil)
 	tx := h.Begin("drag")
-	for i := 0; i < 10; i++ {
+	for range 10 {
 		tx.Exec(&add{c: c, delta: 1})
 	}
 	if tx.Len() != 1 {
@@ -337,7 +337,7 @@ func TestExternalTransitionRejectsChangedPreparation(t *testing.T) {
 func TestExternalTransitionRejectsGroupedEntries(t *testing.T) {
 	for _, direction := range []string{"undo", "redo"} {
 		for _, operation := range []string{"step", "seek"} {
-			for position := 0; position < 3; position++ {
+			for position := range 3 {
 				t.Run(fmt.Sprintf("%s/%s/%d", direction, operation, position), func(t *testing.T) {
 					var value int
 					first, second := &counter{}, &counter{}

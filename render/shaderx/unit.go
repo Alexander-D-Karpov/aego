@@ -131,8 +131,8 @@ func (p *parser) file(src string, idx, depth int) {
 		l := Loc{File: int32(idx), Line: int32(i + 1)}
 		t := strings.TrimSpace(line.code)
 		raw := rawLines[i]
-		if strings.HasPrefix(t, "#") {
-			directive := strings.Fields(strings.TrimSpace(strings.TrimPrefix(t, "#")))
+		if after, ok := strings.CutPrefix(t, "#"); ok {
+			directive := strings.Fields(strings.TrimSpace(after))
 			if len(directive) == 0 {
 				p.errf(SHD001, l, "empty preprocessor directive")
 				continue
@@ -503,7 +503,7 @@ func (p *parser) annotate(q *shader.Param, text string, l Loc) {
 			}
 			q.Instance = true
 		case "former":
-			for _, name := range strings.Split(arg, ",") {
+			for name := range strings.SplitSeq(arg, ",") {
 				if len(q.Former) == shader.MaxParams {
 					p.errf(SHD004, l, "a parameter has at most %d former names", shader.MaxParams)
 					break
@@ -520,7 +520,7 @@ func (p *parser) annotate(q *shader.Param, text string, l Loc) {
 				p.errf(SHD003, l, "@enum applies to int")
 				continue
 			}
-			for _, e := range strings.Split(arg, ",") {
+			for e := range strings.SplitSeq(arg, ",") {
 				e = strings.TrimSpace(e)
 				if len(q.Enum) == 64 {
 					p.errf(SHD004, l, "an enum has at most 64 names")
@@ -636,7 +636,7 @@ func (p *parser) combos() {
 	for _, part := range strings.FieldsFunc(p.variants, func(r rune) bool { return r == ',' || r == '|' }) {
 		var m uint32
 		ok := true
-		for _, k := range strings.Split(part, "+") {
+		for k := range strings.SplitSeq(part, "+") {
 			i := slices.Index(u.Keywords, k)
 			if i < 0 {
 				p.errf(SHD006, p.varLoc, "#pragma variants names %s, which no #pragma variant declares", k)

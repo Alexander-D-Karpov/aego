@@ -175,7 +175,7 @@ func TestColorPickerDoesNotDuplicatePaletteGrid(t *testing.T) {
 		return p.view.partScroll["art.color"].content
 	}
 	before := draw()
-	for i := 0; i < 16; i++ {
+	for i := range 16 {
 		swatch := art.Swatch{Color: art.Color{R: uint8(i), G: 123, A: 255}}
 		if _, err := p.model.Execute(stdctx.Background(), art.Operation{Kind: "palette-add", Swatch: &swatch}); err != nil {
 			t.Fatal(err)
@@ -188,7 +188,7 @@ func TestColorPickerDoesNotDuplicatePaletteGrid(t *testing.T) {
 
 func TestArtRecentColorsAreBoundedAndKeepIndexedIdentity(t *testing.T) {
 	v := &artView{}
-	for i := 0; i < 15; i++ {
+	for i := range 15 {
 		v.rememberColor(art.Color{R: uint8(i), A: 255})
 	}
 	if len(v.recentColors) != 12 || v.recentColors[0].R != 14 || v.recentColors[11].R != 3 {

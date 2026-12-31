@@ -240,7 +240,7 @@ func mash(t *testing.T, app *run.App, name string, keys []input.Scancode, seed i
 	rng := rand.New(rand.NewSource(seed))
 	held := map[input.Scancode]bool{}
 	inside, prevInside := 0, 0
-	for frame := 0; frame < 1800; frame++ {
+	for frame := range 1800 {
 		if frame%6 == 0 {
 			k := keys[rng.Intn(len(keys))]
 			held[k] = !held[k]

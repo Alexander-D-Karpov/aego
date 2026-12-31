@@ -68,7 +68,7 @@ func Match(query, label string, pos []int) (int, []int, bool) {
 	prev := make([]int, n)
 	cur := make([]int, n)
 	from := make([]int, m*n)
-	for i := 0; i < n; i++ {
+	for i := range n {
 		prev[i] = neg
 		if unicode.ToLower(s[i]) == unicode.ToLower(pattern[0]) {
 			prev[i] = bonus(s, i) - min(i, leadPenalty)
@@ -79,7 +79,7 @@ func Match(query, label string, pos []int) (int, []int, bool) {
 	}
 	for j := 1; j < m; j++ {
 		g, gk := neg, -1
-		for i := 0; i < n; i++ {
+		for i := range n {
 			if i >= 2 {
 				g -= gapPenalty
 				if v := prev[i-2] - gapPenalty; v > g {
@@ -106,7 +106,7 @@ func Match(query, label string, pos []int) (int, []int, bool) {
 		prev, cur = cur, prev
 	}
 	end, score := -1, neg
-	for i := 0; i < n; i++ {
+	for i := range n {
 		if prev[i] > score {
 			end, score = i, prev[i]
 		}
@@ -114,7 +114,7 @@ func Match(query, label string, pos []int) (int, []int, bool) {
 	if end < 0 || score <= neg/2 {
 		return 0, pos, false
 	}
-	for k := 0; k < m; k++ {
+	for range m {
 		pos = append(pos, 0)
 	}
 	for j, i := m-1, end; j >= 0; j-- {

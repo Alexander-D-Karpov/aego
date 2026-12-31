@@ -145,8 +145,8 @@ func fitPixels(im *image.NRGBA, area image.Rectangle, p pixels) {
 	w, h := max(1, int(float64(p.w)*scale)), max(1, int(float64(p.h)*scale))
 	left := area.Min.X + (area.Dx()-w)/2
 	top := area.Min.Y + (area.Dy()-h)/2
-	for y := 0; y < h; y++ {
-		for x := 0; x < w; x++ {
+	for y := range h {
+		for x := range w {
 			i := (y*p.h/h*p.w + x*p.w/w) * 4
 			j := im.PixOffset(left+x, top+y)
 			copy(im.Pix[j:j+4], p.buf[i:i+4])

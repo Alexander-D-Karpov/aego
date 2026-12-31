@@ -3,6 +3,7 @@ package pipeline
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"sync"
 	"time"
 )
@@ -74,10 +75,8 @@ func scanTree(root string, skip []string) (map[string]fileState, error) {
 			if path == root {
 				return nil
 			}
-			for _, s := range skip {
-				if name == s {
-					return filepath.SkipDir
-				}
+			if slices.Contains(skip, name) {
+				return filepath.SkipDir
 			}
 			if len(name) > 0 && name[0] == '.' {
 				return filepath.SkipDir

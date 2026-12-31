@@ -1,16 +1,17 @@
 package dock
 
-import "testing"
+import (
+	"slices"
+	"testing"
+)
 
 func tabsWith(t *Tree, panel string) *Node {
 	for _, n := range t.nodes {
 		if n.Kind != KindTabs {
 			continue
 		}
-		for _, p := range n.Tabs {
-			if p == panel {
-				return n
-			}
+		if slices.Contains(n.Tabs, panel) {
+			return n
 		}
 	}
 	return nil

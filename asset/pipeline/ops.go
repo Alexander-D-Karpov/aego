@@ -6,6 +6,7 @@ import (
 	_ "image/jpeg"
 	"image/png"
 	"io"
+	"maps"
 	"os"
 	"path"
 	"path/filepath"
@@ -123,12 +124,7 @@ func (p *Pipeline) inRoots(rel string) bool {
 }
 
 func (p *Pipeline) isRoot(rel string) bool {
-	for _, root := range p.RootDirs() {
-		if rel == root {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(p.RootDirs(), rel)
 }
 
 func badPath(rel, msg string) error {
@@ -433,9 +429,7 @@ func (p *Pipeline) ReimportWithDependents(id ids.AssetID) (*Batch, error) {
 		batch.Imported = append(batch.Imported, dependentBatch.Imported...)
 		batch.Removed = append(batch.Removed, dependentBatch.Removed...)
 		batch.Retry = append(batch.Retry, dependentBatch.Retry...)
-		for id, failure := range dependentBatch.Failed {
-			batch.Failed[id] = failure
-		}
+		maps.Copy(batch.Failed, dependentBatch.Failed)
 	}
 	return batch, err
 }

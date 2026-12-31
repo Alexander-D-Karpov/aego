@@ -82,8 +82,8 @@ func Reference(in lighting.Input, background [4]float64, surfaces ...Surface) []
 	if !in.HasEnvironment {
 		e = lighting.DefaultEnvironment()
 	}
-	for y := 0; y < Size; y++ {
-		for x := 0; x < Size; x++ {
+	for y := range Size {
+		for x := range Size {
 			p := background
 			if e.ColorMode == lighting.LDR {
 				for c := range p {
@@ -116,7 +116,7 @@ func Reference(in lighting.Input, background [4]float64, surfaces ...Surface) []
 					var illumination [3]float64
 					switch in.Debug {
 					case lighting.DebugNormals:
-						for c := 0; c < 3; c++ {
+						for c := range 3 {
 							src[c] = (n[c]*.5 + .5) * src[3]
 						}
 					case lighting.DebugShadows:
@@ -126,7 +126,7 @@ func Reference(in lighting.Input, background [4]float64, surfaces ...Surface) []
 								visible = math.Min(visible, shadowVisible(in, l, wx, wy))
 							}
 						}
-						for c := 0; c < 3; c++ {
+						for c := range 3 {
 							src[c] = visible * src[3]
 						}
 					default:
@@ -141,17 +141,17 @@ func Reference(in lighting.Input, background [4]float64, surfaces ...Surface) []
 								illumination[2] += float64(l.Color.B) * energy
 							}
 						}
-						for c := 0; c < 3; c++ {
+						for c := range 3 {
 							src[c] = src[c]*illumination[c] + emission[c]*src[3]
 						}
 					}
 				}
 				if s.Additive {
-					for c := 0; c < 3; c++ {
+					for c := range 3 {
 						p[c] += src[c]
 					}
 				} else {
-					for c := 0; c < 4; c++ {
+					for c := range 4 {
 						p[c] = src[c] + p[c]*(1-src[3])
 					}
 				}
@@ -166,7 +166,7 @@ func Reference(in lighting.Input, background [4]float64, surfaces ...Surface) []
 			if in.Debug != lighting.DebugLighting {
 				exposure = 1
 			}
-			for c := 0; c < 3; c++ {
+			for c := range 3 {
 				straight := 0.0
 				if a > 1e-8 {
 					straight = math.Max(0, p[c]) / a * exposure

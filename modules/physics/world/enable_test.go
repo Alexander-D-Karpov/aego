@@ -20,7 +20,7 @@ func TestShapeEnabled(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for i := 0; i < 30; i++ {
+	for range 30 {
 		w.Step(1.0 / 60)
 	}
 	if w.Stats().TouchingPairs != 1 {

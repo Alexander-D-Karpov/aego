@@ -8,7 +8,7 @@ import (
 
 func TestLassoScanlineMatchesEvenOddPixelCenters(t *testing.T) {
 	rng := rand.New(rand.NewSource(125))
-	for trial := 0; trial < 500; trial++ {
+	for trial := range 500 {
 		points := make([]image.Point, 3+rng.Intn(15))
 		for i := range points {
 			points[i] = image.Pt(rng.Intn(32)-8, rng.Intn(32)-8)
@@ -17,8 +17,8 @@ func TestLassoScanlineMatchesEvenOddPixelCenters(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		for y := 0; y < 16; y++ {
-			for x := 0; x < 16; x++ {
+		for y := range 16 {
+			for x := range 16 {
 				inside := false
 				px, py := float64(x)+.5, float64(y)+.5
 				j := len(points) - 1

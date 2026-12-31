@@ -79,8 +79,8 @@ func hasIssue(rep *export.Report, code, sev string) bool {
 func withIcon(t *testing.T, p *project.Project) {
 	t.Helper()
 	img := image.NewNRGBA(image.Rect(0, 0, 64, 64))
-	for y := 0; y < 64; y++ {
-		for x := 0; x < 64; x++ {
+	for y := range 64 {
+		for x := range 64 {
 			img.SetNRGBA(x, y, color.NRGBA{R: uint8(x * 4), G: uint8(y * 4), B: 160, A: 255})
 		}
 	}

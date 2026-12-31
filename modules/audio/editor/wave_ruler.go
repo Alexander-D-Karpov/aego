@@ -39,7 +39,7 @@ func audioRulerTicks(start, end int64, rate int, width float32) ([audioRulerMaxT
 	}
 	first := math.Ceil(float64(start)/float64(rate)/step - 1e-10)
 	n := 0
-	for i := 0; i < audioRulerMaxTicks; i++ {
+	for i := range audioRulerMaxTicks {
 		seconds := (first + float64(i)) * step
 		frame := seconds*float64(rate) - float64(start)
 		// Allow boundary roundoff, but not ticks genuinely outside the viewport.

@@ -34,7 +34,7 @@ func TestEditorSaves(t *testing.T) {
 		d := &save.Doc{Meta: save.Meta{Name: slot, Game: "mygame@0.1.0", Engine: "test", Scene: scene,
 			Date: time.Date(2026, 10, 19, 12, 0, 0, 0, time.UTC), Playtime: playtime, Objects: 2 + spawned, Counter: uint64(spawned)}}
 		d.Nodes = append(d.Nodes, &aetext.Node{Head: "node", Label: ids.NodeID{Hi: 1, Lo: 1}.String()}, &aetext.Node{Head: "node", Label: ids.NodeID{Hi: 1, Lo: 2}.String()})
-		for i := 0; i < spawned; i++ {
+		for i := range spawned {
 			d.Spawned = append(d.Spawned, &aetext.Node{Head: "spawned", Label: save.PersistentID(uint64(i + 1)).String()})
 		}
 		d.Global = []aetext.Field{{Name: "kills", Value: aetext.Int(4)}}

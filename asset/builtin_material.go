@@ -119,7 +119,7 @@ func builtinNoiseTexture() *texture.Data {
 		const size = 64
 		px := make([]byte, size*size*4)
 		state := uint32(0x9e3779b9)
-		for i := 0; i < size*size; i++ {
+		for i := range size * size {
 			state ^= state << 13
 			state ^= state >> 17
 			state ^= state << 5

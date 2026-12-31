@@ -35,7 +35,7 @@ func Encode(w, h int, rgba []byte, flip bool) ([]byte, error) {
 	}
 	img := image.NewNRGBA(image.Rect(0, 0, w, h))
 	stride := w * 4
-	for y := 0; y < h; y++ {
+	for y := range h {
 		src := y
 		if flip {
 			src = h - 1 - y

@@ -150,7 +150,7 @@ func (p *parser) numbers(fields []string, n int) ([3]float32, error) {
 	if len(fields) < n {
 		return out, p.errf("expected " + strconv.Itoa(n) + " numbers")
 	}
-	for i := 0; i < n; i++ {
+	for i := range n {
 		f, err := strconv.ParseFloat(fields[i], 32)
 		if err != nil {
 			return out, p.errf("malformed number " + strconv.Quote(fields[i]))

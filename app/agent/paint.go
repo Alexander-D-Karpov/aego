@@ -8,6 +8,7 @@ import (
 	"image"
 	"image/png"
 	"io"
+	"maps"
 	"path"
 	"strings"
 
@@ -140,9 +141,7 @@ func (s *Session) prepareDrawing(rel string, data []byte, cells []pipeline.SubAs
 	if old == nil {
 		e.Created = append(e.Created, view.ID)
 	}
-	for k, v := range settings {
-		meta.Settings[k] = v
-	}
+	maps.Copy(meta.Settings, settings)
 	metaChanged := oldMeta == nil || len(settings) != 0
 	if cells != nil {
 		named := map[string]pipeline.SubAsset{}

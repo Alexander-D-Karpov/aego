@@ -183,12 +183,10 @@ func stepLines(raw []byte) []int {
 }
 
 func fixtureErrorLine(raw []byte, err error) int {
-	var syntax *json.SyntaxError
-	var mismatch *json.UnmarshalTypeError
 	var offset int64
-	if errors.As(err, &syntax) {
+	if syntax, ok := errors.AsType[*json.SyntaxError](err); ok {
 		offset = syntax.Offset
-	} else if errors.As(err, &mismatch) {
+	} else if mismatch, ok := errors.AsType[*json.UnmarshalTypeError](err); ok {
 		offset = mismatch.Offset
 	}
 	return 1 + bytes.Count(raw[:min(int64(len(raw)), max(0, offset-1))], []byte{'\n'})

@@ -75,9 +75,9 @@ func (m *mapView) update(p *Panel, th *core.Theme) {
 		m.hashes = append(m.hashes, ^uint64(0))
 	}
 	dev := p.host.d.Viewport.GPU
-	for t := 0; t < need; t++ {
+	for t := range need {
 		lo, hi := -1, -1
-		for r := 0; r < minimap.TileLines; r++ {
+		for r := range minimap.TileLines {
 			l := t*minimap.TileLines + r
 			h := emptyLine
 			if l < n {

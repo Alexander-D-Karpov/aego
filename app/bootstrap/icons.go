@@ -42,8 +42,7 @@ func RunIcons(p *project.Project, engineVersion string, out io.Writer) (int, err
 	run.Dir, run.Stdout, run.Stderr = p.Root, out, out
 	proc.Hide(run)
 	err = run.Run()
-	var ee *exec.ExitError
-	if errors.As(err, &ee) {
+	if ee, ok := errors.AsType[*exec.ExitError](err); ok {
 		return ee.ExitCode(), nil
 	}
 	if err != nil {

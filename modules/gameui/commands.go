@@ -86,7 +86,7 @@ func (h *Host) ReplayError() error { return h.replayError }
 func (h *Host) readCommands(track inputactions.CommandTrack) {
 	clear(h.pending)
 	h.pending = h.pending[:0]
-	for n := 0; n < maxCommands; n++ {
+	for range maxCommands {
 		c, ok := track.NextCommand()
 		if !ok {
 			return

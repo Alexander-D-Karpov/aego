@@ -164,9 +164,9 @@ func TestLightingBindingsSurviveSortingGrowthAndNextFrame(t *testing.T) {
 	b.SetLimit(512)
 	albedo := fakeRegion(t, dev, "albedo")
 	channels := []texture.Region{fakeRegion(t, dev, "a"), fakeRegion(t, dev, "b"), fakeRegion(t, dev, "c")}
-	for frame := 0; frame < 3; frame++ {
+	for frame := range 3 {
 		b.Reset()
-		for i := 0; i < 257; i++ {
+		for i := range 257 {
 			d := Draw{Region: albedo, Normal: channels[i%3], Emission: texture.Emission{Region: channels[(i+1)%3], Mode: texture.EmissionMode(1 + i%2)}, Lighting: true, LightSet: uint32(1 + i + frame*300), Order: int16(256 - i), Position: mathx.Vec2{X: float32(i)}}
 			if !b.Push(&d, gpu.SamplerHandle{}, mathx.Rect{}, false) {
 				t.Fatal("bounded growth dropped a sprite")

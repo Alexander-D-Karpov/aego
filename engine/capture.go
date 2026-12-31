@@ -28,7 +28,7 @@ func (e *Engine) grab() {
 	}
 	img := image.NewRGBA(image.Rect(0, 0, w, h))
 	row := w * 4
-	for y := 0; y < h; y++ {
+	for y := range h {
 		copy(img.Pix[y*row:(y+1)*row], buf[(h-1-y)*row:(h-y)*row])
 	}
 	for i := 3; i < len(img.Pix); i += 4 {

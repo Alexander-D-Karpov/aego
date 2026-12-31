@@ -113,7 +113,7 @@ func TestTryArtifactsChecksBudgetsBeforeAllocatingAndHashesAllContent(t *testing
 			}
 		})
 	}
-	for n := 0; n < len(data); n++ {
+	for n := range data {
 		if _, err := DecodeTryArtifacts(data[:n]); err == nil {
 			t.Fatalf("accepted prefix %d", n)
 		}

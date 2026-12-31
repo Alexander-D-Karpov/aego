@@ -13,8 +13,8 @@ func gridMass(c *convex, n int) (float64, Vec2, float64) {
 	dx, dy := size.X/float32(n), size.Y/float32(n)
 	cell := float64(dx * dy)
 	var m, cx, cy, ixx float64
-	for i := 0; i < n; i++ {
-		for j := 0; j < n; j++ {
+	for i := range n {
+		for j := range n {
 			p := Vec2{X: box.Min.X + (float32(i)+0.5)*dx, Y: box.Min.Y + (float32(j)+0.5)*dy}
 			if pointInConvex(c, p) {
 				x, y := float64(p.X), float64(p.Y)
@@ -31,7 +31,7 @@ func gridMass(c *convex, n int) (float64, Vec2, float64) {
 
 func TestMassMatchesIntegration(t *testing.T) {
 	var pent Polygon
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		a := float32(i) * mathx.TwoPi / 5
 		pent.Pts[i] = Vec2{X: 1.3 * mathx.Cos(a), Y: 0.9 * mathx.Sin(a)}
 	}

@@ -910,7 +910,7 @@ func (s *Service) updateZones() {
 
 func (s *Service) applyZones() {
 	mx := s.mixer()
-	for b := 0; b < busCount; b++ {
+	for b := range busCount {
 		target := float32(1)
 		var best *AudioZone2D
 		var bestSeq uint64

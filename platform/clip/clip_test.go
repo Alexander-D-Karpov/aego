@@ -12,8 +12,8 @@ import (
 
 func pattern() *image.NRGBA {
 	img := image.NewNRGBA(image.Rect(0, 0, 3, 2))
-	for y := 0; y < 2; y++ {
-		for x := 0; x < 3; x++ {
+	for y := range 2 {
+		for x := range 3 {
 			img.SetNRGBA(x, y, color.NRGBA{R: uint8(40 * x), G: uint8(90 * y), B: 200, A: 255})
 		}
 	}
@@ -92,12 +92,12 @@ func bmp(w, h, bpp int, topDown bool, px func(x, y int) [4]byte) []byte {
 	le.PutUint32(b[22:], uint32(hh))
 	le.PutUint16(b[26:], 1)
 	le.PutUint16(b[28:], uint16(bpp))
-	for y := 0; y < h; y++ {
+	for y := range h {
 		row := h - 1 - y
 		if topDown {
 			row = y
 		}
-		for x := 0; x < w; x++ {
+		for x := range w {
 			c := px(x, y)
 			o := 54 + row*stride + x*bpp/8
 			b[o], b[o+1], b[o+2] = c[2], c[1], c[0]
@@ -119,8 +119,8 @@ func TestBMP(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%+v: %v", tc, err)
 		}
-		for y := 0; y < 2; y++ {
-			for x := 0; x < 3; x++ {
+		for y := range 2 {
+			for x := range 3 {
 				c := img.NRGBAAt(x, y)
 				if c.R != byte(10+x) || c.G != byte(20+y) || c.B != 30 || c.A != 255 {
 					t.Fatalf("%+v: pixel %d,%d = %+v", tc, x, y, c)

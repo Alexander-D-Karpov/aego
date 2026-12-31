@@ -27,8 +27,7 @@ func NewClient(url, token string) *Client {
 func (c *Client) Call(tool string, args map[string]any) (string, bool, error) {
 	raw, err := c.CallRaw(tool, args)
 	if err != nil {
-		var rpc rpcErr
-		if errors.As(err, &rpc) {
+		if rpc, ok := errors.AsType[rpcErr](err); ok {
 			return string(rpc), true, nil
 		}
 		return "", true, err

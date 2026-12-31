@@ -9,7 +9,7 @@ import (
 func TestCollapseAndRing(t *testing.T) {
 	s := NewSink(16)
 	lg := log.New(s)
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		lg.Log(log.Game, log.Warn, "same")
 	}
 	lg.Log(log.Game, log.Error, "other", log.F("k", 1))
@@ -17,7 +17,7 @@ func TestCollapseAndRing(t *testing.T) {
 	if len(got) != 2 || got[0].Count != 3 || got[1].Text != "other k=1" {
 		t.Fatalf("entries = %+v", got)
 	}
-	for i := 0; i < 40; i++ {
+	for i := range 40 {
 		lg.Log(log.Game, log.Info, "line", log.F("i", i))
 	}
 	got = s.Snapshot(nil)

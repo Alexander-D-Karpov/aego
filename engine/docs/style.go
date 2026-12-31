@@ -241,7 +241,7 @@ func (r *Registry) prosePage(e *Entry) bool {
 // intro is the paragraph between the title and the first section heading, or "" when the page starts with a heading, a list or code.
 func intro(md string) string {
 	fence := false
-	for _, l := range strings.Split(md, "\n") {
+	for l := range strings.SplitSeq(md, "\n") {
 		t := strings.TrimSpace(l)
 		switch {
 		case isFence(l):

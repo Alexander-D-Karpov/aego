@@ -94,7 +94,7 @@ func lanes(tr *Track, a, b *Key, u, d float32) Value {
 	var v Value
 	n := lanesOf(tr.Kind)
 	if a.Interp == curve.InterpLinear {
-		for l := 0; l < n; l++ {
+		for l := range n {
 			v.L[l] = a.V.L[l] + (b.V.L[l]-a.V.L[l])*u
 		}
 		return v
@@ -105,7 +105,7 @@ func lanes(tr *Track, a, b *Key, u, d float32) Value {
 	h10 := u3 - 2*u2 + u
 	h01 := 3*u2 - 2*u3
 	h11 := u3 - u2
-	for l := 0; l < n; l++ {
+	for l := range n {
 		v.L[l] = h00*a.V.L[l] + h10*d*a.Out[l] + h01*b.V.L[l] + h11*d*b.In[l]
 	}
 	return v

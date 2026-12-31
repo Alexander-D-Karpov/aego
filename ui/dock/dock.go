@@ -2,6 +2,7 @@ package dock
 
 import (
 	"math"
+	"slices"
 
 	"go.akarpov.ru/aego/core/errs"
 	"go.akarpov.ru/aego/core/log"
@@ -262,10 +263,8 @@ func (t *Tree) FindPanel(panel string) NodeID {
 		if n.Kind != KindTabs {
 			continue
 		}
-		for _, p := range n.Tabs {
-			if p == panel {
-				return id
-			}
+		if slices.Contains(n.Tabs, panel) {
+			return id
 		}
 	}
 	return 0

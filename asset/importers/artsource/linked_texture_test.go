@@ -27,8 +27,8 @@ func linkedTextureFixture(t *testing.T, sliced bool) (*pipeline.ImportContext, *
 		}
 	}
 	im := image.NewNRGBA(image.Rect(0, 0, 4, 2))
-	for y := 0; y < 2; y++ {
-		for x := 0; x < 4; x++ {
+	for y := range 2 {
+		for x := range 4 {
 			im.SetNRGBA(x, y, color.NRGBA{R: uint8(10 + x*20), G: uint8(30 + y*25), B: 90, A: 200})
 		}
 	}
@@ -83,8 +83,8 @@ func preparedTexturePixels(t *testing.T, result *pipeline.Result) []byte {
 func TestSourceArtNormalUsesExistingDownYPreparation(t *testing.T) {
 	imageBytes := func(c color.NRGBA) []byte {
 		im := image.NewNRGBA(image.Rect(0, 0, 2, 2))
-		for y := 0; y < 2; y++ {
-			for x := 0; x < 2; x++ {
+		for y := range 2 {
+			for x := range 2 {
 				im.SetNRGBA(x, y, c)
 			}
 		}
@@ -137,7 +137,7 @@ func TestImportTextureDocumentPreservesStraightPalettePixels(t *testing.T) {
 		color.NRGBA{R: 13, G: 203, B: 29, A: 255},
 	}
 	im := image.NewPaletted(image.Rect(0, 0, 4, 1), palette)
-	for x := 0; x < 4; x++ {
+	for x := range 4 {
 		im.SetColorIndex(x, 0, uint8(x))
 	}
 	var encoded bytes.Buffer
@@ -169,7 +169,7 @@ func TestImportTextureDocumentPreservesStraightPalettePixels(t *testing.T) {
 					break
 				}
 			}
-			for x := 0; x < 2; x++ {
+			for x := range 2 {
 				want := palette[i*2+x].(color.NRGBA)
 				got, err := d.Pixel(cel, x, 0)
 				if err != nil || got != (art.Color{R: want.R, G: want.G, B: want.B, A: want.A}) {

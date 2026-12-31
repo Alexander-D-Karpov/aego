@@ -54,7 +54,7 @@ func TestMountTryPreparedResourcesAtomicValidationAndLifetime(t *testing.T) {
 	if !ok || kept != before || l.Generation() != generation {
 		t.Fatal("failed validation changed previous mount")
 	}
-	for i := 0; i < 20; i++ {
+	for i := range 20 {
 		if err := MountTry(l, nil, preparedTexture(t, byte(i))); err != nil {
 			t.Fatal(err)
 		}

@@ -2,6 +2,7 @@ package hierarchy
 
 import (
 	"path"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -566,12 +567,7 @@ func (p *Panel) payload(d *document.SceneDocument) dnd.Payload {
 }
 
 func contains(list []ids.NodeID, id ids.NodeID) bool {
-	for _, x := range list {
-		if x == id {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(list, id)
 }
 
 func (p *Panel) accepts(d *document.SceneDocument, pl dnd.Payload, target ids.NodeID) bool {

@@ -25,8 +25,8 @@ import (
 func pngPixels(t *testing.T, w, h int, pixel func(x, y int) color.NRGBA) []byte {
 	t.Helper()
 	img := image.NewNRGBA(image.Rect(0, 0, w, h))
-	for y := 0; y < h; y++ {
-		for x := 0; x < w; x++ {
+	for y := range h {
+		for x := range w {
 			img.SetNRGBA(x, y, pixel(x, y))
 		}
 	}

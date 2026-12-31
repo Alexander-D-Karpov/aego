@@ -235,7 +235,7 @@ func (a *App) drawScenePicker() {
 		a.filterScenes()
 	}
 	start := max(0, min(pk.sel-rows+1, len(pk.view)-rows))
-	for i := 0; i < rows; i++ {
+	for i := range rows {
 		k := start + i
 		it := pk.items[pk.view[k]]
 		rr := mathx.Rect{X: r.X + 2, Y: fr.Y + fr.H + 4 + float32(i)*rh, W: r.W - 4, H: rh}

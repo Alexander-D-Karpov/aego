@@ -569,7 +569,7 @@ func backupBlankArt(ctx *context.Editor, doc *document.AssetDocument, data []byt
 		return "", fmt.Errorf("art: cannot safely access the project's .aego directory")
 	}
 	base := ".aego/art-blank-" + doc.Asset.String()
-	for i := 0; i < 1000; i++ {
+	for i := range 1000 {
 		name := base + ".original"
 		if i > 0 {
 			name = fmt.Sprintf("%s-%d.original", base, i+1)

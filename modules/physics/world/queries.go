@@ -1,5 +1,7 @@
 package world
 
+import "slices"
+
 type queryState struct {
 	w            *World
 	filter       QueryFilter
@@ -149,10 +151,8 @@ func (q *queryState) rayAll(id int32, _, _ Vec2, maxFraction float32) float32 {
 }
 
 func (q *queryState) add(h ShapeHandle) {
-	for _, x := range q.shapes[:q.n] {
-		if x == h {
-			return
-		}
+	if slices.Contains(q.shapes[:q.n], h) {
+		return
 	}
 	q.shapes[q.n] = h
 	q.n++

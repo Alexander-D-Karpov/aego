@@ -10,7 +10,7 @@ func TestProviderTranscriptsDoNotMergeWithinOneSecond(t *testing.T) {
 	root := t.TempDir()
 	now := time.Date(2026, 10, 31, 12, 0, 0, 0, time.UTC)
 	var ids []string
-	for n := 0; n < 12; n++ {
+	for n := range 12 {
 		log, err := NewTranscript(root, now)
 		if err != nil {
 			t.Fatal(err)

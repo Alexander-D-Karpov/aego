@@ -87,10 +87,10 @@ func TestStrokeInterpolationAndSingleUndo(t *testing.T) {
 	if err = j.Exec(ch); err != nil {
 		t.Fatal(err)
 	}
-	for x := 0; x < 16; x++ {
+	for x := range 16 {
 		pixel(t, d, c, x, 0, red)
 	}
-	for y := 0; y < 16; y++ {
+	for y := range 16 {
 		pixel(t, d, c, 15, y, red)
 	}
 	if u, r := j.Counts(); u != 1 || r != 0 {
@@ -614,7 +614,7 @@ func TestRegionCompositeMatchesFull(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for n := 0; n < 8; n++ {
+	for n := range 8 {
 		e := edit(t, d)
 		_ = e.SetPixel(c, n, 5, Paint{Color: red}, nil, false)
 		ch := done(t, e)
@@ -647,11 +647,9 @@ func TestProposalIsAtomicAndCancellation(t *testing.T) {
 func TestConcurrentReadAndPreparedWrite(t *testing.T) {
 	d, _, f, c := doc(t, RGBA)
 	var wg sync.WaitGroup
-	for i := 0; i < 4; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			for j := 0; j < 30; j++ {
+	for range 4 {
+		wg.Go(func() {
+			for range 30 {
 				_ = d.Info()
 				if _, err := d.Render(f, RenderOptions{}); err != nil {
 					t.Error(err)
@@ -660,9 +658,9 @@ func TestConcurrentReadAndPreparedWrite(t *testing.T) {
 					t.Error(err)
 				}
 			}
-		}()
+		})
 	}
-	for i := 0; i < 30; i++ {
+	for i := range 30 {
 		e := edit(t, d)
 		_ = e.SetPixel(c, i%16, i/16, Paint{Color: red}, nil, false)
 		done(t, e)

@@ -129,7 +129,7 @@ func (h *Host) paintControl(l paintList, s *screen, i int, r mathx.Rect, st uido
 			l.Rect(thumb, st.Ink)
 		}
 	case "stepper":
-		for j := 0; j < 2; j++ {
+		for j := range 2 {
 			cx, cy := r.X+12+float32(j)*(r.W-24), r.Center().Y
 			l.Rect(mathx.Rect{X: cx - 4, Y: cy - 1, W: 9, H: 2}, st.Ink)
 			if j == 1 {

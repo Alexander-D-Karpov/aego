@@ -110,7 +110,7 @@ func TestWaitFramesFixed(t *testing.T) {
 	}
 	r = newRig(t)
 	r.spawn(t, "S.Fixed", 1)
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		r.s.Frame(1.0 / 60)
 	}
 	if len(r.hits) != 0 {

@@ -73,7 +73,7 @@ func TestHeaderFieldsAndReservedBytes(t *testing.T) {
 }
 
 func TestHeaderRejectsShortBuffersWithoutWriting(t *testing.T) {
-	for n := 0; n < HeaderSize; n++ {
+	for n := range HeaderSize {
 		data := bytes.Repeat([]byte{0xa5}, n)
 		before := bytes.Clone(data)
 		if _, err := ReadHeader(data); !errors.Is(err, io.ErrUnexpectedEOF) {

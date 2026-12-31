@@ -257,7 +257,7 @@ func codeBlocks(md string) []string {
 
 func headingCount(md string) int {
 	n, fence := 0, false
-	for _, l := range strings.Split(md, "\n") {
+	for l := range strings.SplitSeq(md, "\n") {
 		if isFence(l) {
 			fence = !fence
 			continue

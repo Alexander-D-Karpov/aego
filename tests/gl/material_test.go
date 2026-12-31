@@ -210,8 +210,8 @@ func TestAtlasSampleCannotReadNeighbour(t *testing.T) {
 void fragment(){aego_out=aego_sample_local(aego_local+vec2(0.75,0.0));}`)
 	m, _ := material.New("m", sh, 0, shader.BlendPremultiplied)
 	d := texture.New(4, 2, gpu.TexRGBA8)
-	for y := 0; y < 2; y++ {
-		for x := 0; x < 4; x++ {
+	for y := range 2 {
+		for x := range 4 {
 			c := mathx.Color{R: 1, A: 1}
 			if x >= 2 {
 				c = mathx.Color{G: 1, A: 1}
@@ -256,7 +256,7 @@ func TestRealReloadKeepsLastGoodRebindsAndReleasesGenerations(t *testing.T) {
 		t.Fatal("backend has no resource counts")
 	}
 	baseline := reporter.ResourceStats()
-	for i := 0; i < 16; i++ {
+	for i := range 16 {
 		next := runtimeShader(t, "reload-fixed", `#pragma aego abi 1
 #pragma material
 uniform vec3 Padding; // @default(0.0,0.0,0.0)

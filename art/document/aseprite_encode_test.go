@@ -71,7 +71,7 @@ func TestAsepriteEncoderWritesRealHeaderAndCelBytes(t *testing.T) {
 			}
 			count := int(binary.LittleEndian.Uint32(data[140:]))
 			at, found := 144, false
-			for i := 0; i < count; i++ {
+			for range count {
 				if at+6 > len(data) {
 					t.Fatal("truncated chunk")
 				}
@@ -306,7 +306,7 @@ func TestAsepriteImporterReportsPersistentSliceKeys(t *testing.T) {
 	w.u32(2)
 	w.u32(0)
 	w.str("pivot")
-	for frame := uint32(0); frame < 2; frame++ {
+	for frame := range uint32(2) {
 		w.u32(frame)
 		w.u32(3)
 		w.u32(4)

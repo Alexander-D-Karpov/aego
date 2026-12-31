@@ -305,11 +305,9 @@ func TestKernelSessionConcurrentMutationsAndSnapshots(t *testing.T) {
 	}
 	var wg sync.WaitGroup
 	var successes atomic.Int32
-	for i := 0; i < 8; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			for n := 0; n < 40; n++ {
+	for range 8 {
+		wg.Go(func() {
+			for range 40 {
 				rev := s.Snapshot().Revision
 				if _, err := s.Mutate(rev, func(d *Document) error { d.BPM++; return nil }); err == nil {
 					successes.Add(1)
@@ -318,7 +316,7 @@ func TestKernelSessionConcurrentMutationsAndSnapshots(t *testing.T) {
 				_ = s.CanUndo()
 				_ = s.CanRedo()
 			}
-		}()
+		})
 	}
 	wg.Wait()
 	got := s.Snapshot()

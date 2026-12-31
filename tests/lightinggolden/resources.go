@@ -22,8 +22,8 @@ func RunSurfaceResources(g *Rig, report *Report) {
 	report.Case("normal-own-atlas-region-trim-and-frame-mapping", func() error {
 		// An unrelated island intentionally surrounds the normal.
 		pixels := make([]byte, 16*8*4)
-		for y := 0; y < 8; y++ {
-			for x := 0; x < 16; x++ {
+		for y := range 8 {
+			for x := range 16 {
 				i := (y*16 + x) * 4
 				pixels[i], pixels[i+1], pixels[i+2], pixels[i+3] = 255, 128, 128, 255
 				if x >= 10 && x < 14 && y >= 2 && y < 6 {
@@ -162,8 +162,8 @@ func RunSurfaceResources(g *Rig, report *Report) {
 			return err
 		}
 		want := make([]byte, Size*Size*4)
-		for y := 0; y < Size; y++ {
-			for x := 0; x < Size; x++ {
+		for y := range Size {
+			for x := range Size {
 				i := (y*Size + x) * 4
 				c := byte(255)
 				worldY := 6 - 40 + (float64(y)+.5)*80/Size

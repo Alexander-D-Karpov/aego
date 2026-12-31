@@ -188,7 +188,7 @@ func TestPhysicsTriggerEvents(t *testing.T) {
 	w.SetService(systems.ServiceID, sim)
 	w.SetService(scriptevents.ServiceID, scriptevents.Sink(sink))
 	enter, exit := 0, 0
-	for i := 0; i < 180; i++ {
+	for range 180 {
 		s.Flush()
 		sim.Sync()
 		sim.Step(1.0 / 60)

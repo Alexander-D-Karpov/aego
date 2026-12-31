@@ -23,7 +23,7 @@ func CheckDirectory(src []byte) error {
 		return fmt.Errorf("invalid font directory")
 	}
 	tags := make(map[string]bool, count)
-	for i := 0; i < count; i++ {
+	for i := range count {
 		r := src[12+16*i:]
 		k := string(r[:4])
 		off, n := uint64(binary.BigEndian.Uint32(r[8:])), uint64(binary.BigEndian.Uint32(r[12:]))

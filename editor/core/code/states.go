@@ -116,7 +116,7 @@ func (d *Doc) brackets() *bracketIndex {
 	}
 	b.bad, b.blocks, b.stack = b.bad[:0], b.blocks[:0], b.stack[:0]
 	n := d.idx.Count()
-	for l := 0; l < n; l++ {
+	for l := range n {
 		ls := d.idx.Offset(l)
 		b.brs, _ = highlight.Brackets(d.lineText(l), d.states[l], b.brs[:0])
 		for _, br := range b.brs {

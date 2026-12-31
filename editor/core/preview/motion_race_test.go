@@ -15,16 +15,14 @@ func TestCardBlitDoesNotReadMutableSources(t *testing.T) {
 	c := s.input(asset.Entry{}, nil)
 	start := make(chan struct{})
 	var wg sync.WaitGroup
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
+	wg.Go(func() {
 		<-start
-		for i := 0; i < 1000; i++ {
+		for i := range 1000 {
 			s.sources = map[ids.AssetID]sourceFile{{Lo: uint64(i + 1)}: {}}
 		}
-	}()
+	})
 	close(start)
-	for i := 0; i < 1000; i++ {
+	for range 1000 {
 		if _, err := c.Blit(asset.BuiltinWhite, image.Rect(0, 0, 16, 16)); err != nil {
 			t.Fatal(err)
 		}

@@ -27,7 +27,7 @@ func TestNodeRefSurvivesUnrelatedChanges(t *testing.T) {
 	s.Flush()
 	ref := RefTo(s, a)
 
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		b := s.Create(s.Root(), "B")
 		s.Flush()
 		s.Destroy(b)

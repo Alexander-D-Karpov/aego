@@ -83,7 +83,7 @@ void fragment(){aego_out=aego_sample();}`)
 		px := drawMaterialFrame(t, r, dev, target, func(v *render.ViewFrame) {
 			v.Sprite(sprite.Draw{Region: texture.Whole(h, 1, 1), Position: mathx.Vec2{X: 16, Y: 16}, Size: mathx.Vec2{X: 24, Y: 24}, Origin: mathx.Vec2{X: .5, Y: .5}, Tint: mathx.White, Material: m})
 		})
-		for i := 0; i < 3; i++ {
+		for i := range 3 {
 			if math.Abs(float64(int(px[i])-c.want)) > 2 {
 				t.Fatalf("format %v sampled as %v, want linear channel %d", c.format, px, c.want)
 			}

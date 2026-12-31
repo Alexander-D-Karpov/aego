@@ -93,7 +93,7 @@ func (r *rig) world(name string) *playWorld {
 
 func (r *rig) frames(n int, ps ...*playWorld) {
 	r.t.Helper()
-	for i := 0; i < n; i++ {
+	for range n {
 		for _, p := range ps {
 			r.e.TickWorld(p.w, engine.ScopePlay, 1.0/60)
 		}

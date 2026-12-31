@@ -491,11 +491,8 @@ func inspectFile(fset *token.FileSet, f *ast.File, file, dir string) []string {
 				out = append(out, fmt.Sprintf("%s: global service variable %s", fset.Position(vs.Pos()), types.ExprString(vs.Type)))
 				continue
 			}
-			for _, v := range vs.Values {
-				if isServiceValue(v) {
-					out = append(out, fmt.Sprintf("%s: global service variable", fset.Position(vs.Pos())))
-					break
-				}
+			if slices.ContainsFunc(vs.Values, isServiceValue) {
+				out = append(out, fmt.Sprintf("%s: global service variable", fset.Position(vs.Pos())))
 			}
 		}
 	}

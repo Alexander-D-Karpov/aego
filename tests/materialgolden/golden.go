@@ -22,7 +22,7 @@ func Reference(name string) ([]byte, bool) {
 		out := make([]byte, Size*Size*4)
 		for y := 12; y < 20; y++ {
 			for x := 8; x < 20; x++ {
-				for c := 0; c < 4; c++ {
+				for c := range 4 {
 					out[(y*Size+x)*4+c] = 255
 				}
 			}

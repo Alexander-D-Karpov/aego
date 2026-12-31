@@ -30,7 +30,7 @@ func spriteNodes(t *testing.T, n int) (*testEditor, []ids.NodeID, *schema.TypeDe
 		t.Fatal("sprite renderer is not registered")
 	}
 	var nodes []ids.NodeID
-	for i := 0; i < n; i++ {
+	for range n {
 		h := sc.Create(sc.Root(), "N")
 		sc.Flush()
 		id := sc.ID(h)

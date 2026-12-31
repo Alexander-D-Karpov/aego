@@ -210,7 +210,7 @@ func TestFakeDiagnosticGatesPlay(t *testing.T) {
 	if err := pc.Start(f.doc); err != nil {
 		t.Fatalf("fixed scene still blocked: %v", err)
 	}
-	for i := 0; i < 10; i++ {
+	for range 10 {
 		pc.Tick(1.0 / 60)
 	}
 	st := fakephys.StateOf(pc.World())
@@ -246,7 +246,7 @@ func TestFakeEditorExtensionsRun(t *testing.T) {
 	if err := pc.Start(f.doc); err != nil {
 		t.Fatal(err)
 	}
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		pc.Tick(1.0 / 60)
 	}
 	e := f.s.Engine
@@ -270,7 +270,7 @@ func TestFakeEditorExtensionsRun(t *testing.T) {
 	if f.p.Overlays == 0 || f.p.Vectors == 0 {
 		t.Fatalf("overlay ran %d times, vectors %d", f.p.Overlays, f.p.Vectors)
 	}
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		f.s.Step()
 	}
 	prof := f.s.App.Profiler()

@@ -112,7 +112,7 @@ func Layout() gpu.VertexLayout {
 
 func LaneLayout(lanes int) gpu.VertexLayout {
 	l := Layout()
-	for i := 0; i < lanes; i++ {
+	for i := range lanes {
 		l.Attrs = append(l.Attrs, gpu.VertexAttr{Location: uint8(shader.LaneLocation + i), Slot: shader.LaneSlot, Format: gpu.VFUInt4, Offset: uint16(16 * i)})
 	}
 	if lanes > 0 {

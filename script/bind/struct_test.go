@@ -159,7 +159,7 @@ func TestOutWritesAtMostCap(t *testing.T) {
 		}
 		o := c.get(mc, w[:])
 		written := 0
-		for i := 0; i < 5; i++ {
+		for i := range 5 {
 			if o.Set(i, hit{Distance: float32(i + 1)}) {
 				written++
 			}

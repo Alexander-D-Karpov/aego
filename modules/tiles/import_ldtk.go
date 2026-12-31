@@ -233,7 +233,7 @@ func ImportLDtk(projectBytes []byte, readExternal func(relPath string) ([]byte, 
 			return nil, fmt.Errorf("ldtk tileset %d exceeds the tile budget", ts.UID)
 		}
 		cols, total := int32(cols64), int32(cols64*rows64)
-		for i := int32(0); i < total; i++ {
+		for i := range total {
 			tid := doc.NextTileID
 			doc.NextTileID++
 			col, row := i%cols, i/cols

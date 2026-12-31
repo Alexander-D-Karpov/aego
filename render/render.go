@@ -3,6 +3,7 @@ package render
 import (
 	"encoding/binary"
 	"math"
+	"slices"
 
 	"go.akarpov.ru/aego/core/errs"
 	"go.akarpov.ru/aego/core/ids"
@@ -285,7 +286,7 @@ func (r *Renderer) initPipelines() error {
 	if r.debugShader, err = r.loadShader("debug", "debug.vert", "debug.frag"); err != nil {
 		return err
 	}
-	for m := sprite.BlendMode(0); m < blendModes; m++ {
+	for m := range sprite.BlendMode(blendModes) {
 		if r.spritePipes[m], err = r.dev.CreatePipeline(gpu.PipelineDesc{
 			Shader:    r.spriteShader,
 			Layout:    sprite.Layout(),
@@ -305,7 +306,7 @@ func (r *Renderer) initPipelines() error {
 		}); err != nil {
 			return err
 		}
-		for ds := 0; ds < 2; ds++ {
+		for ds := range 2 {
 			cull := gpu.CullBack
 			if ds == 1 {
 				cull = gpu.CullNone
@@ -516,10 +517,8 @@ func (r *Renderer) BeginFrame(f gpu.Frame, pixelW, pixelH int, pixelScale float3
 }
 
 func (r *Renderer) firstDepthUse(t gpu.TextureHandle) bool {
-	for _, s := range r.depthSeen {
-		if s == t {
-			return false
-		}
+	if slices.Contains(r.depthSeen, t) {
+		return false
 	}
 	r.depthSeen = append(r.depthSeen, t)
 	return true

@@ -173,7 +173,7 @@ func (s *Service) startAction(h Handle) {
 		return
 	}
 	a.left = n
-	for i := 0; i < n; i++ {
+	for i := range n {
 		if a = s.actions.get(h); a == nil || !a.started {
 			return
 		}

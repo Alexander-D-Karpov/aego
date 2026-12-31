@@ -125,7 +125,7 @@ func TestInspectorSections(t *testing.T) {
 
 func withoutLoc(data []byte) string {
 	var b strings.Builder
-	for _, line := range strings.Split(string(data), "\n") {
+	for line := range strings.SplitSeq(string(data), "\n") {
 		if !strings.Contains(line, "loc=") {
 			b.WriteString(line + "\n")
 		}

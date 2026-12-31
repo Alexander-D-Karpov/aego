@@ -128,7 +128,7 @@ func TestPlayLeavesEditSceneByteIdentical(t *testing.T) {
 	if err := pc.Start(d); err != nil {
 		t.Fatal(err)
 	}
-	for i := 0; i < 30; i++ {
+	for range 30 {
 		time.Sleep(time.Millisecond)
 		s.Step()
 	}
@@ -217,10 +217,10 @@ func TestTenThousandNodesIdleBudget(t *testing.T) {
 	writeScene(t, p, rel, func(s *scene.Scene) {
 		cam := s.Create(s.Root(), "Camera")
 		*scene.Add[render2d.Camera2D](s, cam) = render2d.DefaultCamera2D()
-		for i := 0; i < 100; i++ {
+		for i := range 100 {
 			g := s.Create(s.Root(), "Group "+strconv.Itoa(i))
 			parents = append(parents, s.ID(g))
-			for j := 0; j < 99; j++ {
+			for j := range 99 {
 				n := s.Create(g, "Node "+strconv.Itoa(j))
 				s.SetPosition(n, mathx.Vec2{X: float32(j), Y: float32(i)})
 				sr := scene.Add[render2d.SpriteRenderer](s, n)
@@ -242,7 +242,7 @@ func TestTenThousandNodesIdleBudget(t *testing.T) {
 	for _, id := range parents {
 		d.View.Expanded[id] = true
 	}
-	for i := 0; i < 30; i++ {
+	for range 30 {
 		s.Step()
 	}
 	const frames = 120
@@ -250,7 +250,7 @@ func TestTenThousandNodesIdleBudget(t *testing.T) {
 	runtime.GC()
 	runtime.ReadMemStats(&before)
 	start := time.Now()
-	for i := 0; i < frames; i++ {
+	for range frames {
 		s.Step()
 	}
 	elapsed := time.Since(start)

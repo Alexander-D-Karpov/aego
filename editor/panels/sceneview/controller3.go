@@ -2,6 +2,7 @@ package sceneview
 
 import (
 	"math"
+	"slices"
 
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/mathx"
@@ -122,10 +123,8 @@ func (c *Controller3) Busy() bool {
 func ancestorIn(s *scene.Scene, h scene.NodeHandle, set []ids.NodeID) bool {
 	for p := s.Parent(h); !p.IsZero() && p != s.Root(); p = s.Parent(p) {
 		id := s.ID(p)
-		for _, x := range set {
-			if x == id {
-				return true
-			}
+		if slices.Contains(set, id) {
+			return true
 		}
 	}
 	return false

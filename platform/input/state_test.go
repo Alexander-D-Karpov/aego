@@ -95,7 +95,7 @@ func TestText(t *testing.T) {
 	if string(s.Text()) != "hi!" {
 		t.Fatalf("text = %q", s.Text())
 	}
-	for i := 0; i < TextCapacity; i++ {
+	for range TextCapacity {
 		s.ApplyText([]byte("x"))
 	}
 	if len(s.Text()) != TextCapacity+3 || string(s.Text()[:3]) != "hi!" {

@@ -65,7 +65,7 @@ func (r Ray3) IntersectAABB(b AABB3) (float32, bool) {
 	d := [3]float32{r.Dir.X, r.Dir.Y, r.Dir.Z}
 	lo := [3]float32{b.Min.X, b.Min.Y, b.Min.Z}
 	hi := [3]float32{b.Max.X, b.Max.Y, b.Max.Z}
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		if Abs(d[i]) < 1e-12 {
 			if o[i] < lo[i] || o[i] > hi[i] {
 				return 0, false

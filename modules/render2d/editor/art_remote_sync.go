@@ -62,10 +62,7 @@ func (p *artPanel) RemoteToolState() (tool, primary, secondary string, size int,
 	}
 	primary = formatArtColorHex(artColorBytes(v.color))
 	secondary = formatArtColorHex(artColorBytes(v.background))
-	size = int(v.size)
-	if size < 1 {
-		size = 1
-	}
+	size = max(int(v.size), 1)
 	return tool, primary, secondary, size, v.round, v.filled, v.perfect, v.mirrorX, v.mirrorY, v.onion
 }
 

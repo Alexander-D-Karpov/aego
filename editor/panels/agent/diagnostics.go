@@ -47,7 +47,7 @@ func (p *Panel) diagnostics(ui *core.Context, busy bool) {
 		last = i18n.Tr("editor.agent.no_model_tool_call", "No model tool result in this thread")
 	}
 	s := i18n.Tr("editor.agent.connection_split", "{provider} · {model}\nProject: {project}\nDocument: {document}\nMCP: {state} ({count})\nThread: {thread}\nImage input: {vision}\nEditor probe: {probe}\nModel tool call: {last}", i18n.Str("provider", d.Provider), i18n.Str("model", d.Model), i18n.Str("project", d.Project), i18n.Str("document", doc), i18n.Str("state", state), i18n.Str("count", strconv.Itoa(d.Tools)), i18n.Str("thread", d.Thread), i18n.Str("vision", vision), i18n.Str("probe", d.Probe), i18n.Str("last", last))
-	for _, line := range strings.Split(s, "\n") {
+	for line := range strings.SplitSeq(s, "\n") {
 		widgets.LabelWrapped(ui, line, true)
 	}
 	if !busy && widgets.Button(ui, i18n.Tr("editor.agent.connection_check", "Check connection")) {

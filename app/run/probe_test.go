@@ -54,8 +54,8 @@ func TestCompareWithin(t *testing.T) {
 
 func TestScaleDownKeepsTheAspect(t *testing.T) {
 	src := image.NewRGBA(image.Rect(0, 0, 1280, 720))
-	for y := 0; y < 720; y++ {
-		for x := 0; x < 1280; x++ {
+	for y := range 720 {
+		for x := range 1280 {
 			src.Set(x, y, color.RGBA{R: uint8(x % 2 * 255), A: 255})
 		}
 	}

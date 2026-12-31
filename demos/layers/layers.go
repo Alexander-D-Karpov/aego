@@ -69,7 +69,7 @@ func (d *Demo) Render(float64) {
 	v.Camera.Zoom = 96
 	f := d.Renderer.View(v)
 
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		layer := int16(i)
 		if d.reverse {
 			layer = int16(4 - i)

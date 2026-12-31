@@ -102,7 +102,7 @@ func (s *Service) BeginCapture(p int, action, mode string, in *raw.State) (nav.C
 	default:
 		return nil, bad("unknown capture mode")
 	}
-	for i := 0; i < raw.MaxPads; i++ {
+	for i := range raw.MaxPads {
 		if c.devices&(2<<i) != 0 && in.PadConnected(i) {
 			c.connected |= 1 << i
 			c.instance[i] = in.PadGeneration(i)
@@ -124,22 +124,22 @@ func (c *capture) read(in *raw.State) (Control, bool) {
 				}
 			}
 		}
-		for i := raw.Button(0); i < raw.ButtonCount; i++ {
+		for i := range raw.Button(raw.ButtonCount) {
 			if in.ButtonDown(i) || c.neutral && in.ButtonPressed(i) {
 				return Control{DevMouse, uint16(i)}, true
 			}
 		}
 	}
-	for i := 0; i < raw.MaxPads; i++ {
+	for i := range raw.MaxPads {
 		if c.connected&(1<<i) == 0 {
 			continue
 		}
-		for j := raw.PadButton(0); j < raw.PadButtonCount; j++ {
+		for j := range raw.PadButtonCount {
 			if in.PadDown(i, j) || c.neutral && in.PadPressed(i, j) {
 				return Control{DevPadButton, uint16(j)}, true
 			}
 		}
-		for a := raw.PadAxis(0); a < raw.PadAxisCount; a++ {
+		for a := range raw.PadAxisCount {
 			v := mathx.Abs(in.PadAxisValue(i, a))
 			if v >= .65 {
 				return Control{DevPadAxis, uint16(a)}, true
@@ -161,7 +161,7 @@ func (c *capture) Poll(in *raw.State, seconds float32) (string, error) {
 		c.Cancel()
 		return "", bad("binding cancelled")
 	}
-	for i := 0; i < raw.MaxPads; i++ {
+	for i := range raw.MaxPads {
 		if c.connected&(1<<i) != 0 && c.neutral && in.PadPressed(i, raw.PadBack) {
 			c.Cancel()
 			return "", bad("binding cancelled")

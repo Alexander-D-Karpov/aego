@@ -14,7 +14,7 @@ func TestDependenciesIncremental(t *testing.T) {
 	const n = 10000
 	id := func(i int) ids.AssetID { return ids.AssetID{Lo: uint64(i + 1)} }
 	idx := NewIndex()
-	for i := 0; i < n; i++ {
+	for i := range n {
 		e := Entry{ID: id(i)}
 		for j := 1; j <= 5; j++ {
 			e.Deps = append(e.Deps, id((i+j)%n))
@@ -25,14 +25,14 @@ func TestDependenciesIncremental(t *testing.T) {
 	g := NewDependencies(idx)
 	cold := time.Since(at)
 	at = time.Now()
-	for i := 0; i < 40; i++ {
+	for i := range 40 {
 		if len(g.Users(id(i))) != 5 {
 			t.Fatal(i)
 		}
 	}
 	page := time.Since(at)
 	rng := rand.New(rand.NewPCG(1, 2))
-	for turn := 0; turn < 256; turn++ {
+	for turn := range 256 {
 		e := Entry{ID: id(rng.IntN(n)), Deps: []ids.AssetID{id(rng.IntN(n))}}
 		version := g.Revision()
 		at = time.Now()

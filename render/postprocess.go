@@ -343,7 +343,7 @@ func (r *Renderer) resolvePostProcess(f *ViewFrame) error {
 			o.fxPool.Trim(keep)
 		}()
 	}
-	for i := 0; i < n; i++ {
+	for i := range n {
 		t, err := o.fxPool.Acquire(int(rect.W), int(rect.H), false)
 		if err != nil {
 			return err

@@ -141,7 +141,7 @@ func TestReloadCancelsAndRebinds(t *testing.T) {
 		rt.Update(ctx)
 		rt.Coroutines(ctx)
 	}
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		frame()
 	}
 	hid, _ := rt.InstanceOf(hub, "game.demo.Hub")

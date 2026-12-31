@@ -248,10 +248,10 @@ func (i *Importer) validate(ctx *pipeline.ImportContext, u *shaderx.Unit) ([]sha
 	defer os.RemoveAll(dir)
 	var diags []shaderx.Diag
 	for vi, mask := range u.Combos {
-		for backend := 0; backend < 2; backend++ {
+		for backend := range 2 {
 			jobs := make([]job, 0, 2)
 			args := []string{"-l"}
-			for stage := 0; stage < 2; stage++ {
+			for stage := range 2 {
 				src, locs := u.Source(stage == 1, backend == 1, mask)
 				ext, stageName := ".vert", "vertex"
 				if stage == 1 {
@@ -277,7 +277,7 @@ func (i *Importer) validate(ctx *pipeline.ImportContext, u *shaderx.Unit) ([]sha
 			mapped := false
 			for _, j := range jobs {
 				var sb strings.Builder
-				for _, line := range strings.Split(string(out), "\n") {
+				for line := range strings.SplitSeq(string(out), "\n") {
 					if strings.Contains(line, j.path+":") {
 						sb.WriteString(line)
 						sb.WriteByte('\n')

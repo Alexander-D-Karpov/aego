@@ -71,7 +71,7 @@ func TestDropRebindError(t *testing.T) {
 
 func TestEmitZeroAllocs(t *testing.T) {
 	r := New()
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		r.Connect(Conn{Src: ScriptSource(1), Dst: vm.InstanceID(2 + i)})
 	}
 	d := Deliver(func(Conn, []vm.Value) (bool, error) { return true, nil })

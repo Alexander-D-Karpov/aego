@@ -84,8 +84,8 @@ func premultiplied(src image.Image) ([]float64, int, int) {
 	b := src.Bounds()
 	w, h := b.Dx(), b.Dy()
 	out := make([]float64, w*h*4)
-	for y := 0; y < h; y++ {
-		for x := 0; x < w; x++ {
+	for y := range h {
+		for x := range w {
 			r, g, bb, a := src.At(b.Min.X+x, b.Min.Y+y).RGBA()
 			i := (y*w + x) * 4
 			out[i], out[i+1], out[i+2], out[i+3] = float64(r), float64(g), float64(bb), float64(a)
@@ -130,7 +130,7 @@ func bilinear(pm []float64, sw, sh int, fx, fy float64) [4]float64 {
 	x1, y1 := min(x0+1, sw-1), min(y0+1, sh-1)
 	tx, ty := fx-float64(x0), fy-float64(y0)
 	var c [4]float64
-	for j := 0; j < 4; j++ {
+	for j := range 4 {
 		a := pm[(y0*sw+x0)*4+j]*(1-tx) + pm[(y0*sw+x1)*4+j]*tx
 		b := pm[(y1*sw+x0)*4+j]*(1-tx) + pm[(y1*sw+x1)*4+j]*tx
 		c[j] = a*(1-ty) + b*ty
@@ -146,8 +146,8 @@ func Resize(src image.Image, w, h int) *image.NRGBA {
 	pm, sw, sh := premultiplied(src)
 	dst := image.NewNRGBA(image.Rect(0, 0, w, h))
 	sx, sy := float64(sw)/float64(w), float64(sh)/float64(h)
-	for y := 0; y < h; y++ {
-		for x := 0; x < w; x++ {
+	for y := range h {
+		for x := range w {
 			var c [4]float64
 			if sx >= 1 && sy >= 1 {
 				c = area(pm, sw, sh, float64(x)*sx, float64(y)*sy, sx, sy)

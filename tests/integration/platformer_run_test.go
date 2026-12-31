@@ -102,7 +102,7 @@ func (r *runner) frame(jump *float32) {
 func drivePlatformer(t *testing.T, pf *platformer, frames int) {
 	r := &runner{pf: pf, in: actionsOf(t, pf)}
 	var jump float32
-	for i := 0; i < frames; i++ {
+	for range frames {
 		r.frame(&jump)
 		pf.step(1)
 	}

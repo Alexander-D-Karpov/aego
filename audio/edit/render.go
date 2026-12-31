@@ -133,7 +133,7 @@ func visitWindow(ctx context.Context, reader Reader, doc Document, region Range,
 			if step < 0 {
 				srcFrame = end - k - 1
 			}
-			for c := 0; c < channels; c++ {
+			for c := range channels {
 				sample := float64(data[srcFrame*channels+c]) * gains[k]
 				if math.IsInf(sample, 0) || math.IsNaN(sample) {
 					return errors.New("non-finite edited PCM")
@@ -202,14 +202,8 @@ func NearestZeroCrossing(ctx context.Context, reader Reader, source Source, fram
 	if frame < 0 || frame >= source.Frames || radius < 0 || radius > 4096 {
 		return 0, errors.New("invalid snap request")
 	}
-	start := frame - int64(radius)
-	if start < 0 {
-		start = 0
-	}
-	end := frame + int64(radius) + 1
-	if end > source.Frames {
-		end = source.Frames
-	}
+	start := max(frame-int64(radius), 0)
+	end := min(frame+int64(radius)+1, source.Frames)
 	pcm, err := reader.ReadFrames(ctx, start, int(end-start))
 	if err != nil {
 		return 0, err

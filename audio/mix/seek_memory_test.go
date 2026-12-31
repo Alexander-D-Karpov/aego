@@ -117,7 +117,7 @@ func TestSeekMemoryDoesNotMutateStreamOrBypassBackpressure(t *testing.T) {
 	if m.voices[vi].pos != 0 || stream.Ring.Len() != 4 || stream.TakeSkip() != 0 {
 		t.Fatal("memory-only seek changed the stream")
 	}
-	for i := 0; i < queueSize; i++ {
+	for range queueSize {
 		if !m.SetBusGain(0, 1) {
 			t.Fatal("queue filled too early")
 		}

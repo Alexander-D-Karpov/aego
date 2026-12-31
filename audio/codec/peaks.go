@@ -18,8 +18,8 @@ func Peaks(d Decoder, cols int) ([]float32, error) {
 	n := 0
 	for {
 		k, err := d.Read(buf)
-		for f := 0; f < k; f++ {
-			for c := 0; c < ch; c++ {
+		for f := range k {
+			for c := range ch {
 				v := buf[f*ch+c]
 				if v < 0 {
 					v = -v

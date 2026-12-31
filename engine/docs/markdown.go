@@ -240,7 +240,7 @@ func list(v string) ([]string, error) {
 }
 
 func heading(md string) string {
-	for _, l := range strings.Split(md, "\n") {
+	for l := range strings.SplitSeq(md, "\n") {
 		if t, ok := strings.CutPrefix(l, "# "); ok {
 			return strings.TrimSpace(t)
 		}
@@ -280,7 +280,7 @@ func unwrap(l string) string {
 
 func summary(md string) string {
 	fence := false
-	for _, l := range strings.Split(md, "\n") {
+	for l := range strings.SplitSeq(md, "\n") {
 		if isFence(l) {
 			fence = !fence
 			continue
@@ -313,7 +313,7 @@ func trimMarker(t string) string {
 func refs(md string) []string {
 	var out []string
 	fence := false
-	for _, l := range strings.Split(md, "\n") {
+	for l := range strings.SplitSeq(md, "\n") {
 		if isFence(l) {
 			fence = !fence
 			continue
@@ -371,7 +371,7 @@ func Plain(md string) string {
 	var b strings.Builder
 	fence := false
 	first := true
-	for _, l := range strings.Split(md, "\n") {
+	for l := range strings.SplitSeq(md, "\n") {
 		if isFence(l) {
 			fence = !fence
 			continue

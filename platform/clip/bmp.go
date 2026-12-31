@@ -80,7 +80,7 @@ func DecodeBMP(data []byte) (*image.NRGBA, error) {
 		}
 		src := b[off+row*stride:]
 		dst := img.Pix[y*img.Stride:]
-		for x := 0; x < w; x++ {
+		for x := range w {
 			o := x * 4
 			if bpp == 24 {
 				dst[o], dst[o+1], dst[o+2], dst[o+3] = src[x*3+2], src[x*3+1], src[x*3], 255

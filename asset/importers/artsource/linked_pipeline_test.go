@@ -26,8 +26,8 @@ func TestLinkedSourceRealPipelinePreservesPNGIDsAndUndo(t *testing.T) {
 		t.Fatal(err)
 	}
 	img := image.NewNRGBA(image.Rect(0, 0, 4, 2))
-	for y := 0; y < 2; y++ {
-		for x := 0; x < 4; x++ {
+	for y := range 2 {
+		for x := range 4 {
 			img.SetNRGBA(x, y, color.NRGBA{R: uint8(20 + x*30), G: uint8(30 + y*50), B: 40, A: 255})
 		}
 	}

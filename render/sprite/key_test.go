@@ -43,7 +43,7 @@ func TestKeyClamping(t *testing.T) {
 func TestKeyStableBySubmission(t *testing.T) {
 	rng := rand.New(rand.NewSource(3))
 	keys := make([]uint64, 0, 1000)
-	for i := 0; i < 1000; i++ {
+	for i := range 1000 {
 		keys = append(keys, uint64(MakeKey(int16(rng.Intn(4)), 0, 0.5, 0, 1, uint32(i))))
 	}
 	sorted := slices.Clone(keys)

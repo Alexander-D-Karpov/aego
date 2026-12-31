@@ -11,7 +11,7 @@ func TestVariantDeterministic(t *testing.T) {
 	ev.Variants = []ClipRef{{ID: ids.AssetID{Lo: 1}}, {}, {ID: ids.AssetID{Lo: 2}}, {ID: ids.AssetID{Lo: 3}}}
 	a, b := NewService(nil, nil, nil), NewService(nil, nil, nil)
 	seen := map[ids.AssetID]bool{}
-	for i := 0; i < 60; i++ {
+	for i := range 60 {
 		x, ok1 := a.variant(&ev)
 		y, ok2 := b.variant(&ev)
 		if !ok1 || !ok2 || x != y || x.IsZero() {

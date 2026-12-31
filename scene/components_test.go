@@ -70,7 +70,7 @@ func TestPendingPointersSurviveMoreAdds(t *testing.T) {
 	first := s.Create(s.Root(), "first")
 	p := Add[Health](s, first)
 	p.Max = 42
-	for i := 0; i < pendingChunk*3; i++ {
+	for i := range pendingChunk * 3 {
 		n := s.Create(s.Root(), "n")
 		q := Add[Health](s, n)
 		q.Max = float32(i)
@@ -126,7 +126,7 @@ func TestRemoveIsImmediateButDeferredInStorage(t *testing.T) {
 func TestSwapRemoveKeepsNeighbourData(t *testing.T) {
 	s := newScene(t)
 	var hs []NodeHandle
-	for i := 0; i < 8; i++ {
+	for i := range 8 {
 		n := s.Create(s.Root(), "n")
 		c := Add[Health](s, n)
 		c.Max = float32(i)

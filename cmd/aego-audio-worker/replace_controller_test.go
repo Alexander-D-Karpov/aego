@@ -20,7 +20,7 @@ func TestControllerReplaceStreamTransfersAndReleasesSources(t *testing.T) {
 	}
 	drive := func() {
 		t.Helper()
-		for i := 0; i < 1000; i++ {
+		for range 1000 {
 			step, ok, err := controller.Next()
 			if err != nil {
 				t.Fatal(err)

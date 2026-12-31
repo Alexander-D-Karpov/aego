@@ -182,7 +182,7 @@ func getInt(pname uint32) int {
 func extensions() map[string]bool {
 	n := getInt(gl.NUM_EXTENSIONS)
 	out := make(map[string]bool, n)
-	for i := 0; i < n; i++ {
+	for i := range n {
 		out[gl.GoStr(gl.GetStringi(gl.EXTENSIONS, uint32(i)))] = true
 	}
 	return out
@@ -241,7 +241,7 @@ func (d *Device) checkError(op, label string) error {
 		return nil
 	}
 	var codes []string
-	for i := 0; i < 8; i++ {
+	for range 8 {
 		e := gl.GetError()
 		if e == gl.NO_ERROR {
 			break

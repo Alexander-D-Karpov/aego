@@ -29,10 +29,10 @@ func Mat4FromMat3(m Mat3) Mat4 {
 
 func (m Mat4) Mul(o Mat4) Mat4 {
 	var r Mat4
-	for c := 0; c < 4; c++ {
-		for row := 0; row < 4; row++ {
+	for c := range 4 {
+		for row := range 4 {
 			var sum float32
-			for k := 0; k < 4; k++ {
+			for k := range 4 {
 				sum += m[k*4+row] * o[c*4+k]
 			}
 			r[c*4+row] = sum
@@ -148,8 +148,8 @@ func (m Mat4) TransformDir(d Vec3) Vec3 {
 
 func (m Mat4) Transpose() Mat4 {
 	var r Mat4
-	for c := 0; c < 4; c++ {
-		for row := 0; row < 4; row++ {
+	for c := range 4 {
+		for row := range 4 {
 			r[row*4+c] = m[c*4+row]
 		}
 	}

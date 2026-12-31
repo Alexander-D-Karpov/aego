@@ -416,7 +416,7 @@ func (v *timeline) clipForm(l *lane, c *sequence.Clip, assetID ids.AssetID) {
 					b.RemoveField("roles")
 					if s[8] != "" {
 						var mappings []aetext.Value
-						for _, pair := range strings.Split(s[8], ",") {
+						for pair := range strings.SplitSeq(s[8], ",") {
 							child, parent, ok := strings.Cut(pair, "=")
 							if !ok {
 								return errors.New(i18n.Tr("editor.sequence.roles", "Child=Parent, …"))
@@ -453,7 +453,7 @@ func (v *timeline) keyDialog() {
 	var q sequenceForm
 	q.Title = i18n.Tr("editor.sequence.key", "Key") + " · " + c.ID
 	var choices []string
-	for i := curve.None; i < curve.EasingCount; i++ {
+	for i := range curve.EasingCount {
 		choices = append(choices, i.String())
 	}
 	k := sequence.Key{At: pos, Ease: curve.Linear}

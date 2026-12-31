@@ -91,7 +91,7 @@ func TestKeyframeComponentsOwnTheirMutableData(t *testing.T) {
 	}
 	s.Flush()
 	key := s.Capture(nil)
-	for pass := 0; pass < 3; pass++ {
+	for pass := range 3 {
 		p, _ = scene.Get[particles.ParticleSystem2D](s, h)
 		o, _ = scene.Get[render2d.LightOccluder2D](s, h)
 		e, _ = scene.Get[components.EdgeCollider2D](s, h)

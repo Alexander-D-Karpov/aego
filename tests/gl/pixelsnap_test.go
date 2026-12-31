@@ -100,12 +100,12 @@ func TestPixelSnapPhysicalGridAcrossDPRViewportAndTargets(t *testing.T) {
 				}
 				left, top := snap(viewport.X+position.X*dpr), snap(viewport.Y+position.Y*dpr)
 				right, bottom := snap(viewport.X+(position.X+extent.X)*dpr), snap(viewport.Y+(position.Y+extent.Y)*dpr)
-				for y := 0; y < size; y++ {
+				for y := range size {
 					row := y
 					if !offscreen {
 						row = size - 1 - y // Native window readback is bottom-up.
 					}
-					for x := 0; x < size; x++ {
+					for x := range size {
 						visible := float32(x)+0.5 >= left && float32(x)+0.5 < right && float32(y)+0.5 >= top && float32(y)+0.5 < bottom
 						want := byte(0)
 						if visible {

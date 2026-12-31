@@ -81,7 +81,7 @@ func (p *plugin) trajectory(ui *core.Context, r mathx.Rect, cfg world.Config) {
 		col = th.Accent
 	}
 	steps := 0
-	for i := 0; i < 240; i++ {
+	for range 240 {
 		vel = vel.Add(g.Scale(fixedStep))
 		pos = pos.Add(vel.Scale(fixedStep))
 		sp := start.Add(pos.Scale(pxPerM))

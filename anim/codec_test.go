@@ -65,7 +65,7 @@ func TestBinaryRoundTrip(t *testing.T) {
 
 func TestBinaryRejectsDamage(t *testing.T) {
 	data := Marshal(sampleClip())
-	for n := 0; n < len(data); n++ {
+	for n := range data {
 		if _, err := Unmarshal(data[:n]); err == nil {
 			t.Fatalf("a prefix of %d bytes was accepted", n)
 		}

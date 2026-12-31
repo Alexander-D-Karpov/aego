@@ -178,7 +178,7 @@ func (d *MaterialDoc) project(f aetext.Field) (material.Value, error) {
 	case aetext.VColor:
 		out.Color = true
 		out.Kind, out.N = shader.KindVec4, 4
-		for c := 0; c < 4; c++ {
+		for c := range 4 {
 			out.Lanes[c] = float32(v.Color>>(24-8*c)&0xff) / 255
 		}
 		d.colors[f.Name] = true
@@ -340,7 +340,7 @@ func (d *MaterialDoc) preparedValues(sh *material.Shader) []material.Value {
 				v.Kind, v.N = shader.KindVec3, 3
 			}
 			if p.Color {
-				for c := 0; c < 3; c++ {
+				for c := range 3 {
 					v.Lanes[c] = mathx.SRGBToLinear(v.Lanes[c])
 				}
 			}

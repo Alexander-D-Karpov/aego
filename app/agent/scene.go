@@ -533,7 +533,7 @@ func RunRequestOf(a Args, frames, seed int) (RunRequest, error) {
 // WatchList splits scene.run's watch argument into node paths.
 func WatchList(s string) []string {
 	var out []string
-	for _, p := range strings.Split(s, ",") {
+	for p := range strings.SplitSeq(s, ",") {
 		if p = strings.TrimSpace(p); p != "" {
 			out = append(out, p)
 		}

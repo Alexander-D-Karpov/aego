@@ -108,7 +108,7 @@ func TestPreviewUsesRuntimeWorldAndNeverMutatesAuthoringDocument(t *testing.T) {
 	if e = a.Publish(1, d.Revision(), b); e != nil {
 		t.Fatal(e)
 	}
-	for i := 0; i < 4; i++ {
+	for range 4 {
 		a.Step()
 	}
 	if a.Status().State != "ready" {
@@ -122,7 +122,7 @@ func TestPreviewUsesRuntimeWorldAndNeverMutatesAuthoringDocument(t *testing.T) {
 	if e = a.Configure(o); e != nil {
 		t.Fatal(e)
 	}
-	for i := 0; i < 30; i++ {
+	for range 30 {
 		a.Step()
 	}
 	p := particles.Of(a.world)
@@ -140,7 +140,7 @@ func TestPreviewUsesRuntimeWorldAndNeverMutatesAuthoringDocument(t *testing.T) {
 	if e = a.Configure(o); e != nil {
 		t.Fatal(e)
 	}
-	for i := 0; i < 4; i++ {
+	for range 4 {
 		a.Step()
 	}
 	sr, _ := scene.Get[render2d.SpriteRenderer](a.sc, a.sprite)

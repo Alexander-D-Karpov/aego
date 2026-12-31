@@ -14,7 +14,7 @@ func Version(s string) string {
 	if len(s) > 16 || strings.Count(s, ".") != 2 {
 		return "unknown"
 	}
-	for _, part := range strings.Split(s, ".") {
+	for part := range strings.SplitSeq(s, ".") {
 		v, err := strconv.ParseUint(part, 10, 16)
 		if err != nil || strconv.FormatUint(v, 10) != part {
 			return "unknown"

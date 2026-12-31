@@ -73,7 +73,7 @@ func parseException(line string) (*exception, error) {
 	if e.from == "" || e.to == "" || e.variant == "" {
 		return nil, fmt.Errorf("exception %q has an empty field", strings.TrimSpace(line))
 	}
-	for _, v := range strings.Split(e.variant, "|") {
+	for v := range strings.SplitSeq(e.variant, "|") {
 		if !knownVariants[v] {
 			return nil, fmt.Errorf("exception %q names the unknown variant %q", strings.TrimSpace(line), v)
 		}
@@ -130,7 +130,7 @@ func staleExceptions(list []*exception, variants map[string]bool) []string {
 }
 
 func (e *exception) inVariant(v string) bool {
-	for _, x := range strings.Split(e.variant, "|") {
+	for x := range strings.SplitSeq(e.variant, "|") {
 		if x == "*" || x == v {
 			return true
 		}
@@ -140,7 +140,7 @@ func (e *exception) inVariant(v string) bool {
 
 // checked reports whether any variant of the exception ran.
 func (e *exception) checked(ran map[string]bool) bool {
-	for _, x := range strings.Split(e.variant, "|") {
+	for x := range strings.SplitSeq(e.variant, "|") {
 		if x == "*" || ran[x] {
 			return true
 		}

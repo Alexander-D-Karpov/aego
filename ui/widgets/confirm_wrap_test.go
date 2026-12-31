@@ -53,7 +53,7 @@ func TestConfirmFitsWrappedMessageAndButtons(t *testing.T) {
 			if r.X < l.window.X || r.X+r.W > l.window.X+l.window.W || r.Y < l.message.Y+l.message.H || r.Y+r.H > l.window.Y+l.window.H {
 				t.Fatalf("button %d overlaps or escapes modal: %+v in %+v; message %+v", i, r, l.window, l.message)
 			}
-			for j := 0; j < i; j++ {
+			for j := range i {
 				q := l.buttons[j]
 				if r.X < q.X+q.W && r.X+r.W > q.X && r.Y < q.Y+q.H && r.Y+r.H > q.Y {
 					t.Fatalf("buttons overlap: %+v %+v", r, q)

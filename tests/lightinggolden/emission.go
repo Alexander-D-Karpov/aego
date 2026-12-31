@@ -64,8 +64,8 @@ func RunEmissionChannels(g *Rig, report *Report) {
 	g.Lit.Set("EmissionColor", [4]float32{1, 1, 1, 1})
 	g.Lit.Set("EmissionIntensity", [4]float32{1})
 	pixels := make([]byte, 8*8*4)
-	for y := 0; y < 8; y++ {
-		for x := 0; x < 8; x++ {
+	for y := range 8 {
+		for x := range 8 {
 			i := (y*8 + x) * 4
 			pixels[i], pixels[i+2], pixels[i+3] = 255, 255, 0 // conspicuous unrelated atlas island
 			if x >= 3 && x < 7 && y >= 1 && y < 5 {

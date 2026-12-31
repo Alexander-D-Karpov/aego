@@ -286,8 +286,8 @@ func drawDebugAt(t *testing.T, s *edit.Session, d *debug.Service, tgt *rt.Target
 
 func bbox(img *image.NRGBA, match func(r, g, b uint8) bool) image.Rectangle {
 	var out image.Rectangle
-	for y := 0; y < size; y++ {
-		for x := 0; x < size; x++ {
+	for y := range size {
+		for x := range size {
 			i := img.PixOffset(x, y)
 			if match(img.Pix[i], img.Pix[i+1], img.Pix[i+2]) {
 				out = out.Union(image.Rect(x, y, x+1, y+1))
@@ -311,8 +311,8 @@ func arrowHead(img *image.NRGBA, scale float32) float32 {
 	dir := b.Sub(a)
 	dir = dir.Scale(1 / dir.Len())
 	var head float32
-	for y := 0; y < size; y++ {
-		for x := 0; x < size; x++ {
+	for y := range size {
+		for x := range size {
 			i := img.PixOffset(x, y)
 			if !green(img.Pix[i], img.Pix[i+1], img.Pix[i+2]) {
 				continue
@@ -328,7 +328,7 @@ func arrowHead(img *image.NRGBA, scale float32) float32 {
 
 func redRows(img *image.NRGBA, x int) int {
 	n := 0
-	for y := 0; y < size; y++ {
+	for y := range size {
 		i := img.PixOffset(x, y)
 		if red(img.Pix[i], img.Pix[i+1], img.Pix[i+2]) {
 			n++
@@ -384,7 +384,7 @@ func ringRun(img *image.NRGBA, deg float64) (float32, bool) {
 
 func greenRun(img *image.NRGBA, x int) (n int, solid bool) {
 	first, last := -1, -1
-	for y := 0; y < size; y++ {
+	for y := range size {
 		i := img.PixOffset(x, y)
 		if green(img.Pix[i], img.Pix[i+1], img.Pix[i+2]) {
 			if first < 0 {

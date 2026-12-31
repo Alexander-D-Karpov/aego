@@ -142,7 +142,7 @@ func (w *World) solveIsland(h float32) {
 	w.prepareJoints(hs)
 	maxV := cfg.MaxTranslationPerStep / h
 	maxW := cfg.MaxRotationPerStep / h
-	for i := 0; i < n; i++ {
+	for range n {
 		w.integrateVelocities(hs)
 		w.warmStart()
 		w.warmStartJoints()

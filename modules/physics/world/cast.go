@@ -132,7 +132,7 @@ func gjk(a, b *proxy) (Vec2, Vec2, float32) {
 	var saveA, saveB [3]int
 	for range gjkIters {
 		n := s.count
-		for i := 0; i < n; i++ {
+		for i := range n {
 			saveA[i], saveB[i] = s.v[i].iA, s.v[i].iB
 		}
 		switch s.count {
@@ -153,7 +153,7 @@ func gjk(a, b *proxy) (Vec2, Vec2, float32) {
 		nv.wA, nv.wB = a.v[nv.iA], b.v[nv.iB]
 		nv.w = nv.wB.Sub(nv.wA)
 		dup := false
-		for i := 0; i < n; i++ {
+		for i := range n {
 			if nv.iA == saveA[i] && nv.iB == saveB[i] {
 				dup = true
 				break
@@ -186,7 +186,7 @@ func castPair(a *proxy, delta Vec2, b *proxy, slop float32) (CastHit, bool) {
 	r := a.r + b.r
 	moved := *a
 	var t float32
-	for it := 0; it < castIters; it++ {
+	for range castIters {
 		if t > 0 {
 			off := delta.Scale(t)
 			for i := 0; i < a.n; i++ {

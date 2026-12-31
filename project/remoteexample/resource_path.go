@@ -27,7 +27,7 @@ func cleanPath(name string) error {
 			return fmt.Errorf("non-portable package path %q", name)
 		}
 	}
-	for _, part := range strings.Split(name, "/") {
+	for part := range strings.SplitSeq(name, "/") {
 		low := strings.ToLower(part)
 		if part == "." || part == ".." || part == "" || strings.HasSuffix(part, ".") || strings.HasSuffix(part, " ") || strings.HasPrefix(part, " ") {
 			return fmt.Errorf("unsafe path component %q", part)

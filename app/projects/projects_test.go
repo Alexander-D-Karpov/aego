@@ -46,7 +46,7 @@ func TestTemplates(t *testing.T) {
 				t.Fatal(err)
 			}
 			driver := a.Driver()
-			for i := 0; i < 60; i++ {
+			for i := range 60 {
 				if !a.Engine.Step(driver) {
 					t.Fatalf("engine stopped at frame %d: %v", i, a.Engine.Err())
 				}

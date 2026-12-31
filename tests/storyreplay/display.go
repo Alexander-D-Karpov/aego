@@ -120,8 +120,8 @@ func (r *crewRun) displays() {
 		fit := min(b.W/float32(movie.Rect.Dx()), b.H/float32(movie.Rect.Dy()))
 		width, height := fit*float32(movie.Rect.Dx())*scale, fit*float32(movie.Rect.Dy())*scale
 		x0, y0 := (b.X+b.W/2)*scale-width/2, (b.Y+b.H/2)*scale-height/2
-		for y := 0; y < h; y++ {
-			for x := 0; x < w; x++ {
+		for y := range h {
+			for x := range w {
 				c := frame.RGBAAt(x, y)
 				if !out.Contains(mathx.Vec2{X: float32(x), Y: float32(y)}) && c != baseline.RGBAAt(x, y) {
 					obs.Stray++
@@ -137,8 +137,8 @@ func (r *crewRun) displays() {
 			}
 		}
 		// Compare the asymmetric sky, towers, lamp and ground to the actual decoded frame.
-		for y := 0; y < 18; y++ {
-			for x := 0; x < 32; x++ {
+		for y := range 18 {
+			for x := range 32 {
 				px, py := int(x0+width*(float32(x)+.5)/32), int(y0+height*(float32(y)+.5)/18)
 				want := movie.RGBAAt((2*x+1)*movie.Rect.Dx()/64, (2*y+1)*movie.Rect.Dy()/36)
 				got := frame.RGBAAt(px, py)

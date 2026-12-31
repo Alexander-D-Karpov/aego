@@ -67,8 +67,8 @@ func (b *Bridge) resolveImage(name string) (ids.AssetID, error) {
 }
 func scaleImg(src image.Image, r image.Rectangle, width, height int) *image.NRGBA {
 	img := image.NewNRGBA(image.Rect(0, 0, width, height))
-	for y := 0; y < height; y++ {
-		for x := 0; x < width; x++ {
+	for y := range height {
+		for x := range width {
 			img.Set(x, y, src.At(r.Min.X+x*r.Dx()/width, r.Min.Y+y*r.Dy()/height))
 		}
 	}
@@ -219,8 +219,8 @@ func (b *Bridge) contactSheet(a map[string]any) (*agent.Output, error) {
 		m := max(r.Dx(), r.Dy())
 		w, h := max(1, r.Dx()*(cell-4)/m), max(1, r.Dy()*(cell-4)/m)
 		ox, oy := (n%cols)*cell+(cell-w)/2, (n/cols)*cell+(cell-h)/2
-		for y := 0; y < h; y++ {
-			for x := 0; x < w; x++ {
+		for y := range h {
+			for x := range w {
 				sheet.Set(ox+x, oy+y, img.At(r.Min.X+x*r.Dx()/w, r.Min.Y+y*r.Dy()/h))
 			}
 		}
@@ -365,7 +365,7 @@ func cellLabel(img *image.NRGBA, x, y, n int) {
 	for i, c := range strconv.Itoa(n) {
 		g := glyphs[c-'0']
 		for dy, row := range g {
-			for dx := 0; dx < 3; dx++ {
+			for dx := range 3 {
 				v := uint8(35)
 				if row&(4>>dx) != 0 {
 					v = 255

@@ -155,7 +155,7 @@ func inherit(p style, as []xml.Attr, skip func(string)) (style, error) {
 		props[a.Name.Local] = strings.TrimSpace(a.Value)
 	}
 	if css, ok := props["style"]; ok {
-		for _, decl := range strings.Split(css, ";") {
+		for decl := range strings.SplitSeq(css, ";") {
 			if k, v, ok := strings.Cut(decl, ":"); ok {
 				props[strings.TrimSpace(k)] = strings.TrimSpace(v)
 			}

@@ -272,9 +272,7 @@ func (c *cellDataCache[T]) get(source string, decode func(string) (map[CellCoord
 			return c.values, err
 		}
 		clear(c.values)
-		for key, value := range next {
-			c.values[key] = value
-		}
+		maps.Copy(c.values, next)
 		c.source, c.err = source, nil
 		c.hash = sha256.Sum256([]byte(encode(c.values)))
 	}

@@ -30,7 +30,7 @@ func DecodeTry(code string) ([]*bytecode.Module, error) {
 		return nil, nil
 	}
 	var mods []*bytecode.Module
-	for _, part := range strings.Split(code, ",") {
+	for part := range strings.SplitSeq(code, ",") {
 		b, err := base64.StdEncoding.DecodeString(part)
 		if err != nil {
 			return nil, err

@@ -113,7 +113,7 @@ func convex(pts []mathx.Vec2) bool {
 		return false
 	}
 	sign := 0
-	for i := 0; i < n; i++ {
+	for i := range n {
 		a, b, c := pts[i], pts[(i+1)%n], pts[(i+2)%n]
 		cr := b.Sub(a).Cross(c.Sub(b))
 		if mathx.Abs(cr) < 1e-6 {

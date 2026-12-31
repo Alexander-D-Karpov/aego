@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"io"
+	"maps"
 	"os"
 	"path/filepath"
 	"testing"
@@ -86,9 +87,7 @@ func TestBuildPackageRejectsIncompleteOrUnsafeSources(t *testing.T) {
 	for _, name := range []string{"../outside.txt", "/absolute.txt", "assets/CLOCK$.txt", "assets/secret.env", ".git/config", "engine/main.go", "native/addon.dll", "assets/scene.aescene:ads", "remote-example.receipt.json"} {
 		t.Run(name, func(t *testing.T) {
 			files := map[string][]byte{}
-			for p, data := range base {
-				files[p] = data
-			}
+			maps.Copy(files, base)
 			files[name] = []byte("bad")
 			if _, _, _, err := BuildPackage(m, files, "https://examples.test/manifest.json", Limits{}); err == nil {
 				t.Fatal("unsafe package accepted")

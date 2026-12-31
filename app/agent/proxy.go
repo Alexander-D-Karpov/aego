@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"net"
 	"net/http"
 	"net/url"
@@ -82,9 +83,7 @@ func ProxyPost(addr, token string, msg []byte) ([]byte, error) {
 // proxyRun runs a command in the open editor: its change becomes an Undo step there, named "via CLI".
 func proxyRun(addr, token string, c *Command, a Args) (*Output, error) {
 	args := map[string]any{}
-	for k, v := range a {
-		args[k] = v
-	}
+	maps.Copy(args, a)
 	args[ViaArg] = "via CLI"
 	msg, _ := json.Marshal(map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": map[string]any{"name": c.Tool(), "arguments": args}})
 	raw, err := ProxyPost(addr, token, msg)

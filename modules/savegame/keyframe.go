@@ -1,6 +1,7 @@
 package savegame
 
 import (
+	"maps"
 	"unsafe"
 
 	"go.akarpov.ru/aego/core/rewind"
@@ -45,9 +46,7 @@ func (k saveKeys) Capture(reuse rewind.Key) rewind.Key {
 		key.reqs[i].ticket = 0
 	}
 	clear(key.readers)
-	for h, r := range s.readers {
-		key.readers[h] = r
-	}
+	maps.Copy(key.readers, s.readers)
 	key.global = aetext.CloneFields(s.m.global.Fields)
 	key.unknown = append(key.unknown[:0], s.m.unknown...)
 	key.since, key.applied = s.since, s.applied
@@ -60,9 +59,7 @@ func (k saveKeys) Restore(r rewind.Key) {
 	clear(s.writes[:])
 	s.reqs = append(s.reqs[:0], key.reqs...)
 	clear(s.readers)
-	for h, rd := range key.readers {
-		s.readers[h] = rd
-	}
+	maps.Copy(s.readers, key.readers)
 	s.m.global.Fields = aetext.CloneFields(key.global)
 	s.m.factRevision++
 	s.m.unknown = append(s.m.unknown[:0], key.unknown...)

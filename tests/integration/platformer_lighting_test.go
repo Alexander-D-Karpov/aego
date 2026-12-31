@@ -283,7 +283,7 @@ func TestPlatformerLightingRoutePreservesGameplay(t *testing.T) {
 		}
 		resp.Trigger()
 		returned := false
-		for step := 0; step < 120; step++ {
+		for range 120 {
 			pf.step(1)
 			p := s.WorldPosition(pf.player)
 			if gameplay.Of(pf.app.Engine.MainWorld()).Stats().Respawns == 1 && mathx.Abs(p.X-want.X) < .001 && mathx.Abs(p.Y-want.Y) < .1 {
@@ -314,13 +314,13 @@ func TestPlatformerRunnerNormalsFollowAnimation(t *testing.T) {
 		t.Fatal(err)
 	}
 	// The project sheet retains exactly the eight original 16×16 silhouettes; every animation frame has a separate normal reference and original canvas.
-	for i := 0; i < 8; i++ {
+	for i := range 8 {
 		original, exists := asset.BuiltinTexture(asset.BuiltinRunner(i))
 		if !exists {
 			t.Fatal("original runner source missing")
 		}
-		for y := 0; y < 16; y++ {
-			for x := 0; x < 16; x++ {
+		for y := range 16 {
+			for x := range 16 {
 				r, g, b, a := image.At(i*16+x, y).RGBA()
 				want := original.Pixels[(y*16+x)*4:][:4]
 				if byte(r>>8) != want[0] || byte(g>>8) != want[1] || byte(b>>8) != want[2] || byte(a>>8) != want[3] {

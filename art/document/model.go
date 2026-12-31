@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"image"
+	"maps"
 	"sync"
 )
 
@@ -170,9 +171,7 @@ func (p *pixels) at(x, y int) uint32 {
 }
 func (p *pixels) clone() *pixels {
 	q := newPixels(p.Width, p.Height)
-	for k, t := range p.Tiles {
-		q.Tiles[k] = t
-	}
+	maps.Copy(q.Tiles, p.Tiles)
 	return q
 }
 
@@ -197,13 +196,9 @@ func (s *state) clone() *state {
 	q.Tags = append([]Tag(nil), s.Tags...)
 	q.Slices = append([]Slice(nil), s.Slices...)
 	q.Images = make(map[ID]*pixels, len(s.Images))
-	for id, p := range s.Images {
-		q.Images[id] = p
-	}
+	maps.Copy(q.Images, s.Images)
 	q.Properties = make(map[string]string, len(s.Properties))
-	for k, v := range s.Properties {
-		q.Properties[k] = v
-	}
+	maps.Copy(q.Properties, s.Properties)
 	return &q
 }
 
@@ -285,9 +280,7 @@ func (d *Document) newID() ID        { d.mu.Lock(); defer d.mu.Unlock(); return 
 func (d *Document) Revision() uint64 { d.mu.Lock(); defer d.mu.Unlock(); return d.revision }
 func info(id string, rev uint64, s *state) Info {
 	properties := make(map[string]string, len(s.Properties))
-	for key, value := range s.Properties {
-		properties[key] = value
-	}
+	maps.Copy(properties, s.Properties)
 	return Info{id, rev, s.Canvas, append([]Swatch{}, s.Palette...),
 		append([]Layer{}, s.Layers...), append([]Frame{}, s.Frames...),
 		append([]Cel{}, s.Cels...), append([]Tag{}, s.Tags...),

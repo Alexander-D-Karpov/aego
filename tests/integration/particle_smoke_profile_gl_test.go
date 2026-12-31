@@ -76,7 +76,7 @@ func TestParticleSmokeOverdrawGPUProfile(t *testing.T) {
 			}
 		})
 		var previous uint64
-		for i := 0; i < 44; i++ {
+		for i := range 44 {
 			if !a.Engine.Step(d) {
 				t.Fatal(a.Engine.Err())
 			}

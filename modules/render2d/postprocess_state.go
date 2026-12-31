@@ -144,7 +144,7 @@ func (s *lightingState) preparePostProcess(r *frame.Runner, reg *postfx.Registry
 		if !r.Bucket(i).PostProcessOwner {
 			continue
 		}
-		for j := 0; j < i; j++ {
+		for j := range i {
 			if !r.Bucket(j).PostProcessOwner || views[j].OutputID != views[i].OutputID {
 				continue
 			}

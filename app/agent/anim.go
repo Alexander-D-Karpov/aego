@@ -434,7 +434,7 @@ func ctrlCommands() []*Command {
 					body.Attrs = append(body.Attrs, aetext.Field{Name: "interrupt", Value: aetext.Bool(true)})
 				}
 				if a.Has("cond") {
-					for _, c := range strings.Split(a.Str("cond"), ";") {
+					for c := range strings.SplitSeq(a.Str("cond"), ";") {
 						cb, err := condBlock(c)
 						if err != nil {
 							return nil, err

@@ -184,7 +184,7 @@ func (s *SystemRegistry) freeze() error {
 	for i, d := range s.descs {
 		byPhase[d.Phase] = append(byPhase[d.Phase], i)
 	}
-	for p := 0; p < phaseCount; p++ {
+	for p := range phaseCount {
 		sorted, err := s.sortPhase(Phase(p), byPhase[p])
 		if err != nil {
 			return err
@@ -259,7 +259,7 @@ func (s *SystemRegistry) sortPhase(p Phase, nodes []int) ([]int, error) {
 	out := make([]int, 0, n)
 	for len(out) < n {
 		pick := -1
-		for li := 0; li < n; li++ {
+		for li := range n {
 			if !done[li] && indeg[li] == 0 {
 				pick = li
 				break
@@ -267,7 +267,7 @@ func (s *SystemRegistry) sortPhase(p Phase, nodes []int) ([]int, error) {
 		}
 		if pick < 0 {
 			var cyc []string
-			for li := 0; li < n; li++ {
+			for li := range n {
 				if !done[li] {
 					cyc = append(cyc, s.descs[nodes[li]].ID)
 				}

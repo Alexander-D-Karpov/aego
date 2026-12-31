@@ -299,7 +299,7 @@ func (r *Registry) makeStructAccessors(fd *FieldDescriptor, ft reflect.Type, off
 		}
 		inner := unsafe.Add(p, off)
 		n := min(len(td.Fields), len(v.Obj.Fields))
-		for i := 0; i < n; i++ {
+		for i := range n {
 			if err := td.Fields[i].Set(inner, v.Obj.Fields[i]); err != nil {
 				return err
 			}
@@ -404,7 +404,7 @@ func (r *Registry) assignTo(rv reflect.Value, v Value, k Kind, structID TypeID, 
 		}
 		p := rv.Addr().UnsafePointer()
 		n := min(len(td.Fields), len(v.Obj.Fields))
-		for i := 0; i < n; i++ {
+		for i := range n {
 			if err := td.Fields[i].Set(p, v.Obj.Fields[i]); err != nil {
 				return err
 			}

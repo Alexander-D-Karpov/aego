@@ -88,7 +88,7 @@ func TestExplainScenePrefersBoundHostAndFallbackIsBounded(t *testing.T) {
 	}
 	sc := scene.New(types, nil, scene.Options{})
 	var first scene.NodeHandle
-	for i := 0; i < 15; i++ {
+	for i := range 15 {
 		h := sc.Create(sc.Root(), fmt.Sprintf("node-%02d", i))
 		if i == 0 {
 			first = h

@@ -407,7 +407,7 @@ func (s *Service) evalPlayer(p int, in *raw.State, router inputactions.Router) {
 			}
 		}
 	}
-	for ai := 0; ai < n; ai++ {
+	for ai := range n {
 		if st := &s.states[base+ai]; st.visit != s.frame && st.active {
 			s.deactivate(st)
 		}
@@ -991,7 +991,7 @@ func anyKey(in *raw.State) bool {
 			return true
 		}
 	}
-	for b := 0; b < int(raw.ButtonCount); b++ {
+	for b := range int(raw.ButtonCount) {
 		if in.ButtonPressed(raw.Button(b)) {
 			return true
 		}
@@ -1000,12 +1000,12 @@ func anyKey(in *raw.State) bool {
 }
 
 func padBusy(in *raw.State, i int) bool {
-	for b := raw.PadButton(0); b < raw.PadButtonCount; b++ {
+	for b := range raw.PadButtonCount {
 		if in.PadPressed(i, b) {
 			return true
 		}
 	}
-	for a := raw.PadAxis(0); a < raw.PadAxisCount; a++ {
+	for a := range raw.PadAxisCount {
 		if mathx.Abs(in.PadAxisValue(i, a)) > 0.6 {
 			return true
 		}
@@ -1019,7 +1019,7 @@ func (s *Service) activity(in *raw.State) {
 			s.device[p] = DeviceKeyboard
 		}
 	}
-	for i := 0; i < raw.MaxPads; i++ {
+	for i := range raw.MaxPads {
 		if in.PadConnected(i) && padBusy(in, i) {
 			if p := s.claim(i + 1); p >= 0 {
 				s.device[p] = int8(i + 1)
@@ -1029,7 +1029,7 @@ func (s *Service) activity(in *raw.State) {
 }
 
 func (s *Service) devices(in *raw.State) {
-	for i := 0; i < raw.MaxPads; i++ {
+	for i := range raw.MaxPads {
 		on := in.PadConnected(i)
 		if on == s.padsOn[i] {
 			continue

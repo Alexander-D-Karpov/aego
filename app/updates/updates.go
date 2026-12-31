@@ -135,8 +135,7 @@ func Guard(args []string) (confirm func(), code int, done bool) {
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
 	cmd.Env = append(os.Environ(), EnvRolledBack+"="+back)
 	if err := cmd.Run(); err != nil {
-		var exit *exec.ExitError
-		if errors.As(err, &exit) {
+		if exit, ok := errors.AsType[*exec.ExitError](err); ok {
 			return confirm, exit.ExitCode(), true
 		}
 		return confirm, 1, true

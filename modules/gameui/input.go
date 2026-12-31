@@ -31,7 +31,7 @@ func (h *Host) Route(player int, keyboard bool, pads uint8, in *raw.State, claim
 	before := p.focus
 	dt := min(.1, max(0, h.surface.Seconds))
 	connected := uint8(0)
-	for i := 0; i < raw.MaxPads; i++ {
+	for i := range raw.MaxPads {
 		if in.PadConnected(i) {
 			connected |= 1 << i
 		}
@@ -64,7 +64,7 @@ func (h *Host) Route(player int, keyboard bool, pads uint8, in *raw.State, claim
 	}
 	enabled := !p.focus.slot.IsZero() || modal
 	cancelled := false
-	for cmd := nav.Navigation(0); cmd < nav.NavigationCount; cmd++ {
+	for cmd := range nav.NavigationCount {
 		hold := &p.nav[cmd]
 		if !enabled && cmd != nav.Menu && !hold.active && !hold.claimed {
 			continue

@@ -115,7 +115,7 @@ func BuildPyramid(ctx context.Context, r Reader, frames int64, channels, baseBuc
 			return Pyramid{}, fmt.Errorf("decoder returned %d samples, want %d", len(pcm), count*channels)
 		}
 		for frame := 0; frame < count; frame++ {
-			for c := 0; c < channels; c++ {
+			for c := range channels {
 				v := pcm[frame*channels+c]
 				if math.IsNaN(float64(v)) || math.IsInf(float64(v), 0) {
 					return Pyramid{}, errors.New("non-finite PCM sample")
@@ -124,7 +124,7 @@ func BuildPyramid(ctx context.Context, r Reader, frames int64, channels, baseBuc
 			}
 			perBucket++
 			if perBucket == baseBucket {
-				for c := 0; c < channels; c++ {
+				for c := range channels {
 					level.Samples = append(level.Samples, window[c].peak())
 					window[c] = newAccum()
 				}
@@ -134,7 +134,7 @@ func BuildPyramid(ctx context.Context, r Reader, frames int64, channels, baseBuc
 		pos += int64(count)
 	}
 	if perBucket > 0 {
-		for c := 0; c < channels; c++ {
+		for c := range channels {
 			level.Samples = append(level.Samples, window[c].peak())
 		}
 	}
@@ -142,18 +142,18 @@ func BuildPyramid(ctx context.Context, r Reader, frames int64, channels, baseBuc
 	for len(level.Samples)/channels > 1 {
 		n := (len(level.Samples)/channels + 3) / 4
 		up := Level{FramesPerBucket: level.FramesPerBucket * 4, Samples: make([]Peak, 0, n*channels)}
-		for bucket := 0; bucket < n; bucket++ {
+		for bucket := range n {
 			if bucket%1024 == 0 {
 				if err := ctx.Err(); err != nil {
 					return Pyramid{}, err
 				}
 			}
-			for c := 0; c < channels; c++ {
+			for c := range channels {
 				a := newAccum()
 				sum := 0.
 				var total int64
 				clips := uint64(0)
-				for k := 0; k < 4; k++ {
+				for k := range 4 {
 					idx := (bucket*4+k)*channels + c
 					if idx >= len(level.Samples) {
 						break

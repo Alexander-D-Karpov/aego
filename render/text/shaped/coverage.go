@@ -1,6 +1,7 @@
 package shaped
 
 import (
+	"slices"
 	"unicode"
 
 	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/segmenter"
@@ -68,13 +69,7 @@ func (f Family) prepare(runes []rune) paragraph {
 			}
 			continue
 		}
-		missing := false
-		for _, r := range g.Text {
-			if f.missing(r) {
-				missing = true
-				break
-			}
-		}
+		missing := slices.ContainsFunc(g.Text, f.missing)
 		if missing {
 			p.lost++
 			emit(replacement, g.Offset, g.Offset+len(g.Text))

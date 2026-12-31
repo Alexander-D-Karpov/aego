@@ -1049,7 +1049,7 @@ func parseTMX(xmlBytes []byte) (tiledMapJSON, error) {
 
 func parseTiledPoints(points string) ([]tiledPointJSON, error) {
 	var result []tiledPointJSON
-	for _, pair := range strings.Fields(points) {
+	for pair := range strings.FieldsSeq(points) {
 		sx, sy, ok := strings.Cut(pair, ",")
 		x, ex := strconv.ParseFloat(sx, 32)
 		y, ey := strconv.ParseFloat(sy, 32)

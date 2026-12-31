@@ -43,8 +43,8 @@ type linkedSaveFixture struct {
 func linkedSavePNG(t *testing.T, c color.NRGBA) []byte {
 	t.Helper()
 	im := image.NewNRGBA(image.Rect(0, 0, 4, 2))
-	for y := 0; y < 2; y++ {
-		for x := 0; x < 4; x++ {
+	for y := range 2 {
+		for x := range 4 {
 			im.SetNRGBA(x, y, c)
 		}
 	}

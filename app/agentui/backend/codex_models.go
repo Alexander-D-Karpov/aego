@@ -99,7 +99,7 @@ func codexModels(parent context.Context, command, dir string) ([]CodexModel, err
 	var models []CodexModel
 	seen := map[string]bool{}
 	cursor := ""
-	for page := 0; page < 16; page++ {
+	for page := range 16 {
 		params := map[string]any{"limit": 100, "includeHidden": false}
 		if cursor != "" {
 			params["cursor"] = cursor

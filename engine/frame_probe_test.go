@@ -36,7 +36,7 @@ func TestFrameByteProbeCountsEachSmallAllocation(t *testing.T) {
 	}
 	e.SetPhaseAllocs(true)
 	app.alloc = true
-	for i := 0; i < len(app.blocks); i++ {
+	for i := range len(app.blocks) {
 		before := e.FrameBytes()
 		if !e.Step(app) {
 			t.Fatal(e.Err())

@@ -152,7 +152,7 @@ func textPaths(s string) ([]string, bool) {
 		return nil, false
 	}
 	var out []string
-	for _, line := range strings.Split(s, "\n") {
+	for line := range strings.SplitSeq(s, "\n") {
 		line = strings.Trim(strings.TrimSpace(line), `"'`)
 		if line == "" {
 			continue
@@ -196,7 +196,7 @@ func toURI(p string) string {
 
 func ParseURIList(data []byte) []string {
 	var out []string
-	for _, line := range strings.Split(string(data), "\n") {
+	for line := range strings.SplitSeq(string(data), "\n") {
 		line = strings.TrimSpace(line)
 		if line == "" || line[0] == '#' {
 			continue

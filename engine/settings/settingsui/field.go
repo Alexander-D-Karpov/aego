@@ -294,16 +294,16 @@ func Pressed(in *raw.State) (string, bool) {
 			return "Mouse." + b.n, true
 		}
 	}
-	for i := 0; i < raw.MaxPads; i++ {
+	for i := range raw.MaxPads {
 		if !in.PadConnected(i) {
 			continue
 		}
-		for b := raw.PadButton(0); b < raw.PadButtonCount; b++ {
+		for b := range raw.PadButtonCount {
 			if in.PadPressed(i, b) {
 				return "Pad." + b.String(), true
 			}
 		}
-		for a := raw.PadAxis(0); a < raw.PadAxisCount; a++ {
+		for a := range raw.PadAxisCount {
 			if mathx.Abs(in.PadAxisValue(i, a)) > 0.6 {
 				return "Pad." + a.String(), true
 			}

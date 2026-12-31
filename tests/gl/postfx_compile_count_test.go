@@ -84,7 +84,7 @@ func TestBloomIntensityDoesNotRecompileGL33(t *testing.T) {
 		t.Fatalf("warm Bloom: expected four actual GL shader creations, got %d: %v", warmed, dev.calls)
 	}
 	desc, _ := reg.Lookup(postfx.BloomID)
-	for i := 0; i < 30; i++ {
+	for i := range 30 {
 		instance.Parameters[1].Value.X = .1 + float32(i%2)*.8
 		if !plan.UpdateParameters(0, desc, &instance) {
 			t.Fatal("active numeric update unexpectedly required a structural rebuild")

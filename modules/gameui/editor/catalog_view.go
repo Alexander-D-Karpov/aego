@@ -105,7 +105,7 @@ func (v *catalogView) draw(f *services.Frame, r mathx.Rect) {
 				return err
 			}
 			if a[1] != "" {
-				for _, s := range strings.Split(a[1], ",") {
+				for s := range strings.SplitSeq(a[1], ",") {
 					l := &t.Languages[len(t.Languages)-1]
 					l.Fallback = append(l.Fallback, strings.TrimSpace(s))
 				}

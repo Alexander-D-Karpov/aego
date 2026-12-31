@@ -14,7 +14,7 @@ func TestRecent(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "aego", "recent")
 	base := time.Unix(1_700_000_000, 0)
 	var roots []string
-	for i := 0; i < MaxRecent+2; i++ {
+	for i := range MaxRecent + 2 {
 		root := filepath.Join(t.TempDir(), "p"+strconv.Itoa(i))
 		os.MkdirAll(root, 0o755)
 		os.WriteFile(filepath.Join(root, project.FileName), []byte("project version=1 {\n}\n"), 0o644)

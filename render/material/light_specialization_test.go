@@ -146,7 +146,7 @@ func TestTypedLightCompileFailureAndCapacityUseOrdinaryProgram(t *testing.T) {
 		sh := typedShader()
 		m, _ := New("lit", sh, 0, shader.BlendPremultiplied)
 		typedTestPass(d, c, func(p gpu.Pass) {
-			for i := 0; i < 40; i++ {
+			for i := range 40 {
 				sig := LightSignature{Count: 2, Lights: [8]uint8{uint8(i & 7), uint8(i / 8)}}
 				if !c.BindSpriteLightSet(p, m, false, false, true, sig) {
 					t.Fatal("capacity or rejected optional compile lost ordinary draw")

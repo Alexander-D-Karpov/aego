@@ -146,7 +146,7 @@ func TestNoAllocationsPerFrame(t *testing.T) {
 		r.EndFrame()
 		dev.EndFrame()
 	}
-	for i := 0; i < 10; i++ {
+	for range 10 {
 		frame()
 	}
 	if n := testing.AllocsPerRun(20, frame); n != 0 {

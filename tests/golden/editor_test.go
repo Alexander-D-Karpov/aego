@@ -103,7 +103,7 @@ func (env *editorEnv) draw(fn func(full mathx.Rect)) (*image.NRGBA, error) {
 	w, h := env.w, env.h
 	full := mathx.Rect{W: float32(w), H: float32(h)}
 	var list *draw.List
-	for i := 0; i < 2; i++ {
+	for range 2 {
 		ui.Begin(&input.State{}, mathx.Vec2{X: float32(w), Y: float32(h)}, max(1, env.scale))
 		ui.Rect(full, ui.Theme.Background)
 		ui.Region(full)

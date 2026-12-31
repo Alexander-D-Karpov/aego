@@ -399,9 +399,9 @@ func firstLine(s string) string {
 }
 
 func firstHeading(md string) string {
-	for _, l := range strings.Split(md, "\n") {
-		if strings.HasPrefix(l, "# ") {
-			return clipText(strings.TrimPrefix(l, "# "), 60)
+	for l := range strings.SplitSeq(md, "\n") {
+		if after, ok := strings.CutPrefix(l, "# "); ok {
+			return clipText(after, 60)
 		}
 	}
 	return ""

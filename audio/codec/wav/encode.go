@@ -65,7 +65,7 @@ func Encode(pcm []float32, rate, channels int, o EncodeOptions) []byte {
 	if o.Loop {
 		out = append(out, "smpl"...)
 		out = binary.LittleEndian.AppendUint32(out, 60)
-		for i := 0; i < 7; i++ {
+		for range 7 {
 			out = binary.LittleEndian.AppendUint32(out, 0)
 		}
 		out = binary.LittleEndian.AppendUint32(out, 1)

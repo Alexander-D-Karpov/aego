@@ -1,6 +1,7 @@
 package richtext
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -49,12 +50,7 @@ func (b *Block) Runnable() bool {
 		return false
 	}
 	f := strings.Fields(b.Info)
-	for _, w := range f[min(1, len(f)):] {
-		if w == "run" {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(f[min(1, len(f)):], "run")
 }
 
 func isFence(t string) bool {

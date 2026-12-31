@@ -46,7 +46,7 @@ func Paint(dst, text []byte, spans []highlight.Span, pal *Palette) {
 			px := pal[k]
 			o := col * 4
 			copy(dst[o:o+4], px[:])
-			for j := 0; j < 4; j++ {
+			for j := range 4 {
 				dst[stride+o+j] = px[j] / 2
 			}
 			col++

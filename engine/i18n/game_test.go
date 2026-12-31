@@ -70,7 +70,7 @@ func TestGameCardinal(t *testing.T) {
 		if err := g.Change(tc.lang, nil, locales.Pseudo{}, nil); err != nil {
 			t.Fatal(err)
 		}
-		for _, n := range strings.Fields(tc.values) {
+		for n := range strings.FieldsSeq(tc.values) {
 			got := g.Translate("hud.items", locales.Args{"n": locales.Decimal(n)})
 			want := n + tc.suffix
 			if tc.lang == "ru" {

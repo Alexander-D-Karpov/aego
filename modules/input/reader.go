@@ -56,7 +56,7 @@ func (r *reader) read(c Control) sample {
 	case DevPadButton:
 		var out sample
 		b := raw.PadButton(c.Code)
-		for i := 0; i < raw.MaxPads; i++ {
+		for i := range raw.MaxPads {
 			if r.pads&(1<<i) != 0 {
 				out.down = out.down || in.PadDown(i, b)
 				out.pressed = out.pressed || in.PadPressed(i, b)
@@ -70,7 +70,7 @@ func (r *reader) read(c Control) sample {
 	case DevPadAxis:
 		var out sample
 		a := raw.PadAxis(c.Code)
-		for i := 0; i < raw.MaxPads; i++ {
+		for i := range raw.MaxPads {
 			if r.pads&(1<<i) != 0 {
 				if v := in.PadAxisValue(i, a); mathx.Abs(v) > mathx.Abs(out.v) {
 					out.v = v
@@ -89,7 +89,7 @@ func (r *reader) stick(code uint16) mathx.Vec2 {
 		return best
 	}
 	ax, ay := raw.PadAxis(code*2), raw.PadAxis(code*2+1)
-	for i := 0; i < raw.MaxPads; i++ {
+	for i := range raw.MaxPads {
 		if r.pads&(1<<i) == 0 {
 			continue
 		}
@@ -120,7 +120,7 @@ func (m *mask) owner(c Control, pads uint8) int8 {
 	case DevMouseAxis:
 		return m.maxis[c.Code]
 	}
-	for i := 0; i < raw.MaxPads; i++ {
+	for i := range raw.MaxPads {
 		if pads&(1<<i) == 0 {
 			continue
 		}
@@ -160,7 +160,7 @@ func (m *mask) set(c Control, pads uint8, owner int8) {
 		claim(&m.maxis[c.Code], owner)
 		return
 	}
-	for i := 0; i < raw.MaxPads; i++ {
+	for i := range raw.MaxPads {
 		if pads&(1<<i) == 0 {
 			continue
 		}

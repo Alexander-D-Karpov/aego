@@ -106,7 +106,7 @@ func (r *Reader) Text() string {
 func ReadFrames(data []byte, frames, speed int, frameFn func(int), chunkFn func(int, uint16, []byte) error) error {
 	off := HeaderSize
 	totalChunks := uint64(0)
-	for frame := 0; frame < frames; frame++ {
+	for frame := range frames {
 		if off > len(data)-16 {
 			return io.ErrUnexpectedEOF
 		}

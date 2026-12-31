@@ -178,8 +178,8 @@ func TestSlicedPNGAnimationCopyPreservesRealRunnerAndGuardsChanges(t *testing.T)
 				if err != nil {
 					t.Fatal(err)
 				}
-				for y := 0; y < 16; y++ {
-					for x := 0; x < 16; x++ {
+				for y := range 16 {
+					for x := range 16 {
 						want := color.NRGBAModel.Convert(originalImage.At(meta.Subs[i].Rect[0]+x, meta.Subs[i].Rect[1]+y)).(color.NRGBA)
 						got := pixels.NRGBAAt(x, y)
 						// Compositing may normalize invisible RGB; visible pixels must match.

@@ -38,12 +38,12 @@ func TestPlayPresentsWithoutGameView(t *testing.T) {
 	}
 	ps := pc.Scene()
 	h := ps.Find(ps.Root(), "Crate")
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		pc.Tick(1.0 / 60)
 	}
 	ctx.Engine.RunPhase(pc.World(), engine.PhaseRenderPrepare, engine.ScopePlay, 0, 0)
 	start := ps.RenderWorld(h)[7]
-	for i := 0; i < 30; i++ {
+	for range 30 {
 		pc.Tick(1.0 / 60)
 	}
 	got, body := ps.RenderWorld(h)[7], ps.World(h)[7]

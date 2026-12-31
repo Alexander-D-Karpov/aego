@@ -68,7 +68,7 @@ func TestPlatformerRunnerAlphaShadowEveryFrame(t *testing.T) {
 		t.Fatalf("unexpected runner sheet size %v", image.Bounds())
 	}
 	unique := map[string]bool{}
-	for frame := 0; frame < 8; frame++ {
+	for frame := range 8 {
 		id, ok := pf.app.Pipeline.Lookup(fmt.Sprintf("assets/surfaces/runner.png#runner_%03d", frame))
 		if !ok {
 			t.Fatalf("runner frame %d missing from imported assets", frame)
@@ -79,8 +79,8 @@ func TestPlatformerRunnerAlphaShadowEveryFrame(t *testing.T) {
 		}
 		unique[fmt.Sprint(shape.Parts)] = true
 		for _, flip := range []bool{false, true} {
-			for y := 0; y < 16; y++ {
-				for x := 0; x < 16; x++ {
+			for y := range 16 {
+				for x := range 16 {
 					coverage := 0
 					for _, r := range shape.Parts {
 						left := r.X

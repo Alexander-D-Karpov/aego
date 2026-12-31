@@ -112,7 +112,7 @@ func (r fakePCM) ReadFrames(ctx context.Context, start int64, n int) ([]float32,
 }
 func TestPeakPyramidAndVisible(t *testing.T) {
 	samples := make([]float32, 8193*2)
-	for i := 0; i < 8193; i++ {
+	for i := range 8193 {
 		samples[i*2] = .5
 		samples[i*2+1] = -.25
 	}

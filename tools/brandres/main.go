@@ -45,7 +45,7 @@ func main() {
 		}
 		icons = append(icons, winres.Icon{Size: n, PNG: data})
 	}
-	for _, pkg := range strings.Split(*syso, ",") {
+	for pkg := range strings.SplitSeq(*syso, ",") {
 		name := filepath.Base(pkg)
 		desc := "Aego command line"
 		if strings.HasSuffix(name, "editor") {

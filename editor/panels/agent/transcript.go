@@ -332,7 +332,7 @@ func (p *Panel) drawSteps(ui *core.Context, b *block, r mathx.Rect) {
 	for i := range b.steps {
 		icon := b.steps[i].look.Icon
 		dup := false
-		for j := 0; j < i; j++ {
+		for j := range i {
 			if b.steps[j].look.Icon == icon {
 				dup = true
 				break
@@ -488,7 +488,7 @@ func (p *Panel) empty(ui *core.Context, body mathx.Rect) {
 
 // keyDigit is the 1–9 key pressed this frame, 0 when none.
 func keyDigit(ui *core.Context) int {
-	for i := 0; i < 9; i++ {
+	for i := range 9 {
 		if ui.KeyPressed(input.Key1 + input.Scancode(i)) {
 			return i + 1
 		}

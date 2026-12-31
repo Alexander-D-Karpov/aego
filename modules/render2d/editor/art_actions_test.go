@@ -112,7 +112,7 @@ func artActionFixture(t *testing.T) *artPanel {
 	}
 	info := d.Info()
 	last := info.Frames[0].ID
-	for i := 0; i < 8; i++ {
+	for i := range 8 {
 		if i != 0 {
 			last, err = e.AddFrame(last, 80+i*10)
 			if err != nil {

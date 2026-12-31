@@ -164,7 +164,7 @@ func (t *Table) readPO(data []byte) ([]Entry, error) {
 		return nil, fmt.Errorf("PO line 1: expected header")
 	}
 	var language, formula string
-	for _, line := range strings.Split(records[0].fields["msgstr"], "\n") {
+	for line := range strings.SplitSeq(records[0].fields["msgstr"], "\n") {
 		k, v, _ := strings.Cut(line, ":")
 		switch k {
 		case "Language":

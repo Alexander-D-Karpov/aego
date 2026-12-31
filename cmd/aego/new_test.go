@@ -33,7 +33,7 @@ func TestNewProjectRendersPlaceholder(t *testing.T) {
 	}
 	defer app.Close()
 	driver := app.Driver()
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		if !app.Engine.Step(driver) {
 			t.Fatalf("engine stopped at frame %d: %v", i, app.Engine.Err())
 		}

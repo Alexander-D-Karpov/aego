@@ -131,14 +131,14 @@ func TestBoundsOrderingAndIteration(t *testing.T) {
 		t.Fatal(err)
 	}
 	db := fresh()
-	for i := 0; i < 2; i++ {
+	for i := range 2 {
 		r, err := p.New(Identity{"main", "case", "A", fmt.Sprint(i)}, 1, db)
 		if err != nil {
 			t.Fatal(err)
 		}
 		var signals []Signal
 		step := media.Tick(math.MaxInt64)
-		for round := 0; round < 10; round++ {
+		for range 10 {
 			var out Result
 			if i == 0 {
 				out, err = r.Advance(step)

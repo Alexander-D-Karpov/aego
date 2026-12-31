@@ -89,7 +89,7 @@ func TestStereoPeaksFollowImportedGenerationAndPreserveSource(t *testing.T) {
 	if !done || len(data) != 64 {
 		t.Fatalf("stereo waveform = %v, done %v", data, done)
 	}
-	for col := 0; col < 32; col++ {
+	for col := range 32 {
 		if data[col*2] != .125 || data[col*2+1] != .5 {
 			t.Fatalf("channels mixed at column %d: %v", col, data[col*2:col*2+2])
 		}

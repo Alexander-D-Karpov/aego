@@ -202,15 +202,15 @@ func runAlphaOrder(g *Rig, report *Report) {
 
 func Checkerboard(image []byte) []byte {
 	out := slices.Clone(image)
-	for y := 0; y < Size; y++ {
-		for x := 0; x < Size; x++ {
+	for y := range Size {
+		for x := range Size {
 			i := (y*Size + x) * 4
 			a := float64(image[i+3]) / 255
 			b := .2
 			if ((x/4)+(y/4))%2 == 0 {
 				b = .8
 			}
-			for c := 0; c < 3; c++ {
+			for c := range 3 {
 				out[i+c] = byte(clamp01(float64(image[i+c])/255+b*(1-a))*255 + .5)
 			}
 			out[i+3] = 255

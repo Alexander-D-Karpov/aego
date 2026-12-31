@@ -192,7 +192,7 @@ func TestEventDispatch(t *testing.T) {
 	}
 	args := []vm.Value{vm.Int(1)}
 	allocs := testing.AllocsPerRun(10, func() {
-		for i := 0; i < 1000; i++ {
+		for range 1000 {
 			rt.Emit(target, r.ev, args)
 		}
 		rt.Flush()

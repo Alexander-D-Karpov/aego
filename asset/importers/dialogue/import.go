@@ -3,6 +3,7 @@ package dialogue
 
 import (
 	"fmt"
+	"slices"
 
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/pipeline"
@@ -26,10 +27,8 @@ func (Importer) Import(ctx *pipeline.ImportContext) (*pipeline.Result, error) {
 		return nil, err
 	}
 	deps := d.Graph().Dependencies()
-	for _, id := range deps {
-		if id == ctx.ID {
-			return nil, fmt.Errorf("%s: dialogue cannot depend on itself", ctx.Path)
-		}
+	if slices.Contains(deps, ctx.ID) {
+		return nil, fmt.Errorf("%s: dialogue cannot depend on itself", ctx.Path)
 	}
 	return &pipeline.Result{Kind: asset.ArtDialogue, Deps: deps, Artifacts: []pipeline.Produced{{Kind: asset.ArtDialogue, Data: d.Binary()}}}, nil
 }

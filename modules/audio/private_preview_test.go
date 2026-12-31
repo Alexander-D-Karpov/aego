@@ -58,7 +58,7 @@ func TestPrivatePreviewUsesCandidateWithoutChangingSharedCache(t *testing.T) {
 				candidate[i] = 0
 			}
 			var total float64
-			for attempt := 0; attempt < 100; attempt++ {
+			for range 100 {
 				out := make([]float32, 256)
 				mx.Mix(out)
 				for _, sample := range out {

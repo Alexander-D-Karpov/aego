@@ -108,7 +108,7 @@ func TestReplaceStreamRespectsQueueCapacityAndVoiceLimit(t *testing.T) {
 	old := m.Play(PlayParams{Memory: dc(.3, 128), Gain: 1})
 	game := m.Play(PlayParams{Memory: dc(.1, 128), Gain: 1})
 	m.Mix(nil)
-	for i := 0; i < queueSize; i++ {
+	for range queueSize {
 		if !m.SetBusGain(0, 1) {
 			t.Fatal("queue filled too early")
 		}

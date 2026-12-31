@@ -304,7 +304,7 @@ func blit(dst, src *rtex.Data, ox, oy int) {
 			continue
 		}
 		for x := 0; x < src.Width; x++ {
-			for c := 0; c < 3; c++ {
+			for c := range 3 {
 				v := float32(src.Pixels[si+x*4+c]) / 255
 				if src.Format == gpu.TexSRGBA8 {
 					v = mathx.SRGBToLinear(v)

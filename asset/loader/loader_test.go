@@ -241,7 +241,7 @@ func TestBrokenArtifactFailsOnceAndIsQuiet(t *testing.T) {
 	defer l.Close()
 	l.Mount(idx, fs)
 
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		if _, ok := l.Texture(id); ok {
 			t.Fatal("a broken artifact must not resolve")
 		}

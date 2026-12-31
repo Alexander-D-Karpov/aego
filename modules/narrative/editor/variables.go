@@ -34,7 +34,7 @@ func declaration(name, kind, scope, members string) aetext.Value {
 		d.SetField("optional", aetext.Bool(true))
 	case "enum":
 		values := []aetext.Value{}
-		for _, v := range strings.Split(members, ",") {
+		for v := range strings.SplitSeq(members, ",") {
 			values = append(values, aetext.String(strings.TrimSpace(v)))
 		}
 		d.SetField("members", aetext.List(values...))

@@ -270,7 +270,7 @@ func (d *Document) Onion(frame ID, before, after int, o RenderOptions) (*image.N
 		return nil, ErrLimit
 	}
 	out := image.NewNRGBA(image.Rect(0, 0, s.Canvas.Width, s.Canvas.Height))
-	for side := 0; side < 2; side++ {
+	for side := range 2 {
 		count, step := before, -1
 		tint := Color{255, 100, 100, 255}
 		if side == 1 {

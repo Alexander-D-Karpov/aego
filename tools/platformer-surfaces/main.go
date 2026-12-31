@@ -41,8 +41,8 @@ func pngBytes(img *image.NRGBA) []byte {
 
 func imageOf(w, h int, f func(int, int) color.NRGBA) *image.NRGBA {
 	img := image.NewNRGBA(image.Rect(0, 0, w, h))
-	for y := 0; y < h; y++ {
-		for x := 0; x < w; x++ {
+	for y := range h {
+		for x := range w {
 			img.SetNRGBA(x, y, f(x, y))
 		}
 	}
@@ -168,7 +168,7 @@ func main() {
 	height := image.NewNRGBA(image.Rect(0, 0, 128, 16))
 	var aSubs, nSubs []pipeline.SubAsset
 	var bindings []aetext.Value
-	for i := 0; i < 8; i++ {
+	for i := range 8 {
 		src, ok := asset.BuiltinTexture(asset.BuiltinRunner(i))
 		if !ok {
 			panic("original runner frame missing")
@@ -178,8 +178,8 @@ func main() {
 		n := pipeline.SubAsset{ID: id("runner_n/" + name), Name: name, Rect: a.Rect}
 		aSubs, nSubs = append(aSubs, a), append(nSubs, n)
 		bindings = append(bindings, aetext.Struct(aetext.Field{Name: "albedo", Value: aetext.AssetRef(a.ID.String())}, aetext.Field{Name: "normal", Value: aetext.AssetRef(n.ID.String())}))
-		for y := 0; y < 16; y++ {
-			for x := 0; x < 16; x++ {
+		for y := range 16 {
+			for x := range 16 {
 				p := src.Pixels[(y*16+x)*4:][:4]
 				runner.SetNRGBA(i*16+x, y, color.NRGBA{R: p[0], G: p[1], B: p[2], A: p[3]})
 				v := 0

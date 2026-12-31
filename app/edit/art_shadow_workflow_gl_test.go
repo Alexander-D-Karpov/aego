@@ -62,8 +62,8 @@ func TestArtWorkingAlphaShadowNative(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for y := 0; y < 4; y++ {
-		for x := 0; x < 4; x++ {
+	for y := range 4 {
+		for x := range 4 {
 			if err := e.SetPixel(secondCel, x, y, art.Paint{Color: art.Color{R: 255, G: 255, B: 255, A: 255}}, nil, false); err != nil {
 				t.Fatal(err)
 			}

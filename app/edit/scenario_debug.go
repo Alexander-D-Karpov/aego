@@ -32,7 +32,7 @@ func (s *Session) tickDebugTest() {
 		return
 	}
 	start := time.Now()
-	for i := 0; i < 16; i++ {
+	for range 16 {
 		if _, ok := task.next(); !ok {
 			s.debugTest = nil
 			return

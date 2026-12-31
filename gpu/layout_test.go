@@ -4,7 +4,7 @@ import "testing"
 
 func TestCompleteAttributeBudgetAndTypedStride(t *testing.T) {
 	l := VertexLayout{Strides: [MaxVertexSlots]uint16{64, 64}}
-	for i := 0; i < 8; i++ {
+	for i := range 8 {
 		l.Attrs = append(l.Attrs, VertexAttr{Location: uint8(i), Slot: uint8(i / 4), Format: VFUInt4, Offset: uint16((i % 4) * 16)})
 	}
 	if err := ValidateVertexLayout(l, Capabilities{MaxVertexAttributes: 8}); err != nil {

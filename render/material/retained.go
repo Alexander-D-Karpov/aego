@@ -59,7 +59,7 @@ func resolvePending(p *shader.Param, stored storedValue) (storedValue, error) {
 		}
 		v.Kind, v.N = p.Kind, p.Kind.Lanes()
 		if p.Color {
-			for i := 0; i < 3; i++ {
+			for i := range 3 {
 				v.Lanes[i] = mathx.SRGBToLinear(v.Lanes[i])
 			}
 		}

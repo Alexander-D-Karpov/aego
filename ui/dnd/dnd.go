@@ -1,6 +1,8 @@
 package dnd
 
 import (
+	"slices"
+
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/platform/input"
 	"go.akarpov.ru/aego/ui/core"
@@ -89,12 +91,7 @@ func accepts(kinds []string, kind string) bool {
 	if len(kinds) == 0 {
 		return true
 	}
-	for _, k := range kinds {
-		if k == kind {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(kinds, kind)
 }
 
 func (s *State) Hovering(c *core.Context, r mathx.Rect) bool {

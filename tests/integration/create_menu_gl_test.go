@@ -7,6 +7,7 @@ import (
 	"image/png"
 	"os"
 	"runtime"
+	"slices"
 	"testing"
 
 	"go.akarpov.ru/aego/app/edit"
@@ -154,12 +155,7 @@ func TestCreateEffectsIconsThroughSDL(t *testing.T) {
 }
 
 func containsCategory(categories []string, want string) bool {
-	for _, c := range categories {
-		if c == want {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(categories, want)
 }
 
 func writeCreateCapture(t *testing.T, s *edit.Session, out string) {

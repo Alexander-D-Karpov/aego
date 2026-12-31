@@ -62,7 +62,7 @@ func TestNoiseDeterministic(t *testing.T) {
 	seed := seedOf("main")
 	varied := false
 	prev := noise1(seed, 0)
-	for i := 0; i < 1000; i++ {
+	for i := range 1000 {
 		x := float32(i) * 0.137
 		a, b := noise1(seed, x), noise1(seed, x)
 		if a != b {

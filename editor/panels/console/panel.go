@@ -303,7 +303,7 @@ func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 		ui.PushClip(dr)
 		ui.PushCursor(core.Cursor{X: dr.X + th.Padding, Y: dr.Y + th.Padding, W: dr.W - 2*th.Padding, RowH: th.RowHeight, Pad: th.Padding, Space: 0})
 		widgets.LabelWrapped(ui, "["+e.Level.String()+"] "+string(e.Channel), true)
-		for _, line := range strings.Split(e.Text, "\n") {
+		for line := range strings.SplitSeq(e.Text, "\n") {
 			widgets.LabelWrapped(ui, line, false)
 		}
 		if e.Path != "" {

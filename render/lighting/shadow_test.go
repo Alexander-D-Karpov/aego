@@ -71,8 +71,8 @@ func TestShadowTrianglesMatchRayCoverageForChainsConcaveAndReflectedPolygons(t *
 				if len(v) == 0 || len(v)%3 != 0 {
 					t.Fatal("no valid triangles")
 				}
-				for y := 0; y < 37; y++ {
-					for x := 0; x < 41; x++ {
+				for y := range 37 {
+					for x := range 41 {
 						p := mathx.Vec2{X: -.98 + 1.96*(float32(x)+.371)/41, Y: -.98 + 1.96*(float32(y)+.219)/37}
 						want := false
 						edges := len(pts) - 1
@@ -114,8 +114,8 @@ func TestShadowNearEdgeExtrudesToWholeLightSquareAndUnionIsBinary(t *testing.T) 
 	if err != nil {
 		t.Fatal(err)
 	}
-	for y := 0; y < 16; y++ {
-		for x := 0; x < 16; x++ {
+	for y := range 16 {
+		for x := range 16 {
 			p := mathx.Vec2{X: (float32(x) + .3) / 16, Y: (float32(y) + .4) / 16}
 			if shadowTrianglesCover(v, p) != shadowTrianglesCover(doubled, p) {
 				t.Fatal("overlap changed binary union coverage")

@@ -14,7 +14,7 @@ func collideGeoms(a *geom, xa xform, b *geom, xb xform) Manifold {
 
 func TestCircleCircle(t *testing.T) {
 	c := gm(t, Circle{R: 1}, Transform{})
-	for i := 0; i < 20; i++ {
+	for i := range 20 {
 		a := float32(i) * 0.31
 		n := makeRot(a).apply(Vec2{X: 1})
 		m := collideGeoms(&c, xfAt(0, 0, 0), &c, xfAt(1.5*n.X, 1.5*n.Y, a))
@@ -26,7 +26,7 @@ func TestCircleCircle(t *testing.T) {
 
 func TestBoxBox(t *testing.T) {
 	box := gm(t, Box{Half: Vec2{X: 1, Y: 1}}, Transform{})
-	for i := 0; i < 20; i++ {
+	for i := range 20 {
 		th := float32(i) * 0.3
 		x := -0.5 + float32(i)*0.05
 		q := makeRot(th)
@@ -37,7 +37,7 @@ func TestBoxBox(t *testing.T) {
 			t.Fatalf("pose %d: %+v", i, m)
 		}
 		want := []float32{max(-1, x-1), min(1, x+1)}
-		for k := 0; k < 2; k++ {
+		for k := range 2 {
 			p := xa.invApply(m.Points[k].Point)
 			if !near(m.Points[k].Separation, -0.1, 1e-4) || !near(p.Y, 0.95, 1e-3) {
 				t.Fatalf("pose %d point %d: %+v local %v", i, k, m.Points[k], p)
@@ -74,7 +74,7 @@ func TestCapsuleBox(t *testing.T) {
 	if m.Count != 2 || !near2(m.Normal, Vec2{Y: 1}, 1e-4) {
 		t.Fatalf("%+v", m)
 	}
-	for k := 0; k < 2; k++ {
+	for k := range 2 {
 		if !near(m.Points[k].Separation, -0.05, 1e-4) {
 			t.Fatalf("point %d: %+v", k, m.Points[k])
 		}

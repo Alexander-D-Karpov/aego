@@ -39,7 +39,7 @@ func materialCommands() []*Command {
 		{Name: "material.variants", Doc: "select an allowed combination of comma-separated keywords; an empty string selects no keywords", Write: true,
 			Args: []Arg{file, {Name: "keywords", Type: "string", Doc: "comma-separated shader keywords"}, expected}, Run: func(s *Session, a Args) (*Output, error) {
 				var keywords []string
-				for _, k := range strings.Split(a.Str("keywords"), ",") {
+				for k := range strings.SplitSeq(a.Str("keywords"), ",") {
 					if k = strings.TrimSpace(k); k != "" {
 						keywords = append(keywords, k)
 					}

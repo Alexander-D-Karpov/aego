@@ -1,6 +1,9 @@
 package schema
 
-import "unsafe"
+import (
+	"slices"
+	"unsafe"
+)
 
 type FieldFlags uint32
 
@@ -146,12 +149,7 @@ func (t *TypeDescriptor) Scripted(fd *FieldDescriptor) bool {
 	if t.ScriptFields == nil {
 		return fd.Flags.Has(FlagScript)
 	}
-	for _, id := range t.ScriptFields {
-		if id == fd.ID {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(t.ScriptFields, fd.ID)
 }
 
 func (t *TypeDescriptor) Field(name string) (*FieldDescriptor, bool) {

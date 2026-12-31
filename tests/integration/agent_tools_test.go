@@ -106,7 +106,7 @@ func TestAgentPlanOnlyRefusesWrites(t *testing.T) {
 }
 
 func firstCodeLine(text string) string {
-	for _, l := range strings.Split(text, "\n") {
+	for l := range strings.SplitSeq(text, "\n") {
 		if t := strings.TrimSpace(l); t != "" && !strings.HasPrefix(t, "//") && strings.Count(text, l) == 1 {
 			return l
 		}

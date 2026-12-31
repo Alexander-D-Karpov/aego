@@ -52,12 +52,12 @@ func point(v mathx.Vec2) string {
 
 func padState(in *raw.State, i int) string {
 	var b strings.Builder
-	for k := raw.PadButton(0); k < raw.PadButtonCount; k++ {
+	for k := range raw.PadButtonCount {
 		if in.PadDown(i, k) {
 			b.WriteString(k.String() + " ")
 		}
 	}
-	for a := raw.PadAxis(0); a < raw.PadAxisCount; a++ {
+	for a := range raw.PadAxisCount {
 		if v := in.PadAxisValue(i, a); mathx.Abs(v) > 0.05 {
 			b.WriteString(a.String() + "=" + strconv.FormatFloat(float64(v), 'f', 2, 32) + " ")
 		}
@@ -84,7 +84,7 @@ func (d *Devices) Draw(f *services.Frame, r mathx.Rect) {
 	widgets.Label(ui, i18n.Tr("i18n.input.devices", "Devices"))
 	if in != nil {
 		widgets.LabelDim(ui, i18n.Tr("i18n.input.keyboard_mouse_cursor_mousepos_keys", "Keyboard & Mouse   cursor {mousepos}   keys down {downcount}", i18n.Str("mousepos", point(in.MousePos())), i18n.Str("downcount", strconv.Itoa(in.DownCount()))))
-		for i := 0; i < raw.MaxPads; i++ {
+		for i := range raw.MaxPads {
 			if in.PadConnected(i) {
 				widgets.LabelDim(ui, i18n.Tr("i18n.input.pad_v_i_padstate", "Pad {v}: {i}   {padstate}", i18n.Str("v", strconv.Itoa(i+1)), i18n.Str("i", in.PadName(i)), i18n.Str("padstate", padState(in, i))))
 			}
@@ -185,7 +185,7 @@ func (d *Devices) virtual(ui *core.Context, in *raw.State) {
 			in.ApplyPadButton(virtualPad, k.b, held)
 		}
 	}
-	for s := 0; s < 2; s++ {
+	for s := range 2 {
 		c := centers[s]
 		box := mathx.Rect{X: c.X - stickR, Y: c.Y - stickR, W: 2 * stickR, H: 2 * stickR}
 		id := core.IDSeq(ui.ID("vs"), s)

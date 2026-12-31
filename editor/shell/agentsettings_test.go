@@ -36,15 +36,13 @@ func TestAgentPreferencesStayWithTheirProvider(t *testing.T) {
 func TestAgentAvailabilityCanReadPreferencesDuringSwitch(t *testing.T) {
 	var app App
 	var wg sync.WaitGroup
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
-		for i := 0; i < 500; i++ {
+	wg.Go(func() {
+		for range 500 {
 			_ = app.AgentSettings("")
 			_ = app.AgentCommand()
 		}
-	}()
-	for i := 0; i < 500; i++ {
+	})
+	for i := range 500 {
 		provider := "claude"
 		if i%2 == 0 {
 			provider = "codex"

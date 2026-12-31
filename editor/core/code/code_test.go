@@ -31,7 +31,7 @@ func TestRandomEditsKeepIndex(t *testing.T) {
 	b := buffer.New(ref)
 	idx := lines.New(ref)
 	alphabet := []byte("xy\n\t")
-	for i := 0; i < 3000; i++ {
+	for range 3000 {
 		off := rnd.Intn(len(ref) + 1)
 		n := 0
 		if off < len(ref) && rnd.Intn(2) == 0 {

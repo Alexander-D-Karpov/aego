@@ -14,7 +14,7 @@ func TestClaudeProcessFixture(t *testing.T) {
 	if os.Getenv("AEGO_CLAUDE_PROCESS_FIXTURE") != "1" {
 		return
 	}
-	for i := 0; i < 200; i++ {
+	for range 200 {
 		fmt.Fprintln(os.Stdout, `{"type":"assistant","message":{"content":[{"type":"text","text":"stream"}]}}`)
 	}
 	_, _ = io.Copy(io.Discard, os.Stdin)

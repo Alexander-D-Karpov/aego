@@ -40,7 +40,7 @@ func TestSaveAudioEditsSharedJournal(t *testing.T) {
 				t.Fatal(err)
 			}
 			j.Code.ReplaceSnapshot(raw, false)
-			for i := 0; i < 3; i++ {
+			for i := range 3 {
 				if i == 1 && !j.Code.Undo() || i == 2 && !j.Code.Redo() {
 					t.Fatal("missing history")
 				}

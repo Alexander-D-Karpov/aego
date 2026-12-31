@@ -30,7 +30,7 @@ type ConstEntry struct {
 }
 
 func KindOf(name string) (Kind, bool) {
-	for k := Void; k < kindCount; k++ {
+	for k := range kindCount {
 		if kindNames[k] == name {
 			return k, true
 		}

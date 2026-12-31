@@ -1,6 +1,8 @@
 package gameplay
 
 import (
+	"slices"
+
 	"go.akarpov.ru/aego/contracts/scriptcall"
 	"go.akarpov.ru/aego/engine"
 	"go.akarpov.ru/aego/engine/module"
@@ -78,10 +80,8 @@ func validateFSM(_ module.ValidateContext, m *StateMachine) []problems.Diagnosti
 		if s == "" {
 			return bad("a state has no name")
 		}
-		for _, o := range m.States[:i] {
-			if o == s {
-				return bad("state " + s + " is listed twice")
-			}
+		if slices.Contains(m.States[:i], s) {
+			return bad("state " + s + " is listed twice")
 		}
 	}
 	if m.Initial != "" && m.find(m.Initial) < 0 {
@@ -145,10 +145,7 @@ func (s *Service) startFSM(h scene.NodeHandle, m *StateMachine) {
 	if len(m.States) == 0 {
 		return
 	}
-	i := m.find(m.Initial)
-	if i < 0 {
-		i = 0
-	}
+	i := max(m.find(m.Initial), 0)
 	m.Index, m.Current, m.Previous, m.Time = i, m.States[i], "", 0
 	if k := s.hook(m, i); k != nil {
 		s.run(&k.enter, k.hasEnter)

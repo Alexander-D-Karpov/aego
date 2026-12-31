@@ -130,7 +130,7 @@ func TestVolatileRevisionsPreserveTextSpanMapping(t *testing.T) {
 	if off, ok := d.Unmap(original, 3); !ok || off != 3 {
 		t.Fatalf("volatile revisions changed reverse mapping: %d %v", off, ok)
 	}
-	for i := 0; i < journalLimit+2; i++ {
+	for i := range journalLimit + 2 {
 		if changed, err := d.ReplaceVolatile(d.Rev(), []byte{byte(1 + i%2)}); err != nil || !changed {
 			t.Fatal("cannot advance volatile revision", err)
 		}

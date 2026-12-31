@@ -172,7 +172,7 @@ func TestColliderMergingAndMax8Decomposition(t *testing.T) {
 		},
 	}
 	layer := NewTilemapLayer("Ground", GridSpec{CellSize: mathx.V2(1, 1)})
-	for x := int32(0); x < 4; x++ {
+	for x := range int32(4) {
 		layer.SetCell(CellCoord{X: x, Y: 0}, CellValue{Ref: TileRef{Tileset: tsID, Tile: 1}})
 	}
 	merged := BuildChunkColliders(layer, ChunkCoord{X: 0, Y: 0}, func(id ids.AssetID) *asset.TileSetDoc {

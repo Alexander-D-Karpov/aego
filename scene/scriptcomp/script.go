@@ -42,12 +42,7 @@ func (a *Attachment) Is(td *schema.TypeDescriptor) bool {
 	if a.TypeName == td.FullName {
 		return true
 	}
-	for _, f := range td.Former {
-		if a.TypeName == f {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(td.Former, a.TypeName)
 }
 
 type ScriptComponent struct {

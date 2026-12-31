@@ -14,7 +14,7 @@ func stressDocument(b testing.TB) (*Document, ID, ID) {
 	info := d.Info()
 	frame := info.Frames[0].ID
 	e := edit(b, d)
-	for l := 0; l < 16; l++ {
+	for l := range 16 {
 		layer := info.Layers[0].ID
 		if l > 0 {
 			layer, err = e.AddLayer("Stress", Raster, "")

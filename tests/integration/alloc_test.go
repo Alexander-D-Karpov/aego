@@ -5,7 +5,7 @@ import "testing"
 func TestZeroAllocationsPerFrame(t *testing.T) {
 	e, demo := newEngine(t)
 	defer e.Close()
-	for i := 0; i < 60; i++ {
+	for i := range 60 {
 		if !e.Step(demo) {
 			t.Fatalf("warmup stopped at frame %d: %v", i, e.Err())
 		}

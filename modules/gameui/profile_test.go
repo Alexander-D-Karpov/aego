@@ -26,7 +26,7 @@ func TestProfileClockResolution(t *testing.T) {
 
 func TestWarmHUDWork(t *testing.T) {
 	var elements []string
-	for i := 0; i < 199; i++ {
+	for i := range 199 {
 		elements = append(elements, fmt.Sprintf("label rect=[%d,%d,20,24] bindings=[{source=param path=hp target=text}]", i%20*20, i/20*24))
 	}
 	h, k, s := controls(t, controlSource(elements...))

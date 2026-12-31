@@ -3,6 +3,7 @@ package material
 import (
 	"encoding/binary"
 	"fmt"
+	"maps"
 	"math"
 
 	"go.akarpov.ru/aego/core/ids"
@@ -378,9 +379,7 @@ func (m *Material) prepare(sh *Shader) (*Material, error) {
 		return nil, fmt.Errorf("MAT003: active variant is not allowed by the new shader")
 	}
 	n.ID = m.ID
-	for name, v := range m.values {
-		n.values[name] = v
-	}
+	maps.Copy(n.values, m.values)
 	for i := range sh.Schema.Params {
 		p := &sh.Schema.Params[i]
 		value, explicit := n.values[p.Name]

@@ -19,7 +19,7 @@ func restingBox(t *testing.T) (*World, BodyHandle) {
 func TestWakeByContact(t *testing.T) {
 	w, b := restingBox(t)
 	top, _ := addDynamic(t, w, Vec2{Y: -4}, 0, Box{Half: Vec2{X: 0.5, Y: 0.5}}, nil)
-	for i := 0; i < 120; i++ {
+	for range 120 {
 		w.Step(dt)
 		for _, ev := range w.Events().Contacts {
 			if ev.Kind == BeginContact && (ev.BodyA == top || ev.BodyB == top) && (ev.BodyA == b || ev.BodyB == b) {

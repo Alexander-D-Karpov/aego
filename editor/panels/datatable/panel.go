@@ -305,7 +305,7 @@ func (p *Panel) widths(total float32) []float32 {
 	p.w = append(p.w, idWidth)
 	if n > 0 {
 		cw := max(minCol, (total-gutter-idWidth)/float32(n))
-		for i := 0; i < n; i++ {
+		for range n {
 			p.w = append(p.w, cw)
 		}
 	}

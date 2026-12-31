@@ -306,7 +306,7 @@ url = %q
 		}
 	}()
 	tools, text := 0, ""
-	for i := 0; i < 2; i++ {
+	for i := range 2 {
 		var err error
 		if i == 0 {
 			err = c.Explain("Use scene_tree then reply briefly.", "live.aescene", 8)

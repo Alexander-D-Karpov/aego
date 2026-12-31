@@ -268,7 +268,7 @@ func (m *Sim) reconcile() {
 		if h == root || !s.IsAlive(h) {
 			continue
 		}
-		for k := components.Kind(0); k < components.KindCount; k++ {
+		for k := range components.KindCount {
 			if components.HasCollider(s, h, k) {
 				m.keepShape(shapeKey{node: h, kind: k})
 			}

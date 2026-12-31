@@ -2,6 +2,7 @@ package debug
 
 import (
 	"math"
+	"slices"
 	"strings"
 
 	"go.akarpov.ru/aego/contracts/debugdraw"
@@ -274,10 +275,8 @@ func (s *Service) Hide(name string, hidden bool) {
 }
 
 func (s *Service) HideByDefault(prefix string) {
-	for _, p := range s.hidden {
-		if p == prefix {
-			return
-		}
+	if slices.Contains(s.hidden, prefix) {
+		return
 	}
 	s.hidden = append(s.hidden, prefix)
 }

@@ -278,7 +278,7 @@ func shadowOutcode(p shadowPoint) uint8 {
 
 // Cohen-Sutherland clips the finite caster edge before forming radial planes, assigning the crossing exactly to its square boundary to avoid huge extrusions or infinity in large-coordinate scenes.
 func clipShadowEdge(a, b shadowPoint) (shadowPoint, shadowPoint, bool) {
-	for i := 0; i < 12; i++ {
+	for range 12 {
 		ca, cb := shadowOutcode(a), shadowOutcode(b)
 		if ca|cb == 0 {
 			return a, b, true

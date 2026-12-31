@@ -437,7 +437,7 @@ func loadSourceJournal(root *os.Root, p *Pipeline) (*sourceJournal, error) {
 		if !fs.ValidPath(e.Path) || !filepath.IsLocal(e.Path) || strings.ContainsAny(e.Path, "\\:#") || !p.inRoots(e.Path) || !e.Before.valid() || !e.After.valid() || j.allowed[e.Path] != nil {
 			return nil, fmt.Errorf("invalid source recovery entry: %s", e.Path)
 		}
-		for _, part := range strings.Split(e.Path, "/") {
+		for part := range strings.SplitSeq(e.Path, "/") {
 			if strings.HasPrefix(part, ".") {
 				return nil, fmt.Errorf("hidden source recovery path: %s", e.Path)
 			}
