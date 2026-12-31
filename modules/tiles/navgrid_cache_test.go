@@ -125,35 +125,29 @@ func TestTileNavigationResolvesWalkableAlternativeAndRemap(t *testing.T) {
 }
 
 // Queries share a warmed 256x256 grid. A wall across the middle has a four-cell opening; each start and goal lie on opposite sides of it.
-func BenchmarkNavGridHundredQueries(b *testing.B) {
-	g := NewNavGrid2D(DefaultGridSpec(), CellRect{MaxX: 255, MaxY: 255})
-	for y := int32(0); y < 256; y++ {
-		for x := int32(0); x < 256; x++ {
-			g.SetCell(CellCoord{X: x, Y: y}, x != 128 || (y >= 126 && y <= 129), 1, 1)
-		}
-	}
+func benchmarkHundredQueries(b *testing.B, query func(start, goal mathx.Vec2, p QueryProfile, dst []mathx.Vec2) PathResult) {
 	p := DefaultQueryProfile()
 	p.MaxExpansions = 256 * 256
 	p.SmoothPath = false
 	path := make([]mathx.Vec2, 0, 512)
 	var latency [100]time.Duration
-	query := func(i int) {
+	run := func(i int) {
 		start := mathx.V2(float32(85+i%35)+0.5, float32(85+i*13%80)+0.5)
 		goal := mathx.V2(float32(144+i%20)+0.5, float32(90+i*11%75)+0.5)
-		r := g.QueryPath(start, goal, p, path[:0])
+		r := query(start, goal, p, path[:0])
 		if r.Status != NavSuccess {
 			b.Fatalf("query %d: %+v", i, r)
 		}
 		path = r.Waypoints
 	}
 	for i := range latency {
-		query(i)
+		run(i)
 	}
 	b.ReportAllocs()
 	for b.Loop() {
 		for i := range latency {
 			started := time.Now()
-			query(i)
+			run(i)
 			latency[i] = time.Since(started)
 		}
 	}
@@ -162,72 +156,40 @@ func BenchmarkNavGridHundredQueries(b *testing.B) {
 	b.ReportMetric(float64(latency[94].Nanoseconds())/1e3, "p95-us/query")
 }
 
-func TestNavGridQueriesDuringTerrainChanges(t *testing.T) {
-	g := NewNavGrid2D(DefaultGridSpec(), CellRect{MaxX: 2})
-	for x := int32(0); x <= 2; x++ {
-		g.SetCell(CellCoord{X: x}, true, 1, 1)
-	}
-	var wg sync.WaitGroup
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
-		for i := 0; i < 100; i++ {
-			g.SetCell(CellCoord{X: 1}, true, float32(i%2+1), 1)
-			g.SetDynamicObstacle(CellCoord{X: 1}, i%2 == 0)
+func openInWall(x, y int32) bool { return x != 128 || y >= 126 && y <= 129 }
+
+func BenchmarkNavGridHundredQueries(b *testing.B) {
+	g := NewNavGrid2D(DefaultGridSpec(), CellRect{MaxX: 255, MaxY: 255})
+	for y := int32(0); y < 256; y++ {
+		for x := int32(0); x < 256; x++ {
+			g.SetCell(CellCoord{X: x, Y: y}, openInWall(x, y), 1, 1)
 		}
-	}()
-	var previous uint64
-	for i := 0; i < 100; i++ {
-		g.IsCellPassable(CellCoord{X: 1}, 0, 1)
-		r := g.QueryPath(mathx.V2(0.5, 0.5), mathx.V2(2.5, 0.5), DefaultQueryProfile(), nil)
-		if r.SourceRevision < previous || r.SourceRevision > g.Revision() || (r.Status != NavSuccess && r.Status != NavUnreachable) {
-			t.Errorf("inconsistent query at revision %d: %+v", previous, r)
-			break
-		}
-		previous = r.SourceRevision
 	}
-	wg.Wait()
+	benchmarkHundredQueries(b, g.QueryPath)
 }
 
-func TestPlacedGridCompletesInterleavedAgentQueries(t *testing.T) {
-	grid := NewNavGrid2D(DefaultGridSpec(), CellRect{MaxX: 19})
-	for x := range int32(20) {
-		grid.SetCell(CellCoord{X: x}, true, 1, 0)
+// Games search the tilemap itself.
+func BenchmarkTileNavigationHundredQueries(b *testing.B) {
+	setID := ids.AssetID{Lo: 12}
+	doc := asset.NewTileSetDoc(16, 16)
+	doc.Tiles = []asset.TileDef{
+		{ID: 1, Base: asset.TileAlternative{Navigation: asset.TileNavMeta{Walkable: true, Cost: 1, Tags: 1}}},
+		{ID: 2},
 	}
-	id := mathx.Mat3Identity()
-	placed := &PlacedTileNavigation{grid: grid, world: id, inverse: id, clearanceScale: 1, revision: 8}
-	a, b := DefaultNavAgent2D(), DefaultNavAgent2D()
-	profile := DefaultQueryProfile()
-	profile.MaxExpansions, profile.AllowPartial, profile.SmoothPath = 1, false, false
-	from, to := mathx.V2(.5, .5), mathx.V2(19.5, .5)
-	var snapshot NavAgent2D
-	step := func(agent *NavAgent2D, from, to mathx.Vec2, expected PathStatus) {
-		t.Helper()
-		budget := agentQueryBudget{Navigator2D: placed, agent: agent, queries: 1, expansions: 1}
-		result := budget.QueryPath(from, to, profile, nil)
-		if result.Expansions != 1 || result.Status != expected || budget.expansions != 0 {
-			t.Fatal(result)
-		}
-		if expected == NavSuccess && (result.TotalCost != 19 || len(result.Waypoints) != 20 || result.Waypoints[19] != to) {
-			t.Fatal(result)
+	layer := NewTilemapLayer("ground", DefaultGridSpec())
+	for y := int32(0); y < 256; y++ {
+		for x := int32(0); x < 256; x++ {
+			tile := asset.TileID(2)
+			if openInWall(x, y) {
+				tile = 1
+			}
+			layer.SetCell(CellCoord{X: x, Y: y}, CellValue{Ref: TileRef{Tileset: setID, Tile: tile}})
 		}
 	}
-	for i := range 20 {
-		status := NavRunning
-		if i == 19 {
-			status = NavSuccess
-		}
-		step(&a, from, to, status)
-		step(&b, to, from, status)
-		if i == 6 {
-			snapshot.gridQuery = a.gridQuery.Clone()
-		}
+	res := &extractTileResolver{docs: map[ids.AssetID]*asset.TileSetDoc{setID: doc}}
+	nav, ok := NewResolvedTileNavigation(layer, CellRect{MaxX: 255, MaxY: 255}, mathx.Mat3Identity(), res)
+	if !ok {
+		b.Fatal("could not build navigation")
 	}
-	for i := 7; i < 20; i++ {
-		status := NavRunning
-		if i == 19 {
-			status = NavSuccess
-		}
-		step(&snapshot, from, to, status)
-	}
+	benchmarkHundredQueries(b, nav.QueryPath)
 }

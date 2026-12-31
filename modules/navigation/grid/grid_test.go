@@ -2,6 +2,7 @@ package grid
 
 import (
 	"math"
+	"math/rand/v2"
 	"slices"
 	"testing"
 
@@ -117,5 +118,69 @@ func TestGridRequestBudgetRewindAndInvalidation(t *testing.T) {
 	}
 	if r := cancelled.Step(1, nil); r.Status != navigation2d.NavCancelled || r.Expansions != 0 {
 		t.Fatal(r)
+	}
+}
+
+// pathCost relaxes every step until nothing improves and shares no code with the search.
+func pathCost(g *NavGrid2D, start, goal CellCoord, clearance int32, p navigation2d.QueryProfile) (float32, bool) {
+	cost := map[CellCoord]float32{start: 0}
+	open := func(x, y int32) (float32, bool) {
+		ok, c := g.IsCellPassable(CellCoord{X: x, Y: y}, clearance, p.Mask)
+		return c, ok
+	}
+	for changed := true; changed; {
+		changed = false
+		for y := g.Bounds.MinY; y <= g.Bounds.MaxY; y++ {
+			for x := g.Bounds.MinX; x <= g.Bounds.MaxX; x++ {
+				from, ok := cost[CellCoord{X: x, Y: y}]
+				for i := int32(0); ok && i < 9; i++ {
+					dx, dy := i%3-1, i/3-1
+					step := float32(1)
+					if dx != 0 && dy != 0 {
+						step = 1.41421356
+						_, a := open(x+dx, y)
+						_, b := open(x, y+dy)
+						if p.Diagonal == navigation2d.DiagNever || p.Diagonal == navigation2d.DiagNoCornerCut && !(a && b) {
+							continue
+						}
+					}
+					c, passable := open(x+dx, y+dy)
+					next := CellCoord{X: x + dx, Y: y + dy}
+					if old, seen := cost[next]; passable && (!seen || from+step*c < old-1e-3) {
+						cost[next], changed = from+step*c, true
+					}
+				}
+			}
+		}
+	}
+	c, ok := cost[goal]
+	return c, ok
+}
+
+func TestPathsAreCheapestOnRandomGrids(t *testing.T) {
+	for seed := range uint64(120) {
+		r := rand.New(rand.NewPCG(seed, 4))
+		size := int32(4 + r.IntN(9))
+		g := NewNavGrid2D(grid2d.DefaultGridSpec(), CellRect{MaxX: size, MaxY: size})
+		for y := int32(0); y <= size; y++ {
+			for x := int32(0); x <= size; x++ {
+				g.SetCell(CellCoord{X: x, Y: y}, r.IntN(4) > 0, []float32{0.5, 1, 1, 3}[r.IntN(4)], uint32(r.IntN(3)))
+			}
+		}
+		for _, diagonal := range []navigation2d.DiagonalPolicy{navigation2d.DiagNever, navigation2d.DiagNoCornerCut, navigation2d.DiagAlways} {
+			p := navigation2d.DefaultQueryProfile()
+			p.Diagonal, p.SmoothPath, p.Mask = diagonal, false, uint32(r.IntN(3))
+			p.AgentRadius = []float32{0, 0, 0.9}[r.IntN(3)]
+			start, goal := CellCoord{X: r.Int32N(size), Y: r.Int32N(size)}, CellCoord{X: r.Int32N(size), Y: r.Int32N(size)}
+			clearance := g.ClearanceCells(p.AgentRadius)
+			if ok, _ := g.IsCellPassable(start, clearance, p.Mask); !ok || start == goal {
+				continue
+			}
+			want, reachable := pathCost(g, start, goal, clearance, p)
+			res := g.QueryPath(g.Grid.CellCenterLocal(start), g.Grid.CellCenterLocal(goal), p, nil)
+			if (res.Status == navigation2d.NavSuccess) != reachable || reachable && math.Abs(float64(res.TotalCost-want)) > 0.02 {
+				t.Fatalf("seed %d, diagonal %d: %s at cost %v, want reachable=%v at %v", seed, diagonal, res.Status, res.TotalCost, reachable, want)
+			}
+		}
 	}
 }

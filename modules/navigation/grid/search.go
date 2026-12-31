@@ -5,6 +5,7 @@ type navSearchEntry struct {
 	cell   CellCoord
 	parent CellCoord
 	score  float32
+	cost   float32
 	epoch  uint32
 	closed bool
 }

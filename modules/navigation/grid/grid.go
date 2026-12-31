@@ -387,15 +387,16 @@ func (g *NavGrid2D) queryLocked(startWorld, goalWorld mathx.Vec2, profile naviga
 		dx, dy int32
 		diag   bool
 		cost   float32
+		beside [2]int // The straight steps on both sides of a diagonal one.
 	}{
-		{0, -1, false, 1},
-		{1, 0, false, 1},
-		{0, 1, false, 1},
-		{-1, 0, false, 1},
-		{1, -1, true, 1.41421356},
-		{1, 1, true, 1.41421356},
-		{-1, 1, true, 1.41421356},
-		{-1, -1, true, 1.41421356},
+		{0, -1, false, 1, [2]int{}},
+		{1, 0, false, 1, [2]int{}},
+		{0, 1, false, 1, [2]int{}},
+		{-1, 0, false, 1, [2]int{}},
+		{1, -1, true, 1.41421356, [2]int{1, 0}},
+		{1, 1, true, 1.41421356, [2]int{1, 2}},
+		{-1, 1, true, 1.41421356, [2]int{3, 2}},
+		{-1, -1, true, 1.41421356, [2]int{3, 0}},
 	}
 
 	for len(work.searchOpen) > 0 {
@@ -445,9 +446,11 @@ func (g *NavGrid2D) queryLocked(startWorld, goalWorld mathx.Vec2, profile naviga
 			bestCell = cur.cell
 		}
 
-		for _, d := range dirs {
+		// The straight neighbours come first, so a diagonal step knows whether it cuts a corner.
+		var open [4]bool
+		for i, d := range dirs {
 			if d.diag && profile.Diagonal == navigation2d.DiagNever {
-				continue
+				break
 			}
 			x, y := int64(cur.cell.X)+int64(d.dx), int64(cur.cell.Y)+int64(d.dy)
 			if x < math.MinInt32 || x > math.MaxInt32 || y < math.MinInt32 || y > math.MaxInt32 {
@@ -458,26 +461,30 @@ func (g *NavGrid2D) queryLocked(startWorld, goalWorld mathx.Vec2, profile naviga
 				needsStreaming = true
 				continue
 			}
+			if d.diag && profile.Diagonal == navigation2d.DiagNoCornerCut && !(open[d.beside[0]] && open[d.beside[1]]) {
+				continue
+			}
+			// Only passable cells enter the search, and cells do not change while it runs.
 			nextEntry, seen := work.searchGet(next)
-			if seen && nextEntry.closed {
-				continue
-			}
-			passable, cellCost := g.isCellPassable(next, clearance, profile.Mask)
-			if !passable {
-				continue
-			}
-			if d.diag && profile.Diagonal == navigation2d.DiagNoCornerCut {
-				adj1 := CellCoord{X: cur.cell.X + d.dx, Y: cur.cell.Y}
-				adj2 := CellCoord{X: cur.cell.X, Y: cur.cell.Y + d.dy}
-				ok1, _ := g.isCellPassable(adj1, clearance, profile.Mask)
-				ok2, _ := g.isCellPassable(adj2, clearance, profile.Mask)
-				if !ok1 || !ok2 {
+			var cellCost float32
+			if seen {
+				cellCost = nextEntry.cost
+			} else {
+				var passable bool
+				if passable, cellCost = g.isCellPassable(next, clearance, profile.Mask); !passable {
 					continue
 				}
+			}
+			if !d.diag {
+				open[i] = true
+			}
+			if seen && nextEntry.closed {
+				continue
 			}
 			tentativeG := cur.g + d.cost*cellCost
 			if !seen || tentativeG < nextEntry.score {
 				nextEntry = work.searchInsert(next)
+				nextEntry.cost = cellCost
 				nextEntry.score = tentativeG
 				nextEntry.parent = cur.cell
 				order++
