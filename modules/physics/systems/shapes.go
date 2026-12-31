@@ -108,8 +108,16 @@ func (m *Sim) buildShape(sh *shapeRec) {
 		m.dirty = true
 		return
 	}
-	rel := relative(s.World(b.node), s.World(sh.key.node))
-	if sh.built && sh.body == b.h && sh.sig.equal(c) && near(rel, sh.rel) {
+	at := [2]mathx.Mat3{s.World(b.node), s.World(sh.key.node)}
+	same := sh.built && sh.body == b.h && sh.sig.equal(c)
+	still := same && at == sh.at
+	var rel mathx.Mat3
+	if !still {
+		rel = relative(at[0], at[1])
+		still = same && near(rel, sh.rel)
+		sh.at = at
+	}
+	if still {
 		if sh.bad {
 			b.excluded = true
 		}

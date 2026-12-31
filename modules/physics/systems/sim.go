@@ -46,6 +46,7 @@ type shapeRec struct {
 	h       world.ShapeHandle
 	sig     colliderSig
 	rel     mathx.Mat3
+	at      [2]mathx.Mat3 // world matrices of the body and the collider node that gave rel
 	built   bool
 	bad     bool
 	enabled bool
