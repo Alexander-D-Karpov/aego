@@ -167,7 +167,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/aego-full-ci"
           set +e
           # Stream as well as save the log: a runner timeout can terminate the job before an always() artifact step or a final tail gets to run.
-          xvfb-run -a -s '-screen 0 1440x1050x24' make ci XVFB= CHROMIUM="$chromium" 2>&1 \
+          xvfb-run -a -s '-screen 0 1440x1050x24' make ci-regression XVFB= CHROMIUM="$chromium" 2>&1 \
             | tee "$RUNNER_TEMP/aego-full-ci/make-ci.log"
           pipeline_status=("${PIPESTATUS[@]}")
           set -e
@@ -459,6 +459,15 @@ jobs:
           path: .cache/feedback/
           if-no-files-found: error
           retention-days: 14
+      - name: Historical benchmarks and exported game checks
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          chromium="$(cd tools/websmoke && node -e 'console.log(require("playwright-core").chromium.executablePath())')"
+          firefox="$(cd tools/websmoke && node -e 'console.log(require("playwright-core").firefox.executablePath())')"
+          test -x "$chromium" && test -x "$firefox" || exit 1
+          export FIREFOX="$firefox"
+          xvfb-run -a -s '-screen 0 1440x1050x24' make ci-web-exports XVFB= CHROMIUM="$chromium"
       - name: Check optional Go cache upload
         id: go_cache_size
         if: ${{ success() && steps.go_cache_key.outputs.fingerprint != '' && steps.go_cache.outputs.cache-hit != 'true' }}

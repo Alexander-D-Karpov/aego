@@ -122,7 +122,7 @@ exec "{tee}" "$@"
         self.assertTrue(self.npm_marker.is_file())
         self.assertFalse(self.deps_marker.exists())
         self.assertEqual(self.make_call.read_text().splitlines(), [
-            'ci XVFB= CHROMIUM=/fake/chromium',
+            'ci-regression XVFB= CHROMIUM=/fake/chromium',
             str(self.runner / 'aego-artstudio-python/bin/python'),
             str(self.firefox),
         ])

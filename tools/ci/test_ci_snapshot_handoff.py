@@ -121,7 +121,7 @@ esac
         self.assertIn('actions/checkout@v4', native)
         self.assertIn('gitea-download-artifact@75635f32b4c1c41c4b3d64e8f85210112ed4c9c7', native)
         self.assertIn('asset-studio-snapshot-${{ github.run_id }}-${{ github.run_attempt }}', native)
-        self.assertIn('make ci XVFB=', checks)
+        self.assertIn('make ci-regression XVFB=', checks)
         self.assertIn('component_try_evidence.py verify', checks)
         for gate in ('bash tools/acceptance-check.sh artstudio-native', 'file_interop_e2e.py',
                      'make remote-examples-check', 'make nsis-check'):
@@ -143,7 +143,7 @@ esac
         self.assertIn('gitea-upload-artifact@81f940d004763f986ba3582c007fd842dd5cb0d7', native_evidence)
         self.assertNotIn('gitea-download-artifact@', checks)
         makefile = (ROOT / 'Makefile').read_text(encoding='utf-8')
-        self.assertRegex(makefile, r'(?m)^ci: studio-web-test\s*$')
+        self.assertRegex(makefile, r'(?m)^ci ci-regression: studio-web-test\s*$')
         self.assertIn("VET_PKGS = $$(go list ./... | grep -v -e '/gpu/gl33/gl$$')", makefile)
         self.assertIn('go vet -cgocall=false -unsafeptr=false $(VET_PKGS)', makefile)
         self.assertIn('go vet ./platform/sdl', makefile)

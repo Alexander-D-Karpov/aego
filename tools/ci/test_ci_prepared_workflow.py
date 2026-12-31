@@ -45,8 +45,14 @@ class PreparedWorkflowTest(unittest.TestCase):
         self.assertNotIn('export PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/', checks + native)
         self.assertIn('ARTSTUDIO_PYTHON', checks)
         self.assertIn('ARTSTUDIO_PYTHON', native)
-        for gate in ('make ci XVFB=', 'component_try_evidence.py verify'):
+        for gate in ('make ci-regression XVFB=', 'component_try_evidence.py verify'):
             self.assertIn(gate, checks)
+        build = job('build', 'release')
+        self.assertLess(build.index('--measurement cycle'), build.index('make ci-web-exports XVFB='))
+        exports = build.split('      - name: Historical benchmarks and exported game checks\n', 1)[1].split('\n      - ', 1)[0]
+        self.assertIn("if: runner.os == 'Linux'", exports)
+        self.assertIn('make ci-web-exports XVFB=', exports)
+        self.assertNotIn('continue-on-error', exports)
         for gate in ('bash tools/acceptance-check.sh artstudio-native', 'file_interop_e2e.py',
                      'make remote-examples-check', 'make nsis-check'):
             self.assertIn(gate, native)

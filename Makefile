@@ -526,16 +526,18 @@ i18n-check:
 pkgsize:
 	@sh tools/pkgsize.sh
 
+.PHONY: ci-regression ci-web-exports
+
 # ci requires glslangValidator: shader imports and the shader tests fail without it instead of skipping (D367).
-ci: export AEGO_REQUIRE_GLSLANG := 1
-ci: export SDL_AUDIO_DRIVER := dummy
-ci: export SDL_AUDIODRIVER := dummy
+ci ci-regression ci-web-exports: export AEGO_REQUIRE_GLSLANG := 1
+ci ci-regression ci-web-exports: export SDL_AUDIO_DRIVER := dummy
+ci ci-regression ci-web-exports: export SDL_AUDIODRIVER := dummy
 # Two known environment-sensitive web checks remain visible as warnings in CI; direct web-smoke and standalone release checks stay strict by default.
-ci: export AEGO_CI_WEB_WARN := 1
-ci: export AEGO_CI_REQUIRE_WEB_BASELINE := 1
+ci ci-regression ci-web-exports: export AEGO_CI_WEB_WARN := 1
+ci ci-regression ci-web-exports: export AEGO_CI_REQUIRE_WEB_BASELINE := 1
 # The website demo has its own floor edit. Gate it against its own reference; the original platformer and historical benchmark remain independent required workloads.
-ci: WEB_BENCH_BASELINE := $(CURDIR)/tools/websmoke/bench-site-demo-baseline.json
-ci: WEB_CURRENT_BASELINE := $(CURDIR)/tools/websmoke/bench-site-responsive-baseline.json
+ci ci-regression ci-web-exports: WEB_BENCH_BASELINE := $(CURDIR)/tools/websmoke/bench-site-demo-baseline.json
+ci ci-regression ci-web-exports: WEB_CURRENT_BASELINE := $(CURDIR)/tools/websmoke/bench-site-responsive-baseline.json
 .PHONY: web-warning-policy-test
 web-warning-policy-test:
 	node --test tools/websmoke/ci-warning-policy.test.mjs
@@ -564,10 +566,11 @@ web-try-pulse-test:
 web-try-input-test:
 	node --test tools/websmoke/try-input-hint.test.mjs tools/websmoke/persist-cycle.test.mjs tools/websmoke/try-capture.test.mjs tools/websmoke/try-archive.test.mjs tools/websmoke/try-navigation.test.mjs
 
-ci: web-warning-policy-test web-bench-baseline-test web-audio-policy-test web-visibility-lifecycle-test web-private-xvfb-test web-try-pulse-test web-try-input-test web-stage12-fixture-test shader-validator materials-check build site-check vet lint depcheck i18n-check test test-nonative test-editor test-runtime test-wasm runtime smoke fuzz golden shots-check test-gl cli playground web-smoke web-bench-stage12 example example-platformer check-all export-smoke test-update $(MODULE_CI) bench-allocs
-ci: site-demo-prepare-test
-ci: studio-web-test
-ci: web-platformer-fixture-test web-bench-platformer web-bench-legacy-site web-bench-hud web-bench-scout
+ci ci-regression: web-warning-policy-test web-bench-baseline-test web-audio-policy-test web-visibility-lifecycle-test web-private-xvfb-test web-try-pulse-test web-try-input-test web-stage12-fixture-test shader-validator materials-check build site-check vet lint depcheck i18n-check test test-nonative test-editor test-runtime test-wasm runtime smoke fuzz golden shots-check test-gl cli playground web-smoke example example-platformer check-all export-smoke test-update $(MODULE_CI) bench-allocs
+ci ci-regression: site-demo-prepare-test
+ci ci-regression: studio-web-test
+ci ci-web-exports: web-platformer-fixture-test web-bench-platformer web-bench-legacy-site web-bench-hud web-bench-scout web-bench-stage12
+ci ci-regression ci-web-exports:
 	@sh tools/ci-clean-root.sh
 
 .PHONY: ci-infrastructure-test
@@ -597,7 +600,7 @@ ci-infrastructure-test:
 	python3 -B -m unittest discover -s tools/ci -p test_ci_native_stream.py
 	python3 -B -m unittest discover -s tools/ci -p test_ci_snapshot_handoff.py
 
-ci: ci-infrastructure-test
+ci ci-regression: ci-infrastructure-test
 
 # Fast feedback is deliberately not a substitute for the complete CI gate.
 .PHONY: ci-fast ci-suite ci-full ci-plan
@@ -768,7 +771,7 @@ web-materials: web-deps
 	cp "$$(go env GOROOT)/lib/wasm/wasm_exec.js" .cache/web-materials/wasm_exec.js
 	cd tools/websmoke && CHROMIUM=$(CHROMIUM) sh private-xvfb.sh node materials.mjs --site=$(CURDIR)/.cache/web-materials --browsers=$(WEB_MATERIAL_BROWSERS) --report=$(CURDIR)/.cache/web-materials/results.json
 
-ci: web-materials
+ci ci-regression: web-materials
 
 # GPU resource contract checks run independently of the material renderer.
 WEB_GPU_BROWSERS ?= chromium,firefox
@@ -786,7 +789,7 @@ web-gpu-smoke: web-deps
 	cp "$$(go env GOROOT)/lib/wasm/wasm_exec.js" .cache/web-gpu/wasm_exec.js
 	cd tools/websmoke && CHROMIUM=$(CHROMIUM) sh private-xvfb.sh node gpu.mjs --site=$(CURDIR)/.cache/web-gpu --browsers=$(WEB_GPU_BROWSERS) --report=$(CURDIR)/.cache/web-gpu/results.json
 
-ci: gpu-smoke web-gpu-smoke image-gpu-smoke
+ci ci-regression: gpu-smoke web-gpu-smoke image-gpu-smoke
 
 # The same independent CPU reference images run on desktop GL and real WebGL2.
 WEB_LIGHTING_BROWSERS ?= chromium,firefox
@@ -803,13 +806,13 @@ web-lighting: web-deps
 	cp "$$(go env GOROOT)/lib/wasm/wasm_exec.js" .cache/web-lighting/wasm_exec.js
 	cd tools/websmoke && CHROMIUM=$(CHROMIUM) sh private-xvfb.sh node lighting.mjs --site=$(CURDIR)/.cache/web-lighting --browsers=$(WEB_LIGHTING_BROWSERS) --report=$(CURDIR)/.cache/web-lighting/results.json
 
-ci: lighting-smoke web-lighting
+ci ci-regression: lighting-smoke web-lighting
 
 .PHONY: try-artifacts-check
 try-artifacts-check:
 	cd tools/gendocs && CGO_ENABLED=0 go run . -check-try-tree ../../modules
 
-ci site-check: try-artifacts-check
+ci ci-regression site-check: try-artifacts-check
 
 WEB_PARTICLE_BROWSERS ?= chromium,firefox
 .PHONY: web-particle-goldens
@@ -818,7 +821,7 @@ web-particle-goldens: cli web-deps
 	.cache/bin/aego export .cache/particle-goldens/project --target web --release --out .cache/particle-goldens/web
 	cd tools/websmoke && CHROMIUM=$(CHROMIUM) sh private-xvfb.sh node particle-goldens.mjs --root=$(CURDIR)/.cache/particle-goldens/web --browsers=$(WEB_PARTICLE_BROWSERS)
 
-ci: web-particle-goldens
+ci ci-regression: web-particle-goldens
 
 
 # GPU timings must be collected on a quiet machine outside the concurrent CI workload.
@@ -843,10 +846,9 @@ stage12-release-check: cli web-deps
 	CHROMIUM="$(CHROMIUM)" sh release-visibility.sh --root="$(STAGE12_RELEASE_DIR)/platformer" --out="$$checks/visibility" --browsers="$(STAGE12_WEB_BROWSERS)" >"$$checks/visibility.log" 2>&1 || failed=1; \
 	cat "$$checks/visibility.log"; exit $$failed
 
-ci: stage12-release-check
+ci ci-web-exports: stage12-release-check
 
-# Full public registry gate; preserve the separate historical and platformer benchmark workloads and all pre-existing CI prerequisites above.
-ci: component-try
+ci ci-regression: component-try
 
 # ============================================================================== Developer shortcuts ==============================================================================
 .PHONY: help fmt lint-affected check-remoteart
@@ -884,4 +886,4 @@ check-remoteart:
 noise-bake-export: bootstrap web-deps
 	CHROMIUM=$(CHROMIUM) SDL_AUDIO_DRIVER=dummy LIBGL_ALWAYS_SOFTWARE=1 sh tools/websmoke/private-xvfb.sh go test -tags aego_export_smoke -count=1 -timeout=10m -run '^TestNoiseBakeReleaseExports$$' ./editor/shell
 
-ci: noise-bake-export
+ci ci-web-exports: noise-bake-export

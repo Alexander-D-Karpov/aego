@@ -19,7 +19,7 @@ make cli
 | 2 | before a commit | `make affected`, plus `make check-camera`, `check-audio`, `check-gameplay`, `check-mutate`, `check-editor`, `check-web` or `check-docs` for the areas you touched, and `make golden` after UI changes |
 | 3 | before a push or a tag | `make ci` |
 
-`tools/affected.sh [base]` lists host Go packages (default base `origin/master`, uncommitted files included). It rejects non-Go changes, nested modules, deleted packages, shallow checkouts and incomplete dependency graphs instead of silently reporting success. It does not cover other platforms, build tags, browsers or asset-specific gates; run the relevant checks and the full `make ci` in a protected snapshot. The CI server always runs the full `make ci`.
+`tools/affected.sh [base]` lists host Go packages (default base `origin/master`, uncommitted files included). It rejects non-Go changes, nested modules, deleted packages, shallow checkouts and incomplete dependency graphs instead of silently reporting success. It does not cover other platforms, build tags, browsers or asset-specific gates; run the relevant checks and the full `make ci` in a protected snapshot. Gitea runs all prerequisites of `make ci` across two required jobs.
 
 On Linux x86-64, `make test-update` installs a temporary CLI under a user path containing spaces and Cyrillic text. It checks the signed update, rejects an altered manifest and restores the previous version after an interrupted launch. To exercise the actual previous updater, set `AEGO_PREVIOUS_SOURCE` to the absolute path of a clean, bootstrapped v0.15.1 source tree. Both builds use a temporary test key and a loopback server. The AppImage test here checks replacement of the executable. Test the packaged image separately.
 
@@ -36,6 +36,12 @@ the allocation log produced by that regression. It saves the audit under
 integration check on its Linux runner. Download `feedback-<run>-<attempt>`
 from each server to compare timings. Each observation includes its run URL.
 A completed audit can still contain individual unverified tests.
+
+The Linux build job runs `make ci-web-exports` after the feedback measurements.
+It benchmarks the historical games and tests platformer, top-down and noise
+exports in isolated browser sessions. The checks job runs `make ci-regression`,
+including the site build, Studio and component Try. Both jobs check the
+working tree at the end. Run `make ci` to reproduce both groups together.
 
 The Gitea checks job uses two workers for the eight integration groups under
 the race detector. Each group has its own temporary directory and 30-minute

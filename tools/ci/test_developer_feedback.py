@@ -129,6 +129,6 @@ class FeedbackTest(unittest.TestCase):
         for job in (build, github.split("\n  native:\n")[1]):
             checkout = job.split("uses: actions/checkout@", 1)[1].split("\n      - ", 1)[0]
             self.assertIn("fetch-depth: ${{ (github.ref == 'refs/heads/master' && '0') || '1' }}", checkout)
-        self.assertLess(gitea.index("make ci XVFB="), gitea.index("--feedback-host gitea --measurement skips"))
+        self.assertLess(gitea.index("make ci-regression XVFB="), gitea.index("--feedback-host gitea --measurement skips"))
         self.assertIn("--feedback-host github .cache/github-ci/feedback", github)
         self.assertIn("path: .cache/github-ci/feedback/", github)
