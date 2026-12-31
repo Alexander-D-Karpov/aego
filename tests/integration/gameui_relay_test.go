@@ -13,9 +13,9 @@ import (
 	"go.akarpov.ru/aego/modules/gameui"
 	actions "go.akarpov.ru/aego/modules/input"
 	"go.akarpov.ru/aego/modules/savegame"
-	"go.akarpov.ru/aego/modules/savegame/save"
 	"go.akarpov.ru/aego/platform"
 	raw "go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/save"
 )
 
 func TestGameUIRelay(t *testing.T) {

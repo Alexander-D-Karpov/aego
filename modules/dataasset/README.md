@@ -4,7 +4,7 @@ Store reusable settings in records and tables. Other modules supply schemas for 
 
 [`dataasset.New()`](module.go) registers as `data`. The [built-in catalog](../../app/assembly/builtin/builtin.go) declares no other required module.
 
-The [registration code](module.go) installs record and table validators and finalizes the data types. [Validation](validate.go) reports invalid fields. [Data readers](data/) serve prepared records.
+The [registration code](module.go) installs record and table validators and finalizes the data types. [Validation](validate.go) reports invalid fields. [Data readers](../../data/) serve prepared records.
 
 ## Example
 

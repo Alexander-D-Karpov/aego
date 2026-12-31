@@ -278,8 +278,8 @@ if [[ "$mode" == try ]]; then
   AEGO_DEMOCHECK_ENFORCE=1 go test -timeout 2h -tags 'aego_editor aego_gltest' -count=1 -run '^TestComponentContractsAcrossNativeAndChromium$' -v ./app/docsview
   exit 0
 fi
-go test -race -count=1 ./modules/art/document ./project/remoteexample ./tools/remoteexample ./tools/artstudio ./tools/artstudio/host ./engine/docs/democheck
-go vet ./modules/art/document ./project/remoteexample ./tools/remoteexample ./tools/artstudio ./tools/artstudio/host ./engine/docs/democheck
+go test -race -count=1 ./art/document ./project/remoteexample ./tools/remoteexample ./tools/artstudio ./tools/artstudio/host ./engine/docs/democheck
+go vet ./art/document ./project/remoteexample ./tools/remoteexample ./tools/artstudio ./tools/artstudio/host ./engine/docs/democheck
 bash tools/artstudio/build.sh
 if [[ "$mode" == core ]]; then
   printf '%s\n' 'Core/transport/contract tests and WASM build passed. Native, browser and component acceptance NOT covered by this command.'

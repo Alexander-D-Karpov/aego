@@ -1,8 +1,8 @@
 package audio
 
 import (
+	"go.akarpov.ru/aego/audio/mix"
 	"go.akarpov.ru/aego/contracts/cinematic"
-	"go.akarpov.ru/aego/modules/audio/core/mix"
 )
 
 func (s *Service) StartCue(c cinematic.SoundCue) uint64 {

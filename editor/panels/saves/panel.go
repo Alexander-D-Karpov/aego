@@ -11,7 +11,7 @@ import (
 	"go.akarpov.ru/aego/editor/core/context"
 	"go.akarpov.ru/aego/editor/core/services"
 	"go.akarpov.ru/aego/engine/i18n"
-	"go.akarpov.ru/aego/modules/savegame/save"
+	"go.akarpov.ru/aego/save"
 	"go.akarpov.ru/aego/ui/core"
 	"go.akarpov.ru/aego/ui/widgets"
 )

@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/importers/artsource"
 	"go.akarpov.ru/aego/asset/importers/preset"
@@ -24,7 +25,6 @@ import (
 	"go.akarpov.ru/aego/editor/core/selection"
 	"go.akarpov.ru/aego/engine/schema"
 	"go.akarpov.ru/aego/gpu/null"
-	art "go.akarpov.ru/aego/modules/art/document"
 	"go.akarpov.ru/aego/modules/particles"
 	"go.akarpov.ru/aego/platform/input"
 	"go.akarpov.ru/aego/project"

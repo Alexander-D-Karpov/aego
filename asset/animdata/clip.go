@@ -4,9 +4,9 @@ package animdata
 import (
 	"errors"
 
+	"go.akarpov.ru/aego/anim"
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/core/ids"
-	"go.akarpov.ru/aego/modules/animation/anim"
 )
 
 var errNoClip = errors.New("the clip is not loaded")

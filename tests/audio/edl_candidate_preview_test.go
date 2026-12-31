@@ -16,13 +16,13 @@ import (
 	"go.akarpov.ru/aego/asset/audiosidecar"
 	audioimport "go.akarpov.ru/aego/asset/importers/audio"
 	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/audio/codec"
+	_ "go.akarpov.ru/aego/audio/codec/vorbis"
+	"go.akarpov.ru/aego/audio/codec/wav"
+	"go.akarpov.ru/aego/audio/edit"
+	"go.akarpov.ru/aego/audio/mix"
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/format/aetext"
-	"go.akarpov.ru/aego/modules/audio/core/codec"
-	_ "go.akarpov.ru/aego/modules/audio/core/codec/vorbis"
-	"go.akarpov.ru/aego/modules/audio/core/codec/wav"
-	"go.akarpov.ru/aego/modules/audio/core/edit"
-	"go.akarpov.ru/aego/modules/audio/core/mix"
 	"go.akarpov.ru/aego/project"
 )
 
@@ -46,7 +46,7 @@ func newEditedPreviewFixture(t *testing.T, ext string, streamed bool) editedPrev
 		source = wav.Encode(pcm, 48000, 2, wav.EncodeOptions{Float: true})
 	} else {
 		var err error
-		source, err = os.ReadFile(filepath.Join("..", "..", "modules", "audio", "core", "codec", "testdata", "tone.ogg"))
+		source, err = os.ReadFile(filepath.Join("..", "..", "audio", "codec", "testdata", "tone.ogg"))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -397,7 +397,7 @@ func TestEditedMetadataPreviewRejectsConflictsWithoutWrites(t *testing.T) {
 				}
 			case "format-spoof":
 				var err error
-				source, err = os.ReadFile(filepath.Join("..", "..", "modules", "audio", "core", "codec", "testdata", "tone.ogg"))
+				source, err = os.ReadFile(filepath.Join("..", "..", "audio", "codec", "testdata", "tone.ogg"))
 				if err != nil {
 					t.Fatal(err)
 				}

@@ -13,6 +13,7 @@ import (
 	"slices"
 	"testing"
 
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/core/mathx"
@@ -20,7 +21,6 @@ import (
 	"go.akarpov.ru/aego/editor/core/document"
 	"go.akarpov.ru/aego/editor/core/workspace"
 	"go.akarpov.ru/aego/editor/panels/scripteditor"
-	art "go.akarpov.ru/aego/modules/art/document"
 	"go.akarpov.ru/aego/modules/render2d"
 	"go.akarpov.ru/aego/platform/sdl"
 	"go.akarpov.ru/aego/scene"

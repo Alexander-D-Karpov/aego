@@ -26,8 +26,8 @@ import (
 	"go.akarpov.ru/aego/modules/physics"
 	physworld "go.akarpov.ru/aego/modules/physics/world"
 	"go.akarpov.ru/aego/modules/render2d"
-	"go.akarpov.ru/aego/modules/savegame/save"
 	"go.akarpov.ru/aego/modules/tiles"
+	"go.akarpov.ru/aego/save"
 	"go.akarpov.ru/aego/scene"
 	"go.akarpov.ru/aego/scene/sceneio"
 )

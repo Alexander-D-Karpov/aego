@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 
+	"go.akarpov.ru/aego/anim"
 	"go.akarpov.ru/aego/asset/animdata"
 	"go.akarpov.ru/aego/contracts/cinematic"
 	"go.akarpov.ru/aego/core/mathx"
@@ -12,7 +13,6 @@ import (
 	"go.akarpov.ru/aego/engine"
 	"go.akarpov.ru/aego/engine/schema"
 	"go.akarpov.ru/aego/format/sequence"
-	"go.akarpov.ru/aego/modules/animation/anim"
 	"go.akarpov.ru/aego/scene"
 )
 

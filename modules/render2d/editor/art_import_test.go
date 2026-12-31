@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/importers/animclip"
 	"go.akarpov.ru/aego/asset/importers/animctrl"
@@ -21,7 +22,6 @@ import (
 	"go.akarpov.ru/aego/editor/core/document"
 	"go.akarpov.ru/aego/editor/core/workspace"
 	"go.akarpov.ru/aego/editor/ext"
-	art "go.akarpov.ru/aego/modules/art/document"
 	"go.akarpov.ru/aego/project"
 	"go.akarpov.ru/aego/ui/core"
 )
@@ -61,7 +61,7 @@ func importTestEditor(t *testing.T) (*context.Editor, *command.Registry, *projec
 
 func importTestSource(t *testing.T, name, extension string) (string, []byte) {
 	t.Helper()
-	data, err := os.ReadFile(filepath.Join("..", "..", "..", "modules", "art", "document", "testdata", "aseprite", "upstream", name+".aseprite"))
+	data, err := os.ReadFile(filepath.Join("..", "..", "..", "art", "document", "testdata", "aseprite", "upstream", name+".aseprite"))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -6,11 +6,11 @@ import (
 	"strings"
 	"testing"
 
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/asset/importers/artsource"
 	"go.akarpov.ru/aego/asset/pipeline"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/engine/problems"
-	art "go.akarpov.ru/aego/modules/art/document"
 	"go.akarpov.ru/aego/project"
 )
 

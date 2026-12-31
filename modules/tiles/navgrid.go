@@ -1,6 +1,6 @@
 package tiles
 
-import "go.akarpov.ru/aego/modules/navigation/grid"
+import "go.akarpov.ru/aego/navigation/grid"
 
 type (
 	GridCellMeta = grid.GridCellMeta

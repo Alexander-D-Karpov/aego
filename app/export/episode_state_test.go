@@ -10,8 +10,8 @@ import (
 	"go.akarpov.ru/aego/format/aetext"
 	"go.akarpov.ru/aego/modules/input"
 	"go.akarpov.ru/aego/modules/savegame"
-	"go.akarpov.ru/aego/modules/savegame/save"
 	"go.akarpov.ru/aego/runtime/player"
+	"go.akarpov.ru/aego/save"
 )
 
 func TestEpisodeSavedState(t *testing.T) {

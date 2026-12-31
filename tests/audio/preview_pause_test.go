@@ -8,11 +8,11 @@ import (
 	"time"
 
 	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/audio/codec"
+	"go.akarpov.ru/aego/audio/codec/wav"
+	"go.akarpov.ru/aego/audio/mix"
 	"go.akarpov.ru/aego/core/ids"
 	audiomod "go.akarpov.ru/aego/modules/audio"
-	"go.akarpov.ru/aego/modules/audio/core/codec"
-	"go.akarpov.ru/aego/modules/audio/core/codec/wav"
-	"go.akarpov.ru/aego/modules/audio/core/mix"
 )
 
 // The embedded Resolver methods are not used by audio.Module. Audio provides only the immutable synthetic artifact for this test.
@@ -29,7 +29,7 @@ func (r *previewPauseResolver) Audio(id ids.AssetID) ([]byte, bool) {
 func TestPausePreviewLeavesGameVoiceRunning(t *testing.T) {
 	samples := tone(440, 4*rate, .2).PCM
 	wavData := wav.Encode(samples, rate, 1, wav.EncodeOptions{Float: true})
-	oggData, err := os.ReadFile(filepath.Join("..", "..", "modules", "audio", "core", "codec", "testdata", "tone.ogg"))
+	oggData, err := os.ReadFile(filepath.Join("..", "..", "audio", "codec", "testdata", "tone.ogg"))
 	if err != nil {
 		t.Fatal(err)
 	}

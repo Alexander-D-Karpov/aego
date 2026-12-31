@@ -9,11 +9,11 @@ import (
 	"os"
 	"testing"
 
+	"go.akarpov.ru/aego/anim"
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/editor/core/artedit"
 	"go.akarpov.ru/aego/editor/core/assetops"
-	"go.akarpov.ru/aego/modules/animation/anim"
-	art "go.akarpov.ru/aego/modules/art/document"
 	"go.akarpov.ru/aego/platform/input"
 )
 

@@ -5,8 +5,8 @@ import (
 	"strconv"
 	"strings"
 
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/core/mathx"
-	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 var remoteToolByIndex = map[int]string{

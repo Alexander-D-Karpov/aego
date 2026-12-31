@@ -3,10 +3,10 @@ package dataasset
 import (
 	"unsafe"
 
+	"go.akarpov.ru/aego/data"
 	"go.akarpov.ru/aego/engine/module"
 	"go.akarpov.ru/aego/engine/problems"
 	"go.akarpov.ru/aego/engine/schema"
-	"go.akarpov.ru/aego/modules/dataasset/data"
 )
 
 const (

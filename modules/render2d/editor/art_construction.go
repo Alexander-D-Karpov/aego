@@ -3,7 +3,7 @@ package editor
 import (
 	"image"
 
-	art "go.akarpov.ru/aego/modules/art/document"
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/ui/core"
 )
 

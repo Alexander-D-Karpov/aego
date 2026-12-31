@@ -8,8 +8,8 @@ import (
 	"testing"
 
 	"go.akarpov.ru/aego/asset/audiosidecar"
+	"go.akarpov.ru/aego/audio/edit"
 	"go.akarpov.ru/aego/editor/core/code"
-	"go.akarpov.ru/aego/modules/audio/core/edit"
 )
 
 // Validate a detached journal without restoring a document or persisting EDL.

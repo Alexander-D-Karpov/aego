@@ -10,6 +10,7 @@ import (
 	"slices"
 	"testing"
 
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/importers/artsource"
 	"go.akarpov.ru/aego/asset/loader"
@@ -20,7 +21,6 @@ import (
 	"go.akarpov.ru/aego/editor/core/document"
 	"go.akarpov.ru/aego/gpu"
 	"go.akarpov.ru/aego/gpu/null"
-	art "go.akarpov.ru/aego/modules/art/document"
 	"go.akarpov.ru/aego/project"
 	"go.akarpov.ru/aego/render/texture"
 )

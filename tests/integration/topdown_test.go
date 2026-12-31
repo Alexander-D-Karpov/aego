@@ -17,9 +17,9 @@ import (
 	"go.akarpov.ru/aego/modules/gameplay"
 	"go.akarpov.ru/aego/modules/input"
 	"go.akarpov.ru/aego/modules/savegame"
-	"go.akarpov.ru/aego/modules/savegame/save"
 	"go.akarpov.ru/aego/modules/spawn"
 	"go.akarpov.ru/aego/modules/tiles"
+	"go.akarpov.ru/aego/save"
 	"go.akarpov.ru/aego/scene"
 )
 

@@ -7,10 +7,10 @@ import (
 	"go.akarpov.ru/aego/core/curve"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/data"
 	"go.akarpov.ru/aego/engine/module"
 	"go.akarpov.ru/aego/engine/problems"
 	"go.akarpov.ru/aego/engine/schema"
-	"go.akarpov.ru/aego/modules/dataasset/data"
 	"go.akarpov.ru/aego/scene"
 	"go.akarpov.ru/aego/script/bind"
 )

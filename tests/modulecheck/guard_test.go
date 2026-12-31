@@ -17,6 +17,7 @@ import (
 var kernelAndEditor = []string{
 	"go.akarpov.ru/aego/engine/schema/...", "go.akarpov.ru/aego/scene/...", "go.akarpov.ru/aego/render/...", "go.akarpov.ru/aego/asset/...", "go.akarpov.ru/aego/engine/...",
 	"go.akarpov.ru/aego/script/...", "go.akarpov.ru/aego/ui/...", "go.akarpov.ru/aego/project/...",
+	"go.akarpov.ru/aego/anim/...", "go.akarpov.ru/aego/art/...", "go.akarpov.ru/aego/audio/...", "go.akarpov.ru/aego/data/...", "go.akarpov.ru/aego/navigation/...", "go.akarpov.ru/aego/save/...",
 	"go.akarpov.ru/aego/editor/core/...", "go.akarpov.ru/aego/editor/ext/...", "go.akarpov.ru/aego/editor/panels/...",
 }
 
@@ -40,13 +41,6 @@ func checkKernelImports(t *testing.T) {
 	}
 	for _, p := range strings.Split(string(out), "\n") {
 		if strings.HasPrefix(p, "go.akarpov.ru/aego/modules/") {
-			parts := strings.Split(strings.TrimPrefix(p, "go.akarpov.ru/aego/modules/"), "/")
-			if len(parts) >= 2 {
-				switch parts[0] + "/" + parts[1] {
-				case "animation/anim", "art/document", "dataasset/data", "savegame/save", "audio/core", "navigation/grid", "navigation/mesh":
-					continue
-				}
-			}
 			t.Errorf("kernel or editor reaches %s", p)
 		}
 	}

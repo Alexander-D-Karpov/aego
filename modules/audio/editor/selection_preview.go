@@ -8,14 +8,14 @@ import (
 
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/audio/codec"
+	"go.akarpov.ru/aego/audio/codec/wav"
+	"go.akarpov.ru/aego/audio/edit"
+	"go.akarpov.ru/aego/audio/edit/codecsource"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/editor/core/context"
 	"go.akarpov.ru/aego/editor/core/document"
 	"go.akarpov.ru/aego/modules/audio"
-	"go.akarpov.ru/aego/modules/audio/core/codec"
-	"go.akarpov.ru/aego/modules/audio/core/codec/wav"
-	"go.akarpov.ru/aego/modules/audio/core/edit"
-	"go.akarpov.ru/aego/modules/audio/core/edit/codecsource"
 )
 
 type activeEditPreview struct {

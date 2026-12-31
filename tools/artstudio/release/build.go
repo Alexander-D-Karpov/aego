@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	art "go.akarpov.ru/aego/modules/art/document"
+	art "go.akarpov.ru/aego/art/document"
 )
 
 type buildOptions struct {
@@ -25,7 +25,7 @@ type buildOptions struct {
 }
 
 // These directories contain the standalone and GPU-preview source inputs.
-var studioSourceDirs = []string{"modules/art/document", "tools/artstudio", "modules/animation/anim", "asset", "contracts", "core", "engine", "format", "gpu", "modules/render2d", "modules/particles", "platform", "render", "modules/savegame/save", "scene", "script", "vfs"}
+var studioSourceDirs = []string{"art/document", "tools/artstudio", "anim", "asset", "contracts", "core", "engine", "format", "gpu", "modules/render2d", "modules/particles", "platform", "render", "save", "scene", "script", "vfs"}
 
 func command(root string, env []string, args ...string) ([]byte, error) {
 	c := exec.Command(args[0], args[1:]...)
@@ -90,8 +90,8 @@ func asset(out, name string, b []byte) (string, error) {
 
 func standaloneDependencyAllowed(p string) bool {
 	switch p {
-	case "go.akarpov.ru/aego/modules/art/document", "go.akarpov.ru/aego/modules/art/document/internal/aseprite",
-		"go.akarpov.ru/aego/modules/art/document/internal/effects", "go.akarpov.ru/aego/tools/artstudio/host", "go.akarpov.ru/aego/tools/artstudio/wasm":
+	case "go.akarpov.ru/aego/art/document", "go.akarpov.ru/aego/art/document/internal/aseprite",
+		"go.akarpov.ru/aego/art/document/internal/effects", "go.akarpov.ru/aego/tools/artstudio/host", "go.akarpov.ru/aego/tools/artstudio/wasm":
 		return true
 	default:
 		return !strings.HasPrefix(p, "go.akarpov.ru/aego/")
@@ -140,7 +140,7 @@ func build(o buildOptions) (buildManifest, error) {
 	if _, e := os.Lstat(out); !os.IsNotExist(e) {
 		return m, fmt.Errorf("output must not exist: %s", out)
 	}
-	for _, d := range []string{"modules/art/document", "tools", ".git"} {
+	for _, d := range []string{"art/document", "tools", ".git"} {
 		if out == filepath.Join(root, d) || strings.HasPrefix(out, filepath.Join(root, d)+string(filepath.Separator)) {
 			return m, fmt.Errorf("output inside source tree")
 		}
@@ -286,12 +286,12 @@ func build(o buildOptions) (buildManifest, error) {
 	if e != nil {
 		return m, e
 	}
-	templates, e := writeEffectTemplates(tmp, filepath.Join(root, "modules/art/document/internal/effects/res"))
+	templates, e := writeEffectTemplates(tmp, filepath.Join(root, "art/document/internal/effects/res"))
 	if e != nil {
 		return m, e
 	}
 	for _, pair := range [][2]string{{"upstream/point4frames.aseprite", "point4frames.aseprite"}, {"LICENSE.txt", "LICENSE.txt"}, {"README.md", "PROVENANCE.md"}} {
-		b, err := os.ReadFile(filepath.Join(root, "modules/art/document/testdata/aseprite", pair[0]))
+		b, err := os.ReadFile(filepath.Join(root, "art/document/testdata/aseprite", pair[0]))
 		if err != nil {
 			return m, err
 		}

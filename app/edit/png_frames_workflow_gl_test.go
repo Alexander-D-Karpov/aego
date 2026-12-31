@@ -11,12 +11,12 @@ import (
 	"runtime"
 	"testing"
 
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/importers/artsource"
 	"go.akarpov.ru/aego/asset/pipeline"
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/editor/core/artedit"
-	art "go.akarpov.ru/aego/modules/art/document"
 	"go.akarpov.ru/aego/modules/render2d"
 	"go.akarpov.ru/aego/platform/input"
 	"go.akarpov.ru/aego/platform/sdl"

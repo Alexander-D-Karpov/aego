@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
+	"go.akarpov.ru/aego/audio/mix"
 	"go.akarpov.ru/aego/format/aetext"
-	"go.akarpov.ru/aego/modules/audio/core/mix"
 )
 
 func TestSignalProjectMixer(t *testing.T) {

@@ -8,7 +8,7 @@ import (
 	"reflect"
 	"testing"
 
-	art "go.akarpov.ru/aego/modules/art/document"
+	art "go.akarpov.ru/aego/art/document"
 )
 
 // This exercises the editor's guarded interchange path, not compatibility with the external Aseprite application or the canonical Save workflow.

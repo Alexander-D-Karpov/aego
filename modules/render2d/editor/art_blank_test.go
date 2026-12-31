@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/asset/importers/artsource"
 	"go.akarpov.ru/aego/asset/pipeline"
 	"go.akarpov.ru/aego/core/log"
@@ -18,7 +19,6 @@ import (
 	"go.akarpov.ru/aego/editor/core/document"
 	"go.akarpov.ru/aego/editor/core/workspace"
 	"go.akarpov.ru/aego/editor/ext"
-	art "go.akarpov.ru/aego/modules/art/document"
 	"go.akarpov.ru/aego/project"
 	"go.akarpov.ru/aego/ui/core"
 )

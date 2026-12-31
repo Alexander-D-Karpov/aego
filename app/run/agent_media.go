@@ -9,10 +9,10 @@ import (
 	"strconv"
 
 	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/audio/mix"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/format/matroska"
 	"go.akarpov.ru/aego/modules/audio"
-	"go.akarpov.ru/aego/modules/audio/core/mix"
 	"go.akarpov.ru/aego/render/recording"
 )
 

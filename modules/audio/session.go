@@ -8,13 +8,13 @@ import (
 	"slices"
 
 	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/audio/mix"
 	"go.akarpov.ru/aego/contracts/cinematic"
 	"go.akarpov.ru/aego/contracts/persistence"
 	"go.akarpov.ru/aego/contracts/voiceover"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/engine/module"
 	"go.akarpov.ru/aego/engine/schema"
-	"go.akarpov.ru/aego/modules/audio/core/mix"
 )
 
 func (m *Module) busOK(b Bus) bool {

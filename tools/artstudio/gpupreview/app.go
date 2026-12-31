@@ -5,6 +5,7 @@ import (
 	"math"
 	"slices"
 
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/loader"
 	"go.akarpov.ru/aego/core/ids"
@@ -15,7 +16,6 @@ import (
 	"go.akarpov.ru/aego/engine/module"
 	"go.akarpov.ru/aego/engine/schema"
 	"go.akarpov.ru/aego/gpu"
-	art "go.akarpov.ru/aego/modules/art/document"
 	"go.akarpov.ru/aego/modules/particles"
 	"go.akarpov.ru/aego/modules/render2d"
 	"go.akarpov.ru/aego/platform"

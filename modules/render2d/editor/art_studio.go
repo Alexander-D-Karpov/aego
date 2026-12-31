@@ -11,6 +11,7 @@ import (
 	"path"
 	"strings"
 
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/importers/artsource"
 	"go.akarpov.ru/aego/asset/pipeline"
@@ -22,7 +23,6 @@ import (
 	"go.akarpov.ru/aego/editor/core/workspace"
 	"go.akarpov.ru/aego/editor/ext"
 	"go.akarpov.ru/aego/engine/i18n"
-	art "go.akarpov.ru/aego/modules/art/document"
 	"go.akarpov.ru/aego/platform/input"
 	"go.akarpov.ru/aego/ui/widgets"
 )

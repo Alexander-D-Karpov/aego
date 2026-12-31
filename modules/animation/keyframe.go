@@ -3,8 +3,8 @@ package animation
 import (
 	"unsafe"
 
+	"go.akarpov.ru/aego/anim"
 	"go.akarpov.ru/aego/core/rewind"
-	"go.akarpov.ru/aego/modules/animation/anim"
 	"go.akarpov.ru/aego/scene"
 )
 

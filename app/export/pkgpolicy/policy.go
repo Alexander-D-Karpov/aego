@@ -13,7 +13,7 @@ func CompilerOnly() []string {
 
 // Forbidden lists packages excluded from a standalone player.
 func Forbidden() []string {
-	return append(CompilerOnly(), "modules/art/document/...", "render/shaderx", "asset/pipeline", "asset/importers/...", "project", "project/...", "editor/...",
+	return append(CompilerOnly(), "art/document/...", "render/shaderx", "asset/pipeline", "asset/importers/...", "project", "project/...", "editor/...",
 		"app", "app/agent/...", "app/agentui/...", "app/bootstrap", "app/docstool", "app/docsview/...", "app/edit", "app/edit/...", "app/export", "app/export/...", "app/playground",
 		"app/projects", "app/projects/upgrade", "app/run", "app/supervise", "app/assembly/editors", "app/assembly/playground",
 		"engine/docs", "engine/docs/...", "cmd/aego", "cmd/aego-editor", "cmd/aego-playground", "cmd/sandbox",

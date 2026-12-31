@@ -6,10 +6,10 @@ import (
 	"slices"
 	"strings"
 
+	"go.akarpov.ru/aego/audio/dsp"
+	"go.akarpov.ru/aego/audio/mix"
 	"go.akarpov.ru/aego/engine/module"
 	"go.akarpov.ru/aego/format/aetext"
-	"go.akarpov.ru/aego/modules/audio/core/dsp"
-	"go.akarpov.ru/aego/modules/audio/core/mix"
 )
 
 const RoutingID = ID + ".mixer"

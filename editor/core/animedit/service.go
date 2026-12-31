@@ -3,12 +3,12 @@ package animedit
 import (
 	"math"
 
+	"go.akarpov.ru/aego/anim"
 	"go.akarpov.ru/aego/core/errs"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/editor/core/document"
 	"go.akarpov.ru/aego/engine/schema"
-	"go.akarpov.ru/aego/modules/animation/anim"
 	"go.akarpov.ru/aego/scene"
 	"go.akarpov.ru/aego/scene/mutate"
 	"go.akarpov.ru/aego/scene/propref"

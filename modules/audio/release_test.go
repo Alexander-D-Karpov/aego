@@ -3,8 +3,8 @@ package audio
 import (
 	"testing"
 
+	"go.akarpov.ru/aego/audio/mix"
 	"go.akarpov.ru/aego/core/mathx"
-	"go.akarpov.ru/aego/modules/audio/core/mix"
 	"go.akarpov.ru/aego/scene"
 )
 

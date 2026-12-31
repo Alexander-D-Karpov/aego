@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"math"
 
+	"go.akarpov.ru/aego/anim"
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/importers/animclip"
 	texImporter "go.akarpov.ru/aego/asset/importers/texture"
@@ -17,8 +19,6 @@ import (
 	"go.akarpov.ru/aego/engine/schema"
 	"go.akarpov.ru/aego/format/aetext"
 	"go.akarpov.ru/aego/gpu"
-	"go.akarpov.ru/aego/modules/animation/anim"
-	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 const Version = 1

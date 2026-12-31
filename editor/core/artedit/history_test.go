@@ -6,8 +6,8 @@ import (
 	"image"
 	"testing"
 
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/editor/core/document"
-	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 // These integration tests use the real editor History, not a stub. They require the full Aego tree and its toolchain; the standalone harness cannot run them.

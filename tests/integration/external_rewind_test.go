@@ -9,7 +9,7 @@ import (
 	"go.akarpov.ru/aego/format/aetext"
 	"go.akarpov.ru/aego/modules/audio"
 	"go.akarpov.ru/aego/modules/savegame"
-	"go.akarpov.ru/aego/modules/savegame/save"
+	"go.akarpov.ru/aego/save"
 	"go.akarpov.ru/aego/sdk"
 )
 

@@ -10,12 +10,12 @@ import (
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/audiosidecar"
 	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/audio/edit"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/editor/core/context"
 	"go.akarpov.ru/aego/editor/core/document"
 	"go.akarpov.ru/aego/format/aetext"
 	"go.akarpov.ru/aego/modules/audio"
-	"go.akarpov.ru/aego/modules/audio/core/edit"
 )
 
 func (c *clipEdit) original(pl *pipeline.Pipeline, id ids.AssetID) (*audio.Clip, error) {

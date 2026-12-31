@@ -13,7 +13,7 @@ import (
 	"go.akarpov.ru/aego/engine/module"
 	"go.akarpov.ru/aego/engine/schema"
 	"go.akarpov.ru/aego/format/aetext"
-	"go.akarpov.ru/aego/modules/savegame/save"
+	"go.akarpov.ru/aego/save"
 )
 
 const (

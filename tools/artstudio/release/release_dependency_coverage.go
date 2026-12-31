@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-// studioSourceCoversDir uses directory boundaries: "art-extra" must not be treated as covered by "modules/art/document".
+// studioSourceCoversDir uses directory boundaries: "art-extra" must not be treated as covered by "art/document".
 func studioSourceCoversDir(rel string) bool {
 	rel = filepath.ToSlash(rel)
 	if rel == "." || !fs.ValidPath(rel) || strings.Contains(rel, "\\") {

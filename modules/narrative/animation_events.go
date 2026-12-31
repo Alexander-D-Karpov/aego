@@ -6,11 +6,11 @@ import (
 	"fmt"
 	"math"
 
+	"go.akarpov.ru/aego/anim"
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/core/ids"
 	media "go.akarpov.ru/aego/core/mediatime"
 	"go.akarpov.ru/aego/format/sequence"
-	"go.akarpov.ru/aego/modules/animation/anim"
 )
 
 type sequenceSource struct{ sequence.Source }

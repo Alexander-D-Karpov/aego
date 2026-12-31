@@ -3,12 +3,12 @@ package animation
 import (
 	"math"
 
+	"go.akarpov.ru/aego/anim"
 	"go.akarpov.ru/aego/contracts/physics2d"
 	"go.akarpov.ru/aego/contracts/scriptevents"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/engine/recorder"
-	"go.akarpov.ru/aego/modules/animation/anim"
 	"go.akarpov.ru/aego/scene"
 	"go.akarpov.ru/aego/scene/propclaim"
 	"go.akarpov.ru/aego/scene/propref"

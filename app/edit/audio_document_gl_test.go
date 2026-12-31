@@ -15,6 +15,8 @@ import (
 	"time"
 
 	"go.akarpov.ru/aego/asset/audiosidecar"
+	"go.akarpov.ru/aego/audio/codec/wav"
+	"go.akarpov.ru/aego/audio/mix"
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/editor/core/assetops"
@@ -24,8 +26,6 @@ import (
 	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/engine/schema"
 	"go.akarpov.ru/aego/modules/audio"
-	"go.akarpov.ru/aego/modules/audio/core/codec/wav"
-	"go.akarpov.ru/aego/modules/audio/core/mix"
 	"go.akarpov.ru/aego/platform/sdl"
 )
 

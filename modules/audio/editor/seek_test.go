@@ -11,13 +11,13 @@ import (
 	"time"
 
 	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/audio/codec"
+	"go.akarpov.ru/aego/audio/mix"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/demos"
 	"go.akarpov.ru/aego/editor/core/context"
 	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/modules/audio"
-	"go.akarpov.ru/aego/modules/audio/core/codec"
-	"go.akarpov.ru/aego/modules/audio/core/mix"
 	"go.akarpov.ru/aego/platform/input"
 )
 

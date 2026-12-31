@@ -3,11 +3,11 @@ package animation
 import (
 	"slices"
 
+	"go.akarpov.ru/aego/anim"
 	"go.akarpov.ru/aego/contracts/physics2d"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/engine/schema"
-	"go.akarpov.ru/aego/modules/animation/anim"
 	"go.akarpov.ru/aego/modules/animation/controller"
 	"go.akarpov.ru/aego/scene"
 	"go.akarpov.ru/aego/scene/propclaim"

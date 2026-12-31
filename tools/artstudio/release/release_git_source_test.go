@@ -42,8 +42,8 @@ func releaseGitFixture(t *testing.T) (string, string) {
 	}
 	for name, data := range map[string]string{
 		".gitignore":                          "*.key\n__pycache__/\n",
-		"modules/art/document/empty.bin":      "",
-		"modules/art/document/large.bin":      strings.Repeat("\x00\x91fixture\n", 8192),
+		"art/document/empty.bin":              "",
+		"art/document/large.bin":              strings.Repeat("\x00\x91fixture\n", 8192),
 		"engine/config.go":                    "package engine\nvar Version = \"0.12.5-dev\"\n",
 		"go.mod":                              "module go.akarpov.ru/aego\n\ngo 1.27\n",
 		"go.sum":                              "",
@@ -82,7 +82,7 @@ func releaseGitArtifact(t *testing.T, root, commit string, release bool) string 
 
 func releaseIgnoredCanary(t *testing.T, root string) {
 	t.Helper()
-	name := "modules/art/document/synthetic-untracked.key"
+	name := "art/document/synthetic-untracked.key"
 	if err := os.WriteFile(filepath.Join(root, filepath.FromSlash(name)), []byte("synthetic canary, not a secret"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -131,14 +131,14 @@ func TestReleaseCheckSourceRequiresExactGitInputs(t *testing.T) {
 			}
 		}},
 		{name: "skip-worktree flag", change: func(t *testing.T, root string) {
-			releaseGitCommand(t, root, "update-index", "--skip-worktree", "modules/art/document/input.go")
+			releaseGitCommand(t, root, "update-index", "--skip-worktree", "art/document/input.go")
 		}, want: "release source index"},
 		{name: "hidden mode change", change: func(t *testing.T, root string) {
 			if runtime.GOOS == "windows" {
 				t.Skip("Windows does not expose Unix executable mode bits")
 			}
 			releaseGitCommand(t, root, "config", "core.filemode", "false")
-			if err := os.Chmod(filepath.Join(root, "modules/art/document/input.go"), 0o755); err != nil {
+			if err := os.Chmod(filepath.Join(root, "art/document/input.go"), 0o755); err != nil {
 				t.Fatal(err)
 			}
 			if status := releaseGitCommand(t, root, "status", "--porcelain=v1", "--untracked-files=all"); status != "" {
@@ -146,8 +146,8 @@ func TestReleaseCheckSourceRequiresExactGitInputs(t *testing.T) {
 			}
 		}, want: "release source mode differs"},
 		{name: "hidden tracked change", change: func(t *testing.T, root string) {
-			releaseGitCommand(t, root, "update-index", "--assume-unchanged", "modules/art/document/input.go")
-			if err := os.WriteFile(filepath.Join(root, "modules/art/document/input.go"), []byte("different source"), 0o644); err != nil {
+			releaseGitCommand(t, root, "update-index", "--assume-unchanged", "art/document/input.go")
+			if err := os.WriteFile(filepath.Join(root, "art/document/input.go"), []byte("different source"), 0o644); err != nil {
 				t.Fatal(err)
 			}
 			if status := releaseGitCommand(t, root, "status", "--porcelain=v1", "--untracked-files=all"); status != "" {
@@ -171,7 +171,7 @@ func TestReleaseCheckSourceRequiresExactGitInputs(t *testing.T) {
 
 func TestReleaseGitBlobsCompareExactBytes(t *testing.T) {
 	root, commit := releaseGitFixture(t)
-	paths := []string{"modules/art/document/input.go", "modules/art/document/empty.bin", "modules/art/document/large.bin", "modules/art/document/input.go"}
+	paths := []string{"art/document/input.go", "art/document/empty.bin", "art/document/large.bin", "art/document/input.go"}
 	var blobs []releaseGitBlob
 	for _, path := range paths {
 		blobs = append(blobs, releaseGitBlob{path: path, oid: releaseGitCommand(t, root, "rev-parse", commit+":"+path), mode: "100644"})
@@ -179,7 +179,7 @@ func TestReleaseGitBlobsCompareExactBytes(t *testing.T) {
 	if err := verifyReleaseBlobs(root, blobs); err != nil {
 		t.Fatalf("matching Git blobs failed: %v", err)
 	}
-	large := filepath.Join(root, "modules/art/document/large.bin")
+	large := filepath.Join(root, "art/document/large.bin")
 	data, err := os.ReadFile(large)
 	if err != nil {
 		t.Fatal(err)
@@ -197,7 +197,7 @@ func TestReleaseGitBlobsCompareExactBytes(t *testing.T) {
 	if err := verifyReleaseBlobs(root, blobs); err == nil {
 		t.Fatal("missing tracked source was accepted")
 	}
-	if err := verifyReleaseBlobs(root, []releaseGitBlob{{path: "modules/art/document/input.go", oid: strings.Repeat("f", 40), mode: "100644"}}); err == nil {
+	if err := verifyReleaseBlobs(root, []releaseGitBlob{{path: "art/document/input.go", oid: strings.Repeat("f", 40), mode: "100644"}}); err == nil {
 		t.Fatal("missing Git object was accepted")
 	}
 }

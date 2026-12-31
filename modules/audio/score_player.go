@@ -6,10 +6,10 @@ import (
 	"slices"
 
 	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/audio/mix"
 	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/data"
 	"go.akarpov.ru/aego/engine"
-	"go.akarpov.ru/aego/modules/audio/core/mix"
-	"go.akarpov.ru/aego/modules/dataasset/data"
 	"go.akarpov.ru/aego/scene"
 )
 

@@ -4,6 +4,7 @@ import (
 	"math"
 	"testing"
 
+	"go.akarpov.ru/aego/anim"
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/engine"
@@ -13,7 +14,6 @@ import (
 	"go.akarpov.ru/aego/gpu"
 	"go.akarpov.ru/aego/gpu/null"
 	"go.akarpov.ru/aego/modules/animation"
-	"go.akarpov.ru/aego/modules/animation/anim"
 	"go.akarpov.ru/aego/modules/render2d"
 	"go.akarpov.ru/aego/modules/tween"
 	"go.akarpov.ru/aego/render/material"

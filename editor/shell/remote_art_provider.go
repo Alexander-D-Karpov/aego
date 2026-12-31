@@ -4,9 +4,9 @@ import (
 	"errors"
 	"path"
 
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/editor/core/artedit"
 	"go.akarpov.ru/aego/editor/core/document"
-	art "go.akarpov.ru/aego/modules/art/document"
 	"go.akarpov.ru/aego/tools/artstudio/remote"
 )
 

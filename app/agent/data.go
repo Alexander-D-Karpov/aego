@@ -3,8 +3,8 @@ package agent
 import (
 	"errors"
 
+	"go.akarpov.ru/aego/data"
 	"go.akarpov.ru/aego/format/aetext"
-	"go.akarpov.ru/aego/modules/dataasset/data"
 	"go.akarpov.ru/aego/project"
 	"go.akarpov.ru/aego/scene/mutate"
 )

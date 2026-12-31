@@ -13,9 +13,9 @@ import (
 	"go.akarpov.ru/aego/asset"
 	audioimport "go.akarpov.ru/aego/asset/importers/audio"
 	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/audio/codec/wav"
+	"go.akarpov.ru/aego/audio/edit"
 	"go.akarpov.ru/aego/editor/core/tasks"
-	"go.akarpov.ru/aego/modules/audio/core/codec/wav"
-	"go.akarpov.ru/aego/modules/audio/core/edit"
 	"go.akarpov.ru/aego/project"
 )
 

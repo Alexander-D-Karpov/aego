@@ -7,8 +7,8 @@ import (
 	"hash"
 
 	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/audio/mix"
 	"go.akarpov.ru/aego/core/ids"
-	"go.akarpov.ru/aego/modules/audio/core/mix"
 )
 
 // Copy owner-thread input first, then hash the private copies in bounded pieces across frames.

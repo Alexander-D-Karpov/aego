@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"go.akarpov.ru/aego/app/assembly"
+	"go.akarpov.ru/aego/audio/mix"
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/demos"
 	"go.akarpov.ru/aego/engine"
@@ -12,7 +13,6 @@ import (
 	"go.akarpov.ru/aego/engine/schema"
 	"go.akarpov.ru/aego/engine/settings"
 	audiomod "go.akarpov.ru/aego/modules/audio"
-	"go.akarpov.ru/aego/modules/audio/core/mix"
 	"go.akarpov.ru/aego/script/bind"
 )
 

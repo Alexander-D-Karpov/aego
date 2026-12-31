@@ -1,11 +1,11 @@
 package editor
 
 import (
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/editor/core/context"
 	"go.akarpov.ru/aego/gpu"
-	art "go.akarpov.ru/aego/modules/art/document"
 	"go.akarpov.ru/aego/render/texture"
 	"go.akarpov.ru/aego/ui/core"
 )

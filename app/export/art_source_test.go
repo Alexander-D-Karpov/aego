@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/importers/animclip"
 	"go.akarpov.ru/aego/asset/importers/artsource"
@@ -18,7 +19,6 @@ import (
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/gpu/null"
-	art "go.akarpov.ru/aego/modules/art/document"
 	"go.akarpov.ru/aego/project"
 	"go.akarpov.ru/aego/render/texture"
 	"go.akarpov.ru/aego/runtime/bundle"

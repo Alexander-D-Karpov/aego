@@ -19,7 +19,7 @@ import (
 	"go.akarpov.ru/aego/modules/audio"
 	"go.akarpov.ru/aego/modules/narrative"
 	"go.akarpov.ru/aego/modules/savegame"
-	"go.akarpov.ru/aego/modules/savegame/save"
+	"go.akarpov.ru/aego/save"
 )
 
 func TestStoryBrowserDownloads(t *testing.T) {

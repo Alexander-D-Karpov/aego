@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/editor/core/assetfiles"
 	"go.akarpov.ru/aego/editor/core/assetops"
@@ -14,7 +15,6 @@ import (
 	"go.akarpov.ru/aego/editor/core/context"
 	"go.akarpov.ru/aego/editor/core/document"
 	"go.akarpov.ru/aego/editor/ext"
-	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 func TestArtCreateCommandUsesExtensionRegistryAvailability(t *testing.T) {

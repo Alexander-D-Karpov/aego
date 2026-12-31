@@ -7,12 +7,12 @@ import (
 	"strings"
 	"testing"
 
+	"go.akarpov.ru/aego/anim"
 	"go.akarpov.ru/aego/app/agent"
 	"go.akarpov.ru/aego/app/edit"
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/editor/panels/animator"
-	"go.akarpov.ru/aego/modules/animation/anim"
 	"go.akarpov.ru/aego/platform"
 	"go.akarpov.ru/aego/platform/input"
 	"go.akarpov.ru/aego/project"

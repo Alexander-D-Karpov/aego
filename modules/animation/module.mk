@@ -7,7 +7,7 @@ test-animation:
 	go test -count=1 ./asset/importers/animclip/... ./asset/importers/animctrl/... ./modules/animation/... ./tests/animation/...
 
 bench-animation:
-	$(BENCH_PIN) go test -run '^$$' -bench . -benchmem -count=$(BENCH_COUNT) ./modules/animation/anim ./tests/animation
+	$(BENCH_PIN) go test -run '^$$' -bench . -benchmem -count=$(BENCH_COUNT) ./anim ./tests/animation
 
 bench-allocs-animation:
 	mkdir -p $(BENCH_DIR)

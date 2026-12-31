@@ -15,7 +15,7 @@ import (
 	"go.akarpov.ru/aego/format/aetext"
 	"go.akarpov.ru/aego/modules/narrative"
 	"go.akarpov.ru/aego/modules/savegame"
-	"go.akarpov.ru/aego/modules/savegame/save"
+	"go.akarpov.ru/aego/save"
 )
 
 type radioWatch struct{ emit func([]pipeline.Change) }

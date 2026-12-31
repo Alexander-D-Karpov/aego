@@ -5,11 +5,11 @@ import (
 	"strings"
 
 	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/audio/dsp"
+	"go.akarpov.ru/aego/audio/mix"
 	"go.akarpov.ru/aego/editor/core/context"
 	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/modules/audio"
-	"go.akarpov.ru/aego/modules/audio/core/dsp"
-	"go.akarpov.ru/aego/modules/audio/core/mix"
 	"go.akarpov.ru/aego/ui/widgets"
 )
 

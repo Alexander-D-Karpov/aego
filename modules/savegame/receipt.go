@@ -5,7 +5,7 @@ import (
 	"strconv"
 
 	"go.akarpov.ru/aego/core/errs"
-	"go.akarpov.ru/aego/modules/savegame/save"
+	"go.akarpov.ru/aego/save"
 )
 
 type writeReceipt struct {

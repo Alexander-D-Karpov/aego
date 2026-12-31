@@ -16,7 +16,7 @@ import (
 	"sort"
 	"strings"
 
-	art "go.akarpov.ru/aego/modules/art/document"
+	art "go.akarpov.ru/aego/art/document"
 )
 
 const manifestVersion = 1

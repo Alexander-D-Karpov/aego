@@ -7,10 +7,10 @@ import (
 	"encoding/hex"
 	"fmt"
 
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/gpu"
-	art "go.akarpov.ru/aego/modules/art/document"
 	"go.akarpov.ru/aego/render/texture"
 	"go.akarpov.ru/aego/vfs"
 	"go.akarpov.ru/aego/vfs/memfs"

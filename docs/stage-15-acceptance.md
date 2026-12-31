@@ -111,7 +111,7 @@ The direct mixer and the worker's remote mixer run in the test process. Each mix
 ## Recording and story tools / Запись и команды истории
 
 ```sh
-go test -count=1 ./format/capture ./format/matroska ./modules/audio/core/mix ./render/recording
+go test -count=1 ./format/capture ./format/matroska ./audio/mix ./render/recording
 go test -count=1 -tags aego_gltest -run 'Test(GameRecording|SequenceRecording|SequencePreview)Native' -v ./app/edit
 go test -count=1 -run 'TestStory' -v ./tests/integration
 go test -count=1 -tags aego_gltest -run 'TestStoryAgentTakeAndMix|TestAgentRunScreenshots' -v ./tests/integration

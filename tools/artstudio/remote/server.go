@@ -16,7 +16,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	art "go.akarpov.ru/aego/modules/art/document"
+	art "go.akarpov.ru/aego/art/document"
 )
 
 // ToolState holds synchronized drawing tool settings shared between native editor and remote clients.

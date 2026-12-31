@@ -8,13 +8,13 @@ import (
 	"path/filepath"
 	"testing"
 
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/asset/pipeline"
 	"go.akarpov.ru/aego/editor/core/artedit"
 	"go.akarpov.ru/aego/editor/core/command"
 	"go.akarpov.ru/aego/editor/core/selection"
 	"go.akarpov.ru/aego/editor/core/workspace"
 	"go.akarpov.ru/aego/engine/i18n"
-	art "go.akarpov.ru/aego/modules/art/document"
 	"go.akarpov.ru/aego/scene"
 	"go.akarpov.ru/aego/scene/sceneio"
 )

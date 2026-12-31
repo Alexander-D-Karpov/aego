@@ -7,7 +7,7 @@ import (
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/engine"
 	"go.akarpov.ru/aego/format/aetext"
-	"go.akarpov.ru/aego/modules/savegame/save"
+	"go.akarpov.ru/aego/save"
 )
 
 // seatState is shared by saves and recordings. Device leases never leave the process.

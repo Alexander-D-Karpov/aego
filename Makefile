@@ -99,7 +99,7 @@ GL_ENV = env SDL_VIDEODRIVER=offscreen SDL_AUDIO_DRIVER=dummy LIBGL_ALWAYS_SOFTW
 endif
 
 VET_PKGS = $$(go list ./... | grep -v -e '/gpu/gl33/gl$$')
-LINT_PKGS = $$(go list ./... | grep -v -e '/gpu/gl33/gl$$' -e '/modules/audio/core/codec/vorbis/internal/' -e '/render/text/internal/typelib/')
+LINT_PKGS = $$(go list ./... | grep -v -e '/gpu/gl33/gl$$' -e '/audio/codec/vorbis/internal/' -e '/render/text/internal/typelib/')
 
 bootstrap: $(STAMP)
 
@@ -113,7 +113,7 @@ build: bootstrap
 RUNTIME_PKGS = $$(go run -tags aego_nonative ./tools/depcheck -runtime-pkgs .)
 # Go's WASM bootstrap has a fixed argv/env buffer. Keep host CI variables out of the guest.
 WASM_EXEC = env -i PATH='$$PATH' GOMAXPROCS=1 '$(shell go env GOROOT)/lib/wasm/go_js_wasm_exec'
-WASM_TEST_PKGS = ./tests/wasm ./runtime/player ./script/debugger ./script/vm ./script/runtime ./platform/input ./gpu/internal/glstate ./modules/audio/core/workerproto ./core/noise ./core/grid2d ./modules/navigation/grid ./modules/navigation/mesh ./modules/tiles ./format/uidoc ./render/text/shaped ./modules/gameui
+WASM_TEST_PKGS = ./tests/wasm ./runtime/player ./script/debugger ./script/vm ./script/runtime ./platform/input ./gpu/internal/glstate ./audio/workerproto ./core/noise ./core/grid2d ./navigation/grid ./navigation/mesh ./modules/tiles ./format/uidoc ./render/text/shaped ./modules/gameui
 
 # The full integration package can exceed a cumulative 30-minute -race limit on smaller runners.
 .PHONY: test-race-packages test-race-editor test-race-integration
@@ -140,7 +140,7 @@ test-race-integration: bootstrap
 
 test-editor: bootstrap
 	go build -tags aego_editor ./...
-	go test -count=1 -tags aego_editor ./editor/... ./app/... ./sdk/... ./modules/...
+	go test -count=1 -tags aego_editor ./editor/... ./app/... ./sdk/... ./modules/... ./anim/... ./art/... ./audio/... ./data/... ./navigation/... ./save/...
 
 test-runtime: bootstrap
 	go build -tags aego_runtime $(RUNTIME_PKGS)
@@ -489,8 +489,8 @@ fuzz:
 	go test -run '^$$' -fuzz '^FuzzParse$$' -fuzztime $(FUZZTIME) ./script/parser
 	go test -run '^$$' -fuzz '^FuzzDecodeVerify$$' -fuzztime $(FUZZTIME) ./script/verify
 	go test -run '^$$' -fuzz '^FuzzDecodeVerifyV3$$' -fuzztime $(FUZZTIME) ./script/verify
-	go test -run '^$$' -fuzz '^FuzzWAV$$' -fuzztime $(FUZZTIME) ./modules/audio/core/codec
-	go test -run '^$$' -fuzz '^FuzzVorbis$$' -fuzztime $(FUZZTIME) ./modules/audio/core/codec
+	go test -run '^$$' -fuzz '^FuzzWAV$$' -fuzztime $(FUZZTIME) ./audio/codec
+	go test -run '^$$' -fuzz '^FuzzVorbis$$' -fuzztime $(FUZZTIME) ./audio/codec
 
 
 affected quick: export AEGO_AFFECTED_BASE := $(if $(BASE),$(BASE),origin/master)
@@ -504,7 +504,7 @@ check-camera:
 	go test ./modules/camera/... ./tests/camera/...
 
 check-audio:
-	go test ./modules/audio/core/... ./modules/audio/... ./tests/audio/...
+	go test ./audio/... ./modules/audio/... ./tests/audio/...
 
 check-gameplay:
 	go test ./modules/gameplay/... ./tests/gameplay/... ./modules/physics/...

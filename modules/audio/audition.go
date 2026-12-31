@@ -10,10 +10,10 @@ import (
 	"math"
 
 	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/audio/codec"
+	"go.akarpov.ru/aego/audio/mix"
 	"go.akarpov.ru/aego/contracts/cinematic"
 	"go.akarpov.ru/aego/core/ids"
-	"go.akarpov.ru/aego/modules/audio/core/codec"
-	"go.akarpov.ru/aego/modules/audio/core/mix"
 )
 
 // PrepareAudition reads a half-open range of original sample frames on the worker.

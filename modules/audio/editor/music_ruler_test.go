@@ -3,8 +3,8 @@ package editor
 import (
 	"testing"
 
+	"go.akarpov.ru/aego/audio/edit"
 	"go.akarpov.ru/aego/core/mathx"
-	"go.akarpov.ru/aego/modules/audio/core/edit"
 )
 
 func TestMusicRulerAndSnapUseSameSourceBeats(t *testing.T) {

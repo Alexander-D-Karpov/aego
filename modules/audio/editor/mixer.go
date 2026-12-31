@@ -4,12 +4,12 @@ import (
 	"math"
 	"strconv"
 
+	"go.akarpov.ru/aego/audio/mix"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/editor/core/services"
 	"go.akarpov.ru/aego/editor/core/workspace"
 	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/modules/audio"
-	"go.akarpov.ru/aego/modules/audio/core/mix"
 	"go.akarpov.ru/aego/ui/core"
 	"go.akarpov.ru/aego/ui/widgets"
 )

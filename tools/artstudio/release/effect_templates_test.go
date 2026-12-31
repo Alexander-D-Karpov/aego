@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	art "go.akarpov.ru/aego/modules/art/document"
+	art "go.akarpov.ru/aego/art/document"
 )
 
 func effectSources(t *testing.T) string {

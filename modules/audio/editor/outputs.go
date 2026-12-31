@@ -4,10 +4,10 @@ import (
 	"bytes"
 
 	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/data"
 	"go.akarpov.ru/aego/editor/core/context"
 	"go.akarpov.ru/aego/format/aetext"
 	"go.akarpov.ru/aego/modules/audio"
-	"go.akarpov.ru/aego/modules/dataasset/data"
 	"go.akarpov.ru/aego/scene"
 )
 

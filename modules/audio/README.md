@@ -4,7 +4,7 @@ Play clips, mix buses and position sources in a game world. Use zones to change 
 
 [`audio.New()`](audio.go) registers as `audio`. The [built-in catalog](../../app/assembly/builtin/builtin.go) declares no other required module.
 
-The [world service](audio.go) connects playback to the [audio core](core/). [Spatial calculations](spatial.go) determine the effect of source and listener positions. [Editor tools](editor/) provide previews.
+The [world service](audio.go) connects playback to the [audio core](../../audio/). [Spatial calculations](spatial.go) determine the effect of source and listener positions. [Editor tools](editor/) provide previews.
 
 ## Example
 

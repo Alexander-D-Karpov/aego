@@ -26,9 +26,9 @@ func TestStudioSourceCoverageUsesDirectoryBoundaries(t *testing.T) {
 		path string
 		want bool
 	}{
-		{"modules/art/document", true}, {"modules/art/document/internal/aseprite", true}, {"modules/render2d", true},
+		{"art/document", true}, {"art/document/internal/aseprite", true}, {"modules/render2d", true},
 		{"modules/render2d/editor", true}, {"tools/artstudio/wasm", true},
-		{".", false}, {"modules/audio/core", false}, {"art-extra", false},
+		{".", false}, {"audio", false}, {"art-extra", false},
 		{"modules/render2d-extra", false}, {"../art", false},
 	} {
 		if got := studioSourceCoversDir(filepath.FromSlash(tc.path)); got != tc.want {
@@ -58,9 +58,9 @@ func TestReleaseCheckSourceRejectsUncoveredLocalDependencies(t *testing.T) {
 		error string
 	}{
 		{name: "project-package", setup: func(t *testing.T, root string) {
-			releaseFixtureWrite(t, root, "modules/audio/core/uncovered/probe.go", "package uncovered\nimport \"embed\"\n//go:embed res/*\nvar Files embed.FS\n")
-			releaseFixtureWrite(t, root, "modules/audio/core/uncovered/res/keep.txt", "public fixture")
-			releaseFixtureWrite(t, root, "tools/artstudio/previewwasm/main.go", "package main\nimport _ \"go.akarpov.ru/aego/modules/audio/core/uncovered\"\nfunc main() {}\n")
+			releaseFixtureWrite(t, root, "audio/uncovered/probe.go", "package uncovered\nimport \"embed\"\n//go:embed res/*\nvar Files embed.FS\n")
+			releaseFixtureWrite(t, root, "audio/uncovered/res/keep.txt", "public fixture")
+			releaseFixtureWrite(t, root, "tools/artstudio/previewwasm/main.go", "package main\nimport _ \"go.akarpov.ru/aego/audio/uncovered\"\nfunc main() {}\n")
 		}, error: "outside release source coverage"},
 		{name: "external-local-replace", setup: func(t *testing.T, root string) {
 			external := t.TempDir()
@@ -74,14 +74,14 @@ func TestReleaseCheckSourceRejectsUncoveredLocalDependencies(t *testing.T) {
 			if runtime.GOOS == "windows" {
 				t.Skip("Windows symlink creation may require extra privileges")
 			}
-			releaseFixtureWrite(t, root, "modules/art/document/fixturepkg/probe.go", "package fixturepkg\n")
-			if err := os.MkdirAll(filepath.Join(root, "modules/audio/core"), 0o755); err != nil {
+			releaseFixtureWrite(t, root, "art/document/fixturepkg/probe.go", "package fixturepkg\n")
+			if err := os.MkdirAll(filepath.Join(root, "audio"), 0o755); err != nil {
 				t.Fatal(err)
 			}
-			if err := os.Symlink("../../art/document/fixturepkg", filepath.Join(root, "modules/audio/core/uncovered")); err != nil {
+			if err := os.Symlink("../art/document/fixturepkg", filepath.Join(root, "audio/uncovered")); err != nil {
 				t.Fatal(err)
 			}
-			releaseFixtureWrite(t, root, "tools/artstudio/previewwasm/main.go", "package main\nimport _ \"go.akarpov.ru/aego/modules/audio/core/uncovered\"\nfunc main() {}\n")
+			releaseFixtureWrite(t, root, "tools/artstudio/previewwasm/main.go", "package main\nimport _ \"go.akarpov.ru/aego/audio/uncovered\"\nfunc main() {}\n")
 		}, error: "outside release source coverage"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -91,8 +91,8 @@ func TestReleaseCheckSourceRejectsUncoveredLocalDependencies(t *testing.T) {
 			releaseGitCommand(t, root, "-c", "user.name=Aego test", "-c", "user.email=aego-test@example.invalid", "commit", "-qm", "dependency fixture")
 			commit := releaseGitCommand(t, root, "rev-parse", "HEAD")
 			if tc.name == "project-package" {
-				releaseFixtureWrite(t, root, "modules/audio/core/uncovered/res/synthetic.key", "synthetic canary, not a secret")
-				if got := releaseGitCommand(t, root, "check-ignore", "--", "modules/audio/core/uncovered/res/synthetic.key"); got != "modules/audio/core/uncovered/res/synthetic.key" {
+				releaseFixtureWrite(t, root, "audio/uncovered/res/synthetic.key", "synthetic canary, not a secret")
+				if got := releaseGitCommand(t, root, "check-ignore", "--", "audio/uncovered/res/synthetic.key"); got != "audio/uncovered/res/synthetic.key" {
 					t.Fatal("fixture canary was not ignored")
 				}
 			}

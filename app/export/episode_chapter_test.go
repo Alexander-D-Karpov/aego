@@ -25,12 +25,12 @@ import (
 	"go.akarpov.ru/aego/format/aetext"
 	"go.akarpov.ru/aego/modules/gameui"
 	"go.akarpov.ru/aego/modules/savegame"
-	"go.akarpov.ru/aego/modules/savegame/save"
 	"go.akarpov.ru/aego/platform"
 	"go.akarpov.ru/aego/platform/headless"
 	raw "go.akarpov.ru/aego/platform/input"
 	"go.akarpov.ru/aego/project"
 	"go.akarpov.ru/aego/runtime/player"
+	"go.akarpov.ru/aego/save"
 	"go.akarpov.ru/aego/tests/fixture"
 )
 

@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/asset/importers/artsource"
 	"go.akarpov.ru/aego/asset/pipeline"
 	"go.akarpov.ru/aego/core/ids"
@@ -16,7 +17,6 @@ import (
 	"go.akarpov.ru/aego/editor/core/assetops"
 	"go.akarpov.ru/aego/editor/core/context"
 	"go.akarpov.ru/aego/editor/core/document"
-	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 // Deferred tests; no real project, asset or recovery file is used here.

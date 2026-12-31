@@ -49,7 +49,7 @@ LOAD_TESTS = {
     "graph-and-timeline": ("profile", ["modules/narrative/editor.TestLargeDialogue",
                                       "modules/narrative/editor.TestLongTimeline"]),
     "long-media": ("profile", [MEDIA_TEST]),
-    "race": ("race", ["modules/narrative.TestSequencePendingLifetime", "modules/audio/core/mix.TestTapConcurrent",
+    "race": ("race", ["modules/narrative.TestSequencePendingLifetime", "audio/mix.TestTapConcurrent",
                       "format/dialogue.TestVisitBuffersArePrivateUntilCommit", "script/bind.TestRepeatedHostLabels",
                       "script/vm.TestHostStringCacheIsBoundedAndWeak", "modules/narrative/editor.TestLiveDialogueSearchAndUndo",
                       "render/recording.TestCancelOnFlush"]),

@@ -14,8 +14,8 @@ import (
 	"go.akarpov.ru/aego/contracts/persistence"
 	"go.akarpov.ru/aego/format/aetext"
 	"go.akarpov.ru/aego/modules/savegame"
-	"go.akarpov.ru/aego/modules/savegame/save"
 	"go.akarpov.ru/aego/runtime/bundle"
+	"go.akarpov.ru/aego/save"
 	"go.akarpov.ru/aego/tests/storyreplay"
 )
 

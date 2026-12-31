@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/asset"
-	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 // The old per-frame scan defines which channels and ordering are published.

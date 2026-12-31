@@ -6,9 +6,9 @@ import (
 	"slices"
 	"testing"
 
+	"go.akarpov.ru/aego/data"
 	"go.akarpov.ru/aego/engine"
 	"go.akarpov.ru/aego/engine/module"
-	"go.akarpov.ru/aego/modules/dataasset/data"
 )
 
 func TestScorePreviewOwnsItsVoicesAndEdits(t *testing.T) {

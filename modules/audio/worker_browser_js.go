@@ -8,10 +8,10 @@ import (
 	"syscall/js"
 	"time"
 
+	"go.akarpov.ru/aego/audio/mix"
+	"go.akarpov.ru/aego/audio/pump"
+	"go.akarpov.ru/aego/audio/workerproto"
 	"go.akarpov.ru/aego/core/log"
-	"go.akarpov.ru/aego/modules/audio/core/mix"
-	"go.akarpov.ru/aego/modules/audio/core/pump"
-	"go.akarpov.ru/aego/modules/audio/core/workerproto"
 	"go.akarpov.ru/aego/modules/audio/internal/quietclock"
 	"go.akarpov.ru/aego/platform"
 )

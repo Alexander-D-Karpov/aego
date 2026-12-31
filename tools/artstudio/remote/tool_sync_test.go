@@ -7,7 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	art "go.akarpov.ru/aego/modules/art/document"
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/tools/artstudio/host"
 )
 

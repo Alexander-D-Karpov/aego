@@ -14,7 +14,7 @@ import (
 	"go.akarpov.ru/aego/engine/base"
 	"go.akarpov.ru/aego/engine/module"
 	"go.akarpov.ru/aego/format/aetext"
-	"go.akarpov.ru/aego/modules/savegame/save"
+	"go.akarpov.ru/aego/save"
 	"go.akarpov.ru/aego/scene"
 	"go.akarpov.ru/aego/scene/sceneio"
 	"go.akarpov.ru/aego/vfs"

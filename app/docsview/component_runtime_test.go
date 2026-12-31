@@ -14,7 +14,7 @@ import (
 	"go.akarpov.ru/aego/engine"
 	"go.akarpov.ru/aego/engine/docs/democheck"
 	"go.akarpov.ru/aego/modules/savegame"
-	"go.akarpov.ru/aego/modules/savegame/save"
+	"go.akarpov.ru/aego/save"
 )
 
 type componentRuntimeHooks struct {

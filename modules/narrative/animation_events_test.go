@@ -5,10 +5,10 @@ import (
 	"strings"
 	"testing"
 
+	"go.akarpov.ru/aego/anim"
 	"go.akarpov.ru/aego/core/ids"
 	media "go.akarpov.ru/aego/core/mediatime"
 	"go.akarpov.ru/aego/format/sequence"
-	"go.akarpov.ru/aego/modules/animation/anim"
 )
 
 type clipBank struct{ clip *anim.Clip }

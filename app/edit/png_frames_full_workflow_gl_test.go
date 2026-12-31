@@ -15,6 +15,7 @@ import (
 	"time"
 
 	gameexport "go.akarpov.ru/aego/app/export"
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/asset/importers/artsource"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/editor/core/artedit"
@@ -26,7 +27,6 @@ import (
 	"go.akarpov.ru/aego/engine/problems"
 	"go.akarpov.ru/aego/engine/schema"
 	"go.akarpov.ru/aego/modules/animation"
-	art "go.akarpov.ru/aego/modules/art/document"
 	"go.akarpov.ru/aego/modules/render2d"
 	"go.akarpov.ru/aego/platform/input"
 	"go.akarpov.ru/aego/platform/sdl"

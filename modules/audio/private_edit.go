@@ -11,11 +11,11 @@ import (
 	"math"
 
 	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/audio/codec"
+	"go.akarpov.ru/aego/audio/edit"
+	"go.akarpov.ru/aego/audio/edit/codecsource"
+	"go.akarpov.ru/aego/audio/mix"
 	"go.akarpov.ru/aego/core/ids"
-	"go.akarpov.ru/aego/modules/audio/core/codec"
-	"go.akarpov.ru/aego/modules/audio/core/edit"
-	"go.akarpov.ru/aego/modules/audio/core/edit/codecsource"
-	"go.akarpov.ru/aego/modules/audio/core/mix"
 )
 
 // PrepareEditStream owns encoded bytes and an immutable edit. Each feeder gets its own trim-relative decoder.

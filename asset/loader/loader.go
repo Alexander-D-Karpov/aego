@@ -5,6 +5,7 @@ import (
 	"io"
 	"slices"
 
+	"go.akarpov.ru/aego/anim"
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/silhouette"
 	"go.akarpov.ru/aego/core/errs"
@@ -13,7 +14,6 @@ import (
 	"go.akarpov.ru/aego/format/aetext"
 	"go.akarpov.ru/aego/format/fontpack"
 	"go.akarpov.ru/aego/gpu"
-	"go.akarpov.ru/aego/modules/animation/anim"
 	"go.akarpov.ru/aego/render/material"
 	"go.akarpov.ru/aego/render/mesh"
 	"go.akarpov.ru/aego/render/texture"

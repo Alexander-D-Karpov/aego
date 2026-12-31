@@ -3,6 +3,7 @@ package animation_test
 import (
 	"testing"
 
+	"go.akarpov.ru/aego/anim"
 	"go.akarpov.ru/aego/app/assembly"
 	"go.akarpov.ru/aego/app/assembly/builtin"
 	"go.akarpov.ru/aego/asset"
@@ -12,7 +13,6 @@ import (
 	"go.akarpov.ru/aego/engine/recorder"
 	"go.akarpov.ru/aego/format/aetext"
 	"go.akarpov.ru/aego/modules/animation"
-	"go.akarpov.ru/aego/modules/animation/anim"
 	"go.akarpov.ru/aego/modules/render2d"
 	"go.akarpov.ru/aego/modules/tween"
 	"go.akarpov.ru/aego/render/mesh"

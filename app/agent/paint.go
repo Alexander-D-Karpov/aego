@@ -11,10 +11,10 @@ import (
 	"path"
 	"strings"
 
+	"go.akarpov.ru/aego/anim"
 	"go.akarpov.ru/aego/asset/pipeline"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/format/pixelart"
-	"go.akarpov.ru/aego/modules/animation/anim"
 )
 
 func paintCommand(out, replace Arg) *Command {

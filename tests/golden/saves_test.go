@@ -13,7 +13,7 @@ import (
 	"go.akarpov.ru/aego/editor/core/services"
 	"go.akarpov.ru/aego/editor/panels/saves"
 	"go.akarpov.ru/aego/format/aetext"
-	"go.akarpov.ru/aego/modules/savegame/save"
+	"go.akarpov.ru/aego/save"
 	"go.akarpov.ru/aego/ui/dnd"
 )
 

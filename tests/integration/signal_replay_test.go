@@ -20,9 +20,9 @@ import (
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/modules/audio"
 	"go.akarpov.ru/aego/modules/savegame"
-	"go.akarpov.ru/aego/modules/savegame/save"
 	"go.akarpov.ru/aego/platform"
 	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/save"
 )
 
 // Count durable output even when a duplicate write would have identical bytes.

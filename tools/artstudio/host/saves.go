@@ -7,7 +7,7 @@ import (
 	"image"
 	"image/png"
 
-	art "go.akarpov.ru/aego/modules/art/document"
+	art "go.akarpov.ru/aego/art/document"
 )
 
 const MaxPendingSaves = 8

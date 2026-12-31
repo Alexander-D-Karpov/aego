@@ -16,9 +16,9 @@ import (
 	"go.akarpov.ru/aego/app/export/webaudio"
 	"go.akarpov.ru/aego/app/projects"
 	"go.akarpov.ru/aego/asset"
-	"go.akarpov.ru/aego/modules/savegame/save"
 	"go.akarpov.ru/aego/project"
 	"go.akarpov.ru/aego/runtime/bundle"
+	"go.akarpov.ru/aego/save"
 	"go.akarpov.ru/aego/vfs/pakfs"
 )
 

@@ -9,11 +9,11 @@ import (
 	"path/filepath"
 	"testing"
 
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/asset"
 	teximport "go.akarpov.ru/aego/asset/importers/texture"
 	"go.akarpov.ru/aego/asset/pipeline"
 	"go.akarpov.ru/aego/core/ids"
-	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 // Comparing the prepared artifacts, rather than only the edit model, catches changes in channel semantics and hidden RGB used by the real runner shader.

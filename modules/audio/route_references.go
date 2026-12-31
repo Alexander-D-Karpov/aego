@@ -3,7 +3,7 @@
 package audio
 
 import (
-	"go.akarpov.ru/aego/modules/dataasset/data"
+	"go.akarpov.ru/aego/data"
 	"go.akarpov.ru/aego/scene"
 )
 

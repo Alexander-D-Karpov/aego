@@ -9,13 +9,13 @@ import (
 	"strconv"
 	"strings"
 
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/pipeline"
 	"go.akarpov.ru/aego/editor/core/assetops"
 	"go.akarpov.ru/aego/editor/core/context"
 	"go.akarpov.ru/aego/editor/core/document"
 	"go.akarpov.ru/aego/engine/i18n"
-	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 // This is a separate, explicitly confirmed conversion; the existing whole-PNG copy remains available. It cannot transfer the original scene's AssetRefs.

@@ -14,7 +14,7 @@ import (
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/core/noise"
-	"go.akarpov.ru/aego/modules/dataasset/data"
+	"go.akarpov.ru/aego/data"
 	"go.akarpov.ru/aego/modules/tiles/tiledeps"
 
 	"go.akarpov.ru/aego/gpu"

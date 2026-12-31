@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/importers/artsource"
 	"go.akarpov.ru/aego/asset/pipeline"
@@ -18,7 +19,6 @@ import (
 	"go.akarpov.ru/aego/editor/core/command"
 	"go.akarpov.ru/aego/editor/core/document"
 	"go.akarpov.ru/aego/engine"
-	art "go.akarpov.ru/aego/modules/art/document"
 	inputmodule "go.akarpov.ru/aego/modules/input"
 	"go.akarpov.ru/aego/modules/render2d"
 	"go.akarpov.ru/aego/scene"

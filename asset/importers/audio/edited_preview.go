@@ -15,8 +15,8 @@ import (
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/audiosidecar"
 	"go.akarpov.ru/aego/asset/pipeline"
-	"go.akarpov.ru/aego/modules/audio/core/codec"
-	"go.akarpov.ru/aego/modules/audio/core/edit/codecsource"
+	"go.akarpov.ru/aego/audio/codec"
+	"go.akarpov.ru/aego/audio/edit/codecsource"
 )
 
 // The current artifact API owns []byte. Limit private rendered candidates until the pipeline supports streaming artifact publication without whole-file copies.

@@ -6,11 +6,11 @@ import (
 	"fmt"
 	"slices"
 
+	"go.akarpov.ru/aego/audio/mix"
 	"go.akarpov.ru/aego/contracts/voiceover"
 	"go.akarpov.ru/aego/core/rewind"
 	"go.akarpov.ru/aego/engine"
 	"go.akarpov.ru/aego/modules/audio"
-	"go.akarpov.ru/aego/modules/audio/core/mix"
 	"go.akarpov.ru/aego/modules/gameui"
 	actions "go.akarpov.ru/aego/modules/input"
 	"go.akarpov.ru/aego/modules/narrative"

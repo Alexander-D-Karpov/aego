@@ -14,10 +14,10 @@ import (
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/engine"
 	"go.akarpov.ru/aego/modules/savegame"
-	"go.akarpov.ru/aego/modules/savegame/save"
 	"go.akarpov.ru/aego/platform"
 	"go.akarpov.ru/aego/platform/headless"
 	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/save"
 )
 
 func loadPersistTry(t *testing.T) *App {

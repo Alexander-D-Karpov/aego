@@ -15,7 +15,7 @@ import (
 	"go.akarpov.ru/aego/format/aetext"
 	"go.akarpov.ru/aego/format/dialogue"
 	"go.akarpov.ru/aego/format/sequence"
-	"go.akarpov.ru/aego/modules/savegame/save"
+	"go.akarpov.ru/aego/save"
 	"go.akarpov.ru/aego/scene"
 )
 

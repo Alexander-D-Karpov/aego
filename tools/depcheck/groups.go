@@ -32,7 +32,10 @@ type group struct {
 }
 
 var lowRoots = []string{"core", "platform", "gpu", "format", "vfs", "update"}
-var kernelRoots = []string{"scene", "render", "asset", "engine", "script", "ui", "project", "contracts"}
+var kernelRoots = []string{
+	"scene", "render", "asset", "engine", "script", "ui", "project", "contracts",
+	"anim", "art", "audio", "data", "navigation", "save", // libraries the engine shares with the modules that register them (D438)
+}
 
 func groupOf(p string) (group, bool) {
 	seg := strings.Split(p, "/")
@@ -40,13 +43,6 @@ func groupOf(p string) (group, bool) {
 	case "modules":
 		if len(seg) < 2 {
 			return group{}, false
-		}
-		// Shared libraries do not depend on registration or editor packages.
-		if len(seg) >= 3 {
-			switch seg[1] + "/" + seg[2] {
-			case "animation/anim", "art/document", "dataasset/data", "savegame/save", "audio/core", "navigation/grid", "navigation/mesh":
-				return group{kind: kKernel}, true
-			}
 		}
 		if len(seg) >= 3 && seg[2] == "editor" {
 			return group{kModEditor, seg[1]}, true
@@ -185,7 +181,7 @@ var runtimeForbidden = pkgpolicy.Forbidden()
 
 // wasmDenied lists what the web builds (js/wasm) must not reach.
 var wasmDenied = []string{
-	"modules/art/document/...", "gpu/gl33/...", "platform/sdl", "asset/pipeline", "asset/importers/...",
+	"art/document/...", "gpu/gl33/...", "platform/sdl", "asset/pipeline", "asset/importers/...",
 	"modules/*/editor/...", "modules/*/dev/...",
 	"update", // the self-update core: net/http, TLS and archives the browser never runs
 }

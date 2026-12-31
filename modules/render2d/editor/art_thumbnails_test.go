@@ -4,10 +4,10 @@ import (
 	stdctx "context"
 	"testing"
 
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/gpu"
 	"go.akarpov.ru/aego/gpu/null"
-	art "go.akarpov.ru/aego/modules/art/document"
 	"go.akarpov.ru/aego/render"
 )
 

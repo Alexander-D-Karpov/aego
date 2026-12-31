@@ -6,8 +6,8 @@ import (
 	"slices"
 	"testing"
 
+	"go.akarpov.ru/aego/audio/mix"
 	"go.akarpov.ru/aego/core/ids"
-	"go.akarpov.ru/aego/modules/audio/core/mix"
 	"go.akarpov.ru/aego/scene"
 )
 

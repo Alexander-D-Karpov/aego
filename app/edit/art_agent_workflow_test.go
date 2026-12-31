@@ -19,9 +19,9 @@ import (
 	"go.akarpov.ru/aego/app/agent/mcp"
 	"go.akarpov.ru/aego/app/agentui/backend"
 	"go.akarpov.ru/aego/app/edit/agentbridge"
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/editor/core/artedit"
 	"go.akarpov.ru/aego/editor/shell"
-	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 func TestArtAgentUsesLiveDocumentApprovalAndHistory(t *testing.T) {

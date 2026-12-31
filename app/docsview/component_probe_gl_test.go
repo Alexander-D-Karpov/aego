@@ -24,7 +24,7 @@ import (
 	"go.akarpov.ru/aego/gpu"
 	"go.akarpov.ru/aego/modules/audio"
 	"go.akarpov.ru/aego/modules/savegame"
-	"go.akarpov.ru/aego/modules/savegame/save"
+	"go.akarpov.ru/aego/save"
 )
 
 // nativeTryRunner drives the native docsview bridge and renderer. Browser coverage requires its own runner.

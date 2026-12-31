@@ -15,8 +15,8 @@ import (
 	"strconv"
 	"time"
 
+	"go.akarpov.ru/aego/audio/codec/wav"
 	"go.akarpov.ru/aego/format/capture"
-	"go.akarpov.ru/aego/modules/audio/core/codec/wav"
 	"go.akarpov.ru/aego/vfs/osfs"
 )
 

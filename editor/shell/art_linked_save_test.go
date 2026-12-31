@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	gameexport "go.akarpov.ru/aego/app/export"
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/importers/artsource"
 	"go.akarpov.ru/aego/asset/importers/atlas"
@@ -24,7 +25,6 @@ import (
 	"go.akarpov.ru/aego/editor/panels/console"
 	"go.akarpov.ru/aego/engine/problems"
 	"go.akarpov.ru/aego/format/aetext"
-	art "go.akarpov.ru/aego/modules/art/document"
 	"go.akarpov.ru/aego/project"
 )
 

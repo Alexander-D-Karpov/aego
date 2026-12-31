@@ -9,11 +9,11 @@ import (
 	"strconv"
 
 	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/audio/codec"
 	"go.akarpov.ru/aego/core/errs"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/editor/core/tasks"
 	"go.akarpov.ru/aego/engine/i18n"
-	"go.akarpov.ru/aego/modules/audio/core/codec"
 )
 
 const peaksExt = ".peaks"

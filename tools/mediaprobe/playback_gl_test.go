@@ -10,9 +10,9 @@ import (
 	"runtime"
 	"testing"
 
+	"go.akarpov.ru/aego/audio/mix"
 	"go.akarpov.ru/aego/gpu"
 	"go.akarpov.ru/aego/gpu/gl33"
-	"go.akarpov.ru/aego/modules/audio/core/mix"
 	"go.akarpov.ru/aego/platform"
 	"go.akarpov.ru/aego/platform/sdl"
 )

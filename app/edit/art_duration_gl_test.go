@@ -12,10 +12,10 @@ import (
 	"slices"
 	"testing"
 
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/editor/core/artedit"
 	"go.akarpov.ru/aego/editor/core/workspace"
-	art "go.akarpov.ru/aego/modules/art/document"
 	"go.akarpov.ru/aego/platform/input"
 	"go.akarpov.ru/aego/platform/sdl"
 )

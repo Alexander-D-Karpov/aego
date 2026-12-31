@@ -10,9 +10,9 @@ import (
 
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/audiosidecar"
+	"go.akarpov.ru/aego/audio/codec"
+	"go.akarpov.ru/aego/audio/edit"
 	"go.akarpov.ru/aego/format/aetext"
-	"go.akarpov.ru/aego/modules/audio/core/codec"
-	"go.akarpov.ru/aego/modules/audio/core/edit"
 )
 
 // This synthetic WAV test exercises shared history and private preview, not UI integration or permission to save an edit envelope.

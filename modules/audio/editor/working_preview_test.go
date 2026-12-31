@@ -13,6 +13,7 @@ import (
 	audioimport "go.akarpov.ru/aego/asset/importers/audio"
 	"go.akarpov.ru/aego/asset/loader"
 	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/audio/codec/wav"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/core/mathx"
@@ -27,7 +28,6 @@ import (
 	"go.akarpov.ru/aego/format/aetext"
 	"go.akarpov.ru/aego/gpu/null"
 	"go.akarpov.ru/aego/modules/audio"
-	"go.akarpov.ru/aego/modules/audio/core/codec/wav"
 	"go.akarpov.ru/aego/platform/input"
 	"go.akarpov.ru/aego/project"
 	"go.akarpov.ru/aego/render/text"
@@ -61,7 +61,7 @@ func newWorkingAudioFixture(t *testing.T, ext string, streamed bool) *workingAud
 		source = wav.Encode(pcm, 48000, 1, wav.EncodeOptions{Float: true})
 	} else {
 		var err error
-		source, err = os.ReadFile(filepath.Join("..", "..", "..", "modules", "audio", "core", "codec", "testdata", "tone.ogg"))
+		source, err = os.ReadFile(filepath.Join("..", "..", "..", "audio", "codec", "testdata", "tone.ogg"))
 		if err != nil {
 			t.Fatal(err)
 		}

@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/audio/mix"
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/demos"
@@ -13,7 +14,6 @@ import (
 	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/engine/module"
 	"go.akarpov.ru/aego/modules/audio"
-	"go.akarpov.ru/aego/modules/audio/core/mix"
 	"go.akarpov.ru/aego/platform/input"
 	"go.akarpov.ru/aego/render/text"
 	"go.akarpov.ru/aego/script/bind"

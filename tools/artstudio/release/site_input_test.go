@@ -9,8 +9,8 @@ import (
 
 // Keep this list independent of sourceHash so additions to its production source inventory require an explicit fixture update rather than being silently lost.
 var siteInputSourceDirs = []string{
-	"modules/art/document", "tools/artstudio", "modules/animation/anim", "asset", "contracts", "core", "engine", "format", "gpu",
-	"modules/render2d", "modules/particles", "platform", "render", "modules/savegame/save", "scene", "script", "vfs",
+	"art/document", "tools/artstudio", "anim", "asset", "contracts", "core", "engine", "format", "gpu",
+	"modules/render2d", "modules/particles", "platform", "render", "save", "scene", "script", "vfs",
 }
 
 func siteInputSourceFixture(t *testing.T) string {

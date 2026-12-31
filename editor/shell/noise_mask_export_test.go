@@ -24,7 +24,7 @@ import (
 	"go.akarpov.ru/aego/asset/loader"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/noise"
-	"go.akarpov.ru/aego/modules/dataasset/data"
+	"go.akarpov.ru/aego/data"
 	"go.akarpov.ru/aego/modules/tiles"
 	"go.akarpov.ru/aego/project"
 	"go.akarpov.ru/aego/runtime/bundle"

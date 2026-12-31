@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"testing"
 
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/asset"
-	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 // Source-only scene validation must not treat a partial sprite sheet as a complete generic material texture when native runtime rejects that sampler.

@@ -4,13 +4,13 @@ import (
 	"math"
 	"testing"
 
+	"go.akarpov.ru/aego/anim"
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/mathx"
 	media "go.akarpov.ru/aego/core/mediatime"
 	"go.akarpov.ru/aego/engine/schema"
 	"go.akarpov.ru/aego/format/sequence"
-	"go.akarpov.ru/aego/modules/animation/anim"
 	"go.akarpov.ru/aego/scene"
 )
 

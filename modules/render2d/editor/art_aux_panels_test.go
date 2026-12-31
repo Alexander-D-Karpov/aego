@@ -5,11 +5,11 @@ import (
 	"reflect"
 	"testing"
 
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/editor/core/services"
 	"go.akarpov.ru/aego/editor/core/workspace"
 	"go.akarpov.ru/aego/editor/ext"
-	art "go.akarpov.ru/aego/modules/art/document"
 	"go.akarpov.ru/aego/platform/input"
 )
 

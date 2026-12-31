@@ -1,7 +1,7 @@
 package audio
 
 import (
-	"go.akarpov.ru/aego/modules/audio/core/pump"
+	"go.akarpov.ru/aego/audio/pump"
 	"go.akarpov.ru/aego/platform"
 )
 

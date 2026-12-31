@@ -5,7 +5,7 @@ import (
 	"image"
 	"testing"
 
-	art "go.akarpov.ru/aego/modules/art/document"
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/modules/render2d"
 	"go.akarpov.ru/aego/render/texture"
 	"go.akarpov.ru/aego/scene"

@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/editor/core/artedit"
-	art "go.akarpov.ru/aego/modules/art/document"
 	"go.akarpov.ru/aego/scene"
 )
 

@@ -4,12 +4,12 @@ import (
 	"math"
 	"testing"
 
+	"go.akarpov.ru/aego/audio/mix"
 	lp "go.akarpov.ru/aego/contracts/localplay"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/engine"
 	"go.akarpov.ru/aego/engine/schema"
-	"go.akarpov.ru/aego/modules/audio/core/mix"
 	"go.akarpov.ru/aego/scene"
 )
 

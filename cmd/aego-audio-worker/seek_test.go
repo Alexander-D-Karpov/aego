@@ -4,8 +4,8 @@ import (
 	"math"
 	"testing"
 
-	"go.akarpov.ru/aego/modules/audio/core/mix"
-	"go.akarpov.ru/aego/modules/audio/core/workerproto"
+	"go.akarpov.ru/aego/audio/mix"
+	"go.akarpov.ru/aego/audio/workerproto"
 )
 
 // The actual service's JSON decoder, source registry and mixer all participate; this does not attach a browser worker or physical output.

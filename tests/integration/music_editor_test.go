@@ -14,13 +14,13 @@ import (
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/audiosidecar"
 	"go.akarpov.ru/aego/asset/loader"
+	"go.akarpov.ru/aego/audio/edit"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/editor/core/dataedit"
 	"go.akarpov.ru/aego/engine"
 	"go.akarpov.ru/aego/engine/schema"
 	"go.akarpov.ru/aego/modules/audio"
-	"go.akarpov.ru/aego/modules/audio/core/edit"
 	"go.akarpov.ru/aego/project"
 )
 

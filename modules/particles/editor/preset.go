@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/importers/artsource"
 	"go.akarpov.ru/aego/asset/pipeline"
@@ -21,7 +22,6 @@ import (
 	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/engine/schema"
 	"go.akarpov.ru/aego/format/aetext"
-	art "go.akarpov.ru/aego/modules/art/document"
 	"go.akarpov.ru/aego/modules/particles"
 	"go.akarpov.ru/aego/modules/particles/editor/controls"
 	"go.akarpov.ru/aego/platform/input"

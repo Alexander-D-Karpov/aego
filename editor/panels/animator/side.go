@@ -3,11 +3,11 @@ package animator
 import (
 	"strconv"
 
+	"go.akarpov.ru/aego/anim"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/editor/core/document"
 	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/format/aetext"
-	"go.akarpov.ru/aego/modules/animation/anim"
 	"go.akarpov.ru/aego/scene/mutate"
 	"go.akarpov.ru/aego/ui/core"
 	"go.akarpov.ru/aego/ui/widgets"

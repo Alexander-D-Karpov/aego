@@ -5,7 +5,7 @@ import (
 	"image"
 	"testing"
 
-	art "go.akarpov.ru/aego/modules/art/document"
+	art "go.akarpov.ru/aego/art/document"
 )
 
 func TestEffectTemplatesUseOrdinaryDirtyDocumentsAndIndependentHistory(t *testing.T) {

@@ -5,8 +5,8 @@ import (
 	"strconv"
 	"strings"
 
+	"go.akarpov.ru/aego/anim"
 	"go.akarpov.ru/aego/format/aetext"
-	"go.akarpov.ru/aego/modules/animation/anim"
 	"go.akarpov.ru/aego/scene/mutate"
 )
 

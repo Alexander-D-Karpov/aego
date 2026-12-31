@@ -6,11 +6,11 @@ import (
 	"image/color"
 	"image/draw"
 
+	"go.akarpov.ru/aego/anim"
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/editor/core/preview"
 	"go.akarpov.ru/aego/editor/ext"
 	"go.akarpov.ru/aego/format/aetext"
-	"go.akarpov.ru/aego/modules/animation/anim"
 )
 
 func RegisterThumbnails(r *ext.Registry) error {

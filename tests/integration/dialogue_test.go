@@ -13,7 +13,7 @@ import (
 	"go.akarpov.ru/aego/format/dialogue"
 	"go.akarpov.ru/aego/modules/narrative"
 	"go.akarpov.ru/aego/modules/savegame"
-	"go.akarpov.ru/aego/modules/savegame/save"
+	"go.akarpov.ru/aego/save"
 )
 
 func TestDialogueChoiceSaveAndCommands(t *testing.T) {

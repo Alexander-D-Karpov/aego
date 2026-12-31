@@ -11,8 +11,10 @@ import (
 	"testing"
 	"time"
 
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/data"
 	"go.akarpov.ru/aego/editor/core/artedit"
 	edcontext "go.akarpov.ru/aego/editor/core/context"
 	"go.akarpov.ru/aego/editor/core/document"
@@ -21,8 +23,6 @@ import (
 	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/engine/schema"
 	"go.akarpov.ru/aego/format/aetext"
-	art "go.akarpov.ru/aego/modules/art/document"
-	"go.akarpov.ru/aego/modules/dataasset/data"
 	"go.akarpov.ru/aego/project"
 	"go.akarpov.ru/aego/scene"
 )

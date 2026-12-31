@@ -35,7 +35,7 @@ class ChangePlanTest(unittest.TestCase):
             result = PLAN.plan(ROOT, ['format/sequence/run.go', 'examples/last-signal/assets/operator.aedialogue'])
         graph.assert_called_once_with(ROOT, ['format/sequence/run.go'])
         self.assertTrue({'test-story-fast','test-story-wasm','ci-full'} <= set(result['suggested_make_targets']))
-        for path in ('modules/narrative/module.mk','render/recording/live.go','format/matroska/movie.go','modules/audio/core/mix/tap.go'):
+        for path in ('modules/narrative/module.mk','render/recording/live.go','format/matroska/movie.go','audio/mix/tap.go'):
             with mock.patch.object(PLAN.affected_packages, 'affected_packages', return_value=['go.akarpov.ru/aego/format/sequence']):
                 self.assertIn('test-story-fast', PLAN.plan(ROOT,[path])['suggested_make_targets'])
 

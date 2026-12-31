@@ -6,13 +6,13 @@ import (
 	"strconv"
 	"strings"
 
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/editor/core/assetops"
 	"go.akarpov.ru/aego/editor/core/command"
 	"go.akarpov.ru/aego/editor/core/context"
 	"go.akarpov.ru/aego/editor/ext"
 	"go.akarpov.ru/aego/engine/i18n"
-	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 func registerArtCreate(r *ext.Registry) error {

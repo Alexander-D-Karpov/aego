@@ -13,10 +13,10 @@ import (
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/format/aetext"
 	"go.akarpov.ru/aego/modules/savegame"
-	"go.akarpov.ru/aego/modules/savegame/save"
 	"go.akarpov.ru/aego/project"
 	"go.akarpov.ru/aego/runtime/bundle"
 	"go.akarpov.ru/aego/runtime/player"
+	"go.akarpov.ru/aego/save"
 )
 
 func TestMissingSavedChapterInstallAndRetry(t *testing.T) {

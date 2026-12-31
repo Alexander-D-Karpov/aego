@@ -11,11 +11,11 @@ import (
 	"runtime"
 	"testing"
 
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/engine"
 	"go.akarpov.ru/aego/gpu"
-	art "go.akarpov.ru/aego/modules/art/document"
 	"go.akarpov.ru/aego/render"
 	"go.akarpov.ru/aego/render/view"
 )

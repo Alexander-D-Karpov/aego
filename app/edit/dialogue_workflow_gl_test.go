@@ -24,10 +24,10 @@ import (
 	"go.akarpov.ru/aego/modules/gameui"
 	"go.akarpov.ru/aego/modules/narrative"
 	"go.akarpov.ru/aego/modules/savegame"
-	"go.akarpov.ru/aego/modules/savegame/save"
 	"go.akarpov.ru/aego/platform/input"
 	"go.akarpov.ru/aego/platform/sdl"
 	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/save"
 )
 
 func TestDialogueGraphAndChoicesNative(t *testing.T) {

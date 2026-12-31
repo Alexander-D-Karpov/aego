@@ -4,8 +4,8 @@ import (
 	"math"
 	"strconv"
 
+	"go.akarpov.ru/aego/audio/edit"
 	"go.akarpov.ru/aego/core/mathx"
-	"go.akarpov.ru/aego/modules/audio/core/edit"
 	"go.akarpov.ru/aego/ui/core"
 )
 

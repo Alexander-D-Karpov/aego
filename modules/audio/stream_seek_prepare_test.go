@@ -12,8 +12,8 @@ import (
 	"time"
 
 	"go.akarpov.ru/aego/asset"
-	"go.akarpov.ru/aego/modules/audio/core/codec"
-	"go.akarpov.ru/aego/modules/audio/core/codec/wav"
+	"go.akarpov.ru/aego/audio/codec"
+	"go.akarpov.ru/aego/audio/codec/wav"
 )
 
 func streamSeekFixture() (*asset.AudioArtifact, []float32) {

@@ -12,10 +12,10 @@ import (
 	"go.akarpov.ru/aego/modules/gameui"
 	"go.akarpov.ru/aego/modules/narrative"
 	"go.akarpov.ru/aego/modules/savegame"
-	"go.akarpov.ru/aego/modules/savegame/save"
 	"go.akarpov.ru/aego/platform"
 	"go.akarpov.ru/aego/platform/headless"
 	raw "go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/save"
 )
 
 type relaySpeech struct {

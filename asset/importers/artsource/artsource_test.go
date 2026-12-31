@@ -7,10 +7,10 @@ import (
 	"strings"
 	"testing"
 
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/pipeline"
 	"go.akarpov.ru/aego/core/ids"
-	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 func testSource(t *testing.T) (*pipeline.ImportContext, *art.Session) {
@@ -47,7 +47,7 @@ func TestInvalidSourcesExplainHowToCreateOrImport(t *testing.T) {
 		{"blank text", []byte("\n"), "empty .aeart"},
 		{"invalid", []byte("not a drawing"), "invalid .aeart"},
 		{"renamed aseprite", func() []byte {
-			data, err := os.ReadFile(filepath.Join("..", "..", "..", "modules", "art", "document", "testdata", "aseprite", "upstream", "tags3.aseprite"))
+			data, err := os.ReadFile(filepath.Join("..", "..", "..", "art", "document", "testdata", "aseprite", "upstream", "tags3.aseprite"))
 			if err != nil {
 				t.Fatal(err)
 			}

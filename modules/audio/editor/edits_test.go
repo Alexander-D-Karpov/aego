@@ -11,6 +11,11 @@ import (
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/audiosidecar"
 	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/audio/codec"
+	"go.akarpov.ru/aego/audio/codec/wav"
+	"go.akarpov.ru/aego/audio/edit"
+	"go.akarpov.ru/aego/audio/edit/codecsource"
+	"go.akarpov.ru/aego/audio/mix"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/demos"
 	"go.akarpov.ru/aego/editor/core/assetops"
@@ -18,11 +23,6 @@ import (
 	"go.akarpov.ru/aego/engine/module"
 	"go.akarpov.ru/aego/format/aetext"
 	"go.akarpov.ru/aego/modules/audio"
-	"go.akarpov.ru/aego/modules/audio/core/codec"
-	"go.akarpov.ru/aego/modules/audio/core/codec/wav"
-	"go.akarpov.ru/aego/modules/audio/core/edit"
-	"go.akarpov.ru/aego/modules/audio/core/edit/codecsource"
-	"go.akarpov.ru/aego/modules/audio/core/mix"
 	"go.akarpov.ru/aego/scene"
 )
 

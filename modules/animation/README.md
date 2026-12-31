@@ -4,7 +4,7 @@ Play individual clips or drive an Animator from a state machine. Use a controlle
 
 [`animation.New()`](module.go) registers as `animation`. Include [`script`](../scripting/README.md) in a custom catalog.
 
-Start with the [clip and controller formats](anim/) and [state machine](controller/). The [Animator step](animator_step.go) advances playback. [Editor tools](editor/) edit the source assets.
+Start with the [clip and controller formats](../../anim/) and [state machine](controller/). The [Animator step](animator_step.go) advances playback. [Editor tools](editor/) edit the source assets.
 
 ## Example
 

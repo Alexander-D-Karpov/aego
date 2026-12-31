@@ -3,12 +3,12 @@ package animclip
 import (
 	"strconv"
 
+	"go.akarpov.ru/aego/anim"
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/pipeline"
 	"go.akarpov.ru/aego/core/errs"
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/format/aetext"
-	"go.akarpov.ru/aego/modules/animation/anim"
 )
 
 const (

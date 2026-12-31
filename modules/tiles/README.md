@@ -10,7 +10,7 @@ Start with [chunks](chunk.go) and [terrain rules](terrain.go). The [Tiled](impor
 
 Import a map with an external level and an IntGrid layer. Edit a cell locally, change the same cell at the source and inspect the conflict before applying the reimport.
 
-[Tilemaps](res/docs/tiles.md) · [Navigation](../navigation/README.md)
+[Tilemaps](res/docs/tiles.md) · [Navigation](../../navigation/README.md)
 
 ## Check from the repository root
 

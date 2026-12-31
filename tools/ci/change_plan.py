@@ -112,7 +112,7 @@ def plan(root, paths):
             names.append('scenarios')
         names = list(dict.fromkeys(names))
         if name.startswith(("format/dialogue/", "format/sequence/", "format/captions/", "format/matroska/",
-                            "format/capture/", "core/mediatime/", "modules/audio/core/mix/", "render/recording/",
+                            "format/capture/", "core/mediatime/", "audio/mix/", "render/recording/",
                             "modules/narrative/", "examples/last-signal/", "tools/mediaprobe/", "tests/storyreplay/")):
             names.append("story")
         if name.startswith('tools/gen') and not name.startswith('tools/gendocs/site/static/'):

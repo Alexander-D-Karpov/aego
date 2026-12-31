@@ -9,10 +9,10 @@ import (
 	"testing"
 
 	"go.akarpov.ru/aego/asset"
-	"go.akarpov.ru/aego/modules/audio/core/codec"
-	"go.akarpov.ru/aego/modules/audio/core/codec/wav"
-	"go.akarpov.ru/aego/modules/audio/core/edit"
-	"go.akarpov.ru/aego/modules/audio/core/edit/codecsource"
+	"go.akarpov.ru/aego/audio/codec"
+	"go.akarpov.ru/aego/audio/codec/wav"
+	"go.akarpov.ru/aego/audio/edit"
+	"go.akarpov.ru/aego/audio/edit/codecsource"
 )
 
 // In-memory integration only: the production importer and Save paths still reject the version-2 metadata rather than applying this edit.

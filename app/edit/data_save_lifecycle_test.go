@@ -7,12 +7,12 @@ import (
 	"testing"
 
 	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/data"
 	"go.akarpov.ru/aego/editor/core/context"
 	"go.akarpov.ru/aego/editor/core/document"
 	"go.akarpov.ru/aego/editor/core/workspace"
 	"go.akarpov.ru/aego/engine/schema"
 	"go.akarpov.ru/aego/format/aetext"
-	"go.akarpov.ru/aego/modules/dataasset/data"
 )
 
 type structuredSaveFixture struct {

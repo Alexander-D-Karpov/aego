@@ -10,8 +10,8 @@ import (
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/engine"
 	"go.akarpov.ru/aego/format/aetext"
-	"go.akarpov.ru/aego/modules/savegame/save"
 	raw "go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/save"
 )
 
 func TestSeatCaptureAndHandoff(t *testing.T) {

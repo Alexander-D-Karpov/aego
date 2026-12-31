@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"slices"
 
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/engine/i18n"
-	art "go.akarpov.ru/aego/modules/art/document"
 	"go.akarpov.ru/aego/ui/core"
 	"go.akarpov.ru/aego/ui/widgets"
 )

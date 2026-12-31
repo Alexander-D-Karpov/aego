@@ -8,10 +8,10 @@ import (
 	"strings"
 
 	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/audio/codec"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/engine/schema"
 	"go.akarpov.ru/aego/modules/audio"
-	"go.akarpov.ru/aego/modules/audio/core/codec"
 	"go.akarpov.ru/aego/modules/particles"
 	"go.akarpov.ru/aego/modules/render2d"
 	"go.akarpov.ru/aego/modules/savegame"

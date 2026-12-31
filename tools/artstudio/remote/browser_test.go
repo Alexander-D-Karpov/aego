@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	art "go.akarpov.ru/aego/modules/art/document"
+	art "go.akarpov.ru/aego/art/document"
 )
 
 // AEGO_REMOTE_BROWSER opts into the prepared Chromium and Firefox installations.

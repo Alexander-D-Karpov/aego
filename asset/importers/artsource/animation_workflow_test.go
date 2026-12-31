@@ -6,9 +6,9 @@ import (
 	"math"
 	"testing"
 
+	"go.akarpov.ru/aego/anim"
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/asset"
-	"go.akarpov.ru/aego/modules/animation/anim"
-	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 func TestLinkedFramesAndTaggedClipUseRuntimeAnimation(t *testing.T) {

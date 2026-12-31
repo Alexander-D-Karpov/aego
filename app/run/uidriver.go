@@ -18,12 +18,12 @@ import (
 	"go.akarpov.ru/aego/engine/schema"
 	"go.akarpov.ru/aego/modules/gameui"
 	"go.akarpov.ru/aego/modules/input"
-	"go.akarpov.ru/aego/modules/savegame/save"
 	"go.akarpov.ru/aego/modules/settings"
 	"go.akarpov.ru/aego/platform"
 	"go.akarpov.ru/aego/platform/headless"
 	raw "go.akarpov.ru/aego/platform/input"
 	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/save"
 	"go.akarpov.ru/aego/scene/mutate"
 	"go.akarpov.ru/aego/sdk"
 )

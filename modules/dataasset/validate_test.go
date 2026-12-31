@@ -4,10 +4,10 @@ import (
 	"testing"
 
 	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/data"
 	"go.akarpov.ru/aego/engine/module"
 	"go.akarpov.ru/aego/engine/schema"
 	"go.akarpov.ru/aego/format/aetext"
-	"go.akarpov.ru/aego/modules/dataasset/data"
 )
 
 type stats struct {

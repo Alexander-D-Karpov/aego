@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	art "go.akarpov.ru/aego/modules/art/document"
+	art "go.akarpov.ru/aego/art/document"
 )
 
 // ArtHost edits the open document on the editor mutation thread so offline callers cannot overwrite dirty pixels.

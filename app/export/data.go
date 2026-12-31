@@ -327,7 +327,7 @@ func (j *job) license(lib bundle.Lib, src, name string) bundle.Lib {
 }
 
 func (j *job) libs() []bundle.Lib {
-	vorbis := j.license(bundle.Lib{Name: "oggvorbis", Link: "static"}, filepath.Join(j.opt.Engine, "modules", "audio", "core", "codec", "vorbis", "internal", "oggvorbis", "LICENSE"), "oggvorbis.txt")
+	vorbis := j.license(bundle.Lib{Name: "oggvorbis", Link: "static"}, filepath.Join(j.opt.Engine, "audio", "codec", "vorbis", "internal", "oggvorbis", "LICENSE"), "oggvorbis.txt")
 	var host bundle.Lib
 	if j.t.Web() {
 		host = j.license(bundle.Lib{Name: "Go wasm_exec.js", Link: "script", File: webExec}, goLicense(j.goroot), "Go.txt")

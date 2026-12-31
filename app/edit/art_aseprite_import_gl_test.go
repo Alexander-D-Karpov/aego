@@ -11,9 +11,9 @@ import (
 	"runtime"
 	"testing"
 
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/editor/core/artedit"
-	art "go.akarpov.ru/aego/modules/art/document"
 	"go.akarpov.ru/aego/platform/input"
 	"go.akarpov.ru/aego/platform/sdl"
 	"go.akarpov.ru/aego/project"
@@ -23,7 +23,7 @@ import (
 func TestAsepriteImportNativeEditor(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
-	data, err := os.ReadFile(filepath.Join("..", "..", "modules", "art", "document", "testdata", "aseprite", "upstream", "tags3.aseprite"))
+	data, err := os.ReadFile(filepath.Join("..", "..", "art", "document", "testdata", "aseprite", "upstream", "tags3.aseprite"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -153,7 +153,7 @@ func TestAsepriteImportNativeEditor(t *testing.T) {
 func TestAsepriteImportNativeWarningsNeedConsent(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
-	data, err := os.ReadFile(filepath.Join("..", "..", "modules", "art", "document", "testdata", "aseprite", "upstream", "tags3x123reps.aseprite"))
+	data, err := os.ReadFile(filepath.Join("..", "..", "art", "document", "testdata", "aseprite", "upstream", "tags3x123reps.aseprite"))
 	if err != nil {
 		t.Fatal(err)
 	}

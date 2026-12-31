@@ -9,10 +9,10 @@ import (
 	"image"
 	"os"
 
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/editor/core/document"
 	"go.akarpov.ru/aego/editor/core/history"
 	"go.akarpov.ru/aego/engine/i18n"
-	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 // Document shares the open AssetBinding model and its dirty pixels through UI-thread Session and History operations.

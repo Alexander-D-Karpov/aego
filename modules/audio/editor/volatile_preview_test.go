@@ -12,9 +12,9 @@ import (
 	"time"
 
 	"go.akarpov.ru/aego/asset/audiosidecar"
+	"go.akarpov.ru/aego/audio/edit"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/mathx"
-	"go.akarpov.ru/aego/modules/audio/core/edit"
 	"go.akarpov.ru/aego/platform/input"
 )
 

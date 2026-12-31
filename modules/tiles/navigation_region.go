@@ -6,7 +6,7 @@ import (
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/mathx"
-	"go.akarpov.ru/aego/modules/navigation/grid"
+	"go.akarpov.ru/aego/navigation/grid"
 	"go.akarpov.ru/aego/scene"
 )
 

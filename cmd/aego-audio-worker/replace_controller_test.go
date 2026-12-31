@@ -4,8 +4,8 @@ import (
 	"math"
 	"testing"
 
-	"go.akarpov.ru/aego/modules/audio/core/mix"
-	"go.akarpov.ru/aego/modules/audio/core/workerproto"
+	"go.akarpov.ru/aego/audio/mix"
+	"go.akarpov.ru/aego/audio/workerproto"
 )
 
 func TestControllerReplaceStreamTransfersAndReleasesSources(t *testing.T) {

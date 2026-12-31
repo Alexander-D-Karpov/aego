@@ -17,11 +17,11 @@ import (
 	"testing"
 	"time"
 
+	"go.akarpov.ru/aego/anim"
+	art "go.akarpov.ru/aego/art/document"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/format/aetext"
-	"go.akarpov.ru/aego/modules/animation/anim"
-	art "go.akarpov.ru/aego/modules/art/document"
 	"go.akarpov.ru/aego/project"
 )
 

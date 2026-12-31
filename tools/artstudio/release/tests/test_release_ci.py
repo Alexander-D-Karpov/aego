@@ -28,7 +28,7 @@ class ReleaseCIRunnerTest(unittest.TestCase):
         for operation in ('test', 'vet'):
             matches = [args for args in commands if args[:2] == ['go', operation]]
             self.assertEqual(len(matches), 1, (operation, commands))
-            self.assertIn('./modules/art/document/...', matches[0], (operation, commands))
+            self.assertIn('./art/document/...', matches[0], (operation, commands))
 
     def run_fixture(self, *, configured, custom_parity=False, fail='', missing=False):
         with tempfile.TemporaryDirectory(prefix='aego-release-ci-test-') as directory:

@@ -9,8 +9,8 @@ import (
 	"go.akarpov.ru/aego/format/dialogue"
 	"go.akarpov.ru/aego/modules/audio"
 	"go.akarpov.ru/aego/modules/narrative"
-	"go.akarpov.ru/aego/modules/savegame/save"
 	raw "go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/save"
 )
 
 func TestTopdownRadio(t *testing.T) {

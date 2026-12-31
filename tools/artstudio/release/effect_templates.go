@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	art "go.akarpov.ru/aego/modules/art/document"
+	art "go.akarpov.ru/aego/art/document"
 )
 
 // The downloadable starters and thumbnails come from the same checked-in art documents used by both native New Effect and the Go/WASM New dialog.

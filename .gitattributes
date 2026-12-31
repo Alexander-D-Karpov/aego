@@ -72,7 +72,7 @@ tools/gendocs/site/static/fonts/IBM-Plex-OFL.txt -text !eol
 
 # Keep generated bindings, imported code and visual baselines out of default review diffs.
 gpu/gl33/gl/** linguist-generated
-modules/audio/core/codec/vorbis/internal/** linguist-vendored
+audio/codec/vorbis/internal/** linguist-vendored
 render/text/internal/typelib/** linguist-vendored
 third_party/** linguist-vendored
 docs/icons.md linguist-generated
