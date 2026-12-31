@@ -1,12 +1,16 @@
 package scene
 
 import (
+	"maps"
+	"math/rand/v2"
+	"slices"
 	"testing"
 
+	"go.akarpov.ru/aego/core/strs"
 	"go.akarpov.ru/aego/engine/schema"
 )
 
-func tagScene(t *testing.T) *Scene {
+func tagScene(t testing.TB) *Scene {
 	t.Helper()
 	types := NewTypes(schema.NewRegistry())
 	if err := RegisterComponent[Tags](types, schema.Name(TagsName)); err != nil {
@@ -80,5 +84,102 @@ func TestTagQueryAllocatesNothing(t *testing.T) {
 	s.WithTag("Group", out)
 	if n := testing.AllocsPerRun(50, func() { s.WithTag("Group", out) }); n != 0 {
 		t.Fatalf("WithTag allocates %v", n)
+	}
+}
+
+// expectedLists removes and appends one node at a time, in the order the nodes changed.
+func expectedLists(s *Scene, x *tagIndex) map[strs.StringID][]NodeHandle {
+	lists := map[strs.StringID][]NodeHandle{}
+	for id, l := range x.lists {
+		lists[id] = slices.Clone(l)
+	}
+	for _, h := range x.dirty {
+		var next []strs.StringID
+		if t, ok := Get[Tags](s, h); ok && s.IsAlive(h) {
+			for _, tag := range t.Tags {
+				for i := range len(tag) + 1 {
+					if i == len(tag) || tag[i] == '.' {
+						if id := s.interner.Intern(tag[:i]); !slices.Contains(next, id) {
+							next = append(next, id)
+						}
+					}
+				}
+			}
+		}
+		for _, id := range x.byNode[h] {
+			if !slices.Contains(next, id) {
+				lists[id] = slices.DeleteFunc(lists[id], func(n NodeHandle) bool { return n == h })
+			}
+		}
+		for _, id := range next {
+			if !slices.Contains(x.byNode[h], id) {
+				lists[id] = append(lists[id], h)
+			}
+		}
+	}
+	return lists
+}
+
+func TestTagListsKeepTheirOrder(t *testing.T) {
+	r := rand.New(rand.NewPCG(4, 4))
+	s := tagScene(t)
+	x := s.tagIdx()
+	tags := []string{"Enemy", "Enemy.Flying", "Enemy.Ground.Tank", "Pickup", "Player"}
+	var live []NodeHandle
+	largest := 0
+	for round := range 1500 {
+		for range r.IntN(60) {
+			switch op := r.IntN(6); {
+			case op < 2 || len(live) == 0:
+				h := s.Create(s.Root(), "n")
+				live = append(live, h)
+				s.AddTag(h, tags[r.IntN(len(tags))])
+			case op == 2:
+				i := r.IntN(len(live))
+				s.Destroy(live[i])
+				live = slices.Delete(live, i, i+1)
+			case op == 3:
+				s.AddTag(live[r.IntN(len(live))], tags[r.IntN(len(tags))])
+			default:
+				s.RemoveTag(live[r.IntN(len(live))], tags[r.IntN(len(tags))])
+			}
+		}
+		if r.IntN(25) == 0 {
+			for _, h := range live {
+				s.Destroy(h)
+			}
+			live = live[:0]
+		}
+		s.Flush()
+		want := expectedLists(s, x)
+		before := len(x.byNode)
+		x.refresh(s)
+		largest = max(largest, before-len(x.byNode))
+		if !maps.EqualFunc(x.lists, want, slices.Equal[[]NodeHandle]) {
+			t.Fatalf("round %d: lists %v, want %v", round, x.lists, want)
+		}
+	}
+	if largest < 50 {
+		t.Fatalf("at most %d nodes lost their tags at once", largest)
+	}
+}
+
+func BenchmarkDestroyTagged2000(b *testing.B) {
+	for b.Loop() {
+		b.StopTimer()
+		s := tagScene(b)
+		nodes := make([]NodeHandle, 2000)
+		for i := range nodes {
+			nodes[i] = s.Create(s.Root(), "n")
+			s.AddTag(nodes[i], "Enemy.Ground")
+		}
+		s.Flush()
+		s.HasTag(nodes[0], "Enemy")
+		b.StartTimer()
+		for _, h := range slices.Backward(nodes) {
+			s.Destroy(h)
+		}
+		s.Flush()
+		s.HasTag(nodes[0], "Enemy")
 	}
 }

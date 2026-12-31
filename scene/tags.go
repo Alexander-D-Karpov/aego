@@ -1,6 +1,7 @@
 package scene
 
 import (
+	"cmp"
 	"reflect"
 	"slices"
 
@@ -23,6 +24,12 @@ type tagIndex struct {
 	pending map[NodeHandle]bool
 	dirty   []NodeHandle
 	scratch []strs.StringID
+	lost    []lostTag
+}
+
+type lostTag struct {
+	id   strs.StringID
+	node NodeHandle
 }
 
 func ValidTag(tag string) bool {
@@ -96,13 +103,31 @@ func (x *tagIndex) refresh(s *Scene) {
 		delete(x.pending, h)
 	}
 	x.dirty = x.dirty[:0]
+	x.dropLost()
 }
 
-func dropNode(list []NodeHandle, h NodeHandle) []NodeHandle {
-	if i := slices.Index(list, h); i >= 0 {
-		return slices.Delete(list, i, i+1)
+// dropLost takes nodes out of the lists of the tags they lost. Many nodes that lost one tag leave its list in a single pass; the rest keep their order.
+func (x *tagIndex) dropLost() {
+	slices.SortStableFunc(x.lost, func(a, b lostTag) int { return cmp.Compare(a.id, b.id) })
+	for i := 0; i < len(x.lost); {
+		id, end := x.lost[i].id, i+1
+		for end < len(x.lost) && x.lost[end].id == id {
+			end++
+		}
+		list := x.lists[id]
+		if end-i < 8 {
+			for _, l := range x.lost[i:end] {
+				if at := slices.Index(list, l.node); at >= 0 {
+					list = slices.Delete(list, at, at+1)
+				}
+			}
+		} else {
+			list = slices.DeleteFunc(list, func(h NodeHandle) bool { return !slices.Contains(x.byNode[h], id) })
+		}
+		x.lists[id] = list
+		i = end
 	}
-	return list
+	x.lost = x.lost[:0]
 }
 
 func (x *tagIndex) reindex(s *Scene, h NodeHandle) {
@@ -127,7 +152,7 @@ func (x *tagIndex) reindex(s *Scene, h NodeHandle) {
 	old := x.byNode[h]
 	for _, id := range old {
 		if !slices.Contains(next, id) {
-			x.lists[id] = dropNode(x.lists[id], h)
+			x.lost = append(x.lost, lostTag{id, h})
 		}
 	}
 	for _, id := range next {
