@@ -64,6 +64,7 @@ type Scene struct {
 	pendingOps    int
 	byID          map[ids.NodeID]NodeHandle
 	byName        map[nameKey]NodeHandle
+	freeSuffix    map[suffixKey]int   // Every lower number of the same name is taken.
 	snapshotIndex *snapshotIndexCache // Invalidate before changing either index.
 	storesByGo    map[reflect.Type]anyStore
 	storesByID    map[schema.TypeID]anyStore
@@ -97,6 +98,7 @@ func New(types *Types, res asset.Resolver, opt Options) *Scene {
 		interner:      strs.NewInterner(),
 		byID:          make(map[ids.NodeID]NodeHandle, opt.InitialNodes),
 		byName:        make(map[nameKey]NodeHandle, opt.InitialNodes),
+		freeSuffix:    map[suffixKey]int{},
 		snapshotIndex: &snapshotIndexCache{},
 		storesByGo:    map[reflect.Type]anyStore{},
 		storesByID:    map[schema.TypeID]anyStore{},

@@ -72,17 +72,71 @@ func (s *Scene) uniqueName(parent NodeHandle, name string, self NodeHandle) stri
 			base = name[:i]
 		}
 	}
-	for n := 2; n < 1<<20; n++ {
-		candidate := base + "_" + strconv.Itoa(n)
-		cid, ok := s.interner.Lookup(candidate)
-		if !ok {
-			return candidate
-		}
-		if existing, taken := s.byName[nameKey{parent: parent, name: cid}]; !taken || existing == self {
-			return candidate
+	key := suffixKey{parent: parent, base: base}
+	first := max(firstSuffix, s.freeSuffix[key])
+	if n, ok := s.node(self); ok && s.byName[nameKey{parent: parent, name: n.name}] == self {
+		// A node that already holds one of the skipped numbers keeps it.
+		current := s.interner.String(n.name)
+		if b, k, ok := splitSuffix(current); ok && b == base && k < first {
+			return current
 		}
 	}
+	for n := first; n < 1<<20; n++ {
+		candidate := base + "_" + strconv.Itoa(n)
+		if cid, ok := s.interner.Lookup(candidate); ok {
+			if existing, taken := s.byName[nameKey{parent: parent, name: cid}]; taken && existing != self {
+				continue
+			}
+		}
+		if n > firstSuffix {
+			s.freeSuffix[key] = n
+		}
+		return candidate
+	}
 	return base + "_" + ids.NewNodeID().String()[:8]
+}
+
+const firstSuffix = 2
+
+// suffixKey names the children of one parent that share a base name: Bullet, Bullet_2, Bullet_3.
+type suffixKey struct {
+	parent NodeHandle
+	base   string
+}
+
+// splitSuffix reads the number uniqueName appended to a name.
+func splitSuffix(name string) (base string, n int, ok bool) {
+	i := strings.LastIndexByte(name, '_')
+	if i <= 0 || i+1 == len(name) || len(name)-i > 8 || name[i+1] == '0' {
+		return "", 0, false
+	}
+	for _, c := range []byte(name[i+1:]) {
+		if c < '0' || c > '9' {
+			return "", 0, false
+		}
+		n = n*10 + int(c-'0')
+	}
+	return name[:i], n, n >= firstSuffix
+}
+
+// releaseSuffix makes the number of a freed name the next one to try. The entry goes with the lowest number, so none outlives the nodes that share the name.
+func (s *Scene) releaseSuffix(parent NodeHandle, name strs.StringID) {
+	if len(s.freeSuffix) == 0 {
+		return
+	}
+	base, n, ok := splitSuffix(s.interner.String(name))
+	if !ok {
+		return
+	}
+	key := suffixKey{parent: parent, base: base}
+	if n >= s.freeSuffix[key] {
+		return
+	}
+	if n == firstSuffix {
+		delete(s.freeSuffix, key)
+		return
+	}
+	s.freeSuffix[key] = n
 }
 
 func (s *Scene) insertNameIndex(h NodeHandle, n *nodeData) {
@@ -98,6 +152,7 @@ func (s *Scene) removeNameIndex(h NodeHandle, n *nodeData) {
 	if existing, ok := s.byName[key]; ok && existing == h {
 		s.invalidateSnapshotIndex()
 		delete(s.byName, key)
+		s.releaseSuffix(n.parent, n.name)
 	}
 }
 

@@ -84,6 +84,7 @@ func (s *Scene) Restore(key rewind.Key) {
 		s.byID[e.id] = e.h
 	}
 	clear(s.byName)
+	clear(s.freeSuffix)
 	for _, e := range k.byName {
 		s.byName[e.key] = e.h
 	}

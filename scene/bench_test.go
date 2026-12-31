@@ -62,3 +62,14 @@ func BenchmarkCreateDestroy(b *testing.B) {
 		s.Flush()
 	}
 }
+
+func BenchmarkCreateSameName(b *testing.B) {
+	const nodes = 1000
+	for b.Loop() {
+		s := New(newTypes(b), nil, Options{InitialNodes: nodes})
+		for range nodes {
+			s.Create(s.Root(), "Bullet")
+		}
+		s.Flush()
+	}
+}
