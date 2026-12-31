@@ -26,6 +26,8 @@ type ViewFrame struct {
 	sets              []lighting.Set
 	setIndex          map[lighting.Set]uint32
 	litCount          int
+	selectNS          uint64 // Time of the sampled light selections.
+	selectSamples     int
 	lightResources    *lightingView
 	output            *lightingOutput
 	outputOriginal    view.View
@@ -69,7 +71,7 @@ func (f *ViewFrame) reset(v view.View) {
 	f.droppedLights = f.droppedLights[:0]
 	f.sets = f.sets[:0]
 	clear(f.setIndex)
-	f.litCount = 0
+	f.litCount, f.selectNS, f.selectSamples = 0, 0, 0
 	f.lightResources = nil
 	f.output = nil
 	f.postProcess = nil
@@ -94,6 +96,9 @@ func (f *ViewFrame) End() {
 	r.sprites3d.Sort()
 	r.meshes.Sort()
 	r.stats.ZClamped += r.batcher.Clamped()
+	if f.selectSamples > 0 {
+		r.stats.LightingSelectNS += f.selectNS * uint64(f.litCount) / uint64(f.selectSamples)
+	}
 	if f.drawCanvas() {
 		return
 	}
@@ -159,9 +164,22 @@ func (f *ViewFrame) Lighting(input *lighting.Input) error {
 	return nil
 }
 
+// Reading the clock costs more than selecting lights, so one receiver in lightSample is timed for LightingSelectNS.
+const lightSample = 16
+
 func (f *ViewFrame) lightSet(bounds mathx.AABB2, layers uint64) uint32 {
+	f.litCount++
+	if f.litCount%lightSample != 1 {
+		return f.selectLights(bounds, layers)
+	}
 	start := time.Now()
-	defer func() { f.r.stats.LightingSelectNS += uint64(time.Since(start)) }()
+	id := f.selectLights(bounds, layers)
+	f.selectNS += uint64(time.Since(start))
+	f.selectSamples++
+	return id
+}
+
+func (f *ViewFrame) selectLights(bounds mathx.AABB2, layers uint64) uint32 {
 	var set lighting.Set
 	dropped := 0
 	if f.lighting != nil && !f.lighting.Disabled && !f.lightingInvalid {
@@ -202,7 +220,6 @@ func (f *ViewFrame) lightSet(bounds mathx.AABB2, layers uint64) uint32 {
 			}
 		}
 	}
-	f.litCount++
 	if f.setIndex == nil {
 		f.setIndex = make(map[lighting.Set]uint32)
 	}

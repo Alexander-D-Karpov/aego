@@ -151,6 +151,29 @@ func TestLightingDroppedIdentitiesAreUniquePerView(t *testing.T) {
 	dev.EndFrame()
 }
 
+func TestLightingSelectTimeIsEstimatedFromSamples(t *testing.T) {
+	r, dev := newTestRenderer(t, 64)
+	in := lighting.Input{Lights: []lighting.Light{{ID: ids.NodeID{Lo: 1}, Color: mathx.White, Intensity: 1, Height: 1, Range: 10, Layers: 1}}}
+	f := dev.BeginFrame(1280, 720)
+	if err := r.BeginFrame(f, 1280, 720, 1); err != nil {
+		t.Fatal(err)
+	}
+	vf := r.View(worldView())
+	if err := vf.Lighting(&in); err != nil {
+		t.Fatal(err)
+	}
+	const receivers = 100 * lightSample
+	for range receivers {
+		vf.lightSet(mathx.AABB2{}, 1)
+	}
+	vf.End()
+	if vf.selectSamples != 100 || r.stats.LightingSelectNS != vf.selectNS*lightSample {
+		t.Fatalf("samples = %d, time = %d ns, want 100 samples scaled to %d receivers", vf.selectSamples, r.stats.LightingSelectNS, receivers)
+	}
+	r.EndFrame()
+	dev.EndFrame()
+}
+
 func TestLightingSetSharesBindingsWhenReceiverInfluenceOrderChanges(t *testing.T) {
 	r, dev := newTestRenderer(t, 64)
 	in := lighting.Input{Lights: []lighting.Light{
