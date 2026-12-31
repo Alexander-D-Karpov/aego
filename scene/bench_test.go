@@ -73,3 +73,14 @@ func BenchmarkCreateSameName(b *testing.B) {
 		s.Flush()
 	}
 }
+
+func BenchmarkMoveAndReadWorld(b *testing.B) {
+	s, leaves := buildScene(b, 100, 9)
+	b.ReportAllocs()
+	for b.Loop() {
+		for i, h := range leaves {
+			s.SetPosition(h, mathx.Vec2{X: float32(i)})
+			s.WorldPosition(h)
+		}
+	}
+}

@@ -82,6 +82,9 @@ type Scene struct {
 	render        []mathx.Mat3
 	presDirty     bool
 	presActive    bool
+	renderStale   bool   // A pose read stood in for an update without computing render.
+	flagsStale    bool   // The tree, spaces or enabled flags changed since the last update.
+	updates       uint32 // Counts updates, including those a pose read stood in for.
 	tags          *tagIndex
 	tagsChecked   bool
 }
@@ -121,7 +124,7 @@ func New(types *Types, res asset.Resolver, opt Options) *Scene {
 	s.root = h
 	s.invalidateSnapshotIndex()
 	s.byID[n.id] = h
-	s.orderDirty = true
+	s.orderDirty, s.flagsStale = true, true
 	return s
 }
 
@@ -253,6 +256,8 @@ func (s *Scene) create(parent NodeHandle, name string, id ids.NodeID, sp Space) 
 		flags:  flagAlive | flagEnabled | flagWorldDirty,
 		space:  sp,
 		slot:   -1,
+
+		movedAt: s.updates,
 	}
 	if sp == Space3D {
 		n.slot = s.alloc3(h, IdentityTransform3D())
@@ -287,6 +292,7 @@ func (s *Scene) markDestroy(h NodeHandle) {
 		return
 	}
 	n.set(flagPendingDestroy, true)
+	s.flagsStale = true
 	n.set(flagEffective, false)
 	s.emit(Event{Kind: EvNodeDestroyed, Node: h, ID: n.id})
 	for c := n.firstChild; !c.IsZero(); {
@@ -346,6 +352,7 @@ func (s *Scene) within(h, top NodeHandle) bool {
 func (s *Scene) attach(h, parent NodeHandle, index int) {
 	n, _ := s.nodes.Get(h)
 	p, _ := s.nodes.Get(parent)
+	s.flagsStale = true
 	n.parent = parent
 	n.nextSib = NodeHandle{}
 	n.prevSib = NodeHandle{}
@@ -411,6 +418,7 @@ func (s *Scene) detach(h NodeHandle) {
 	}
 	p.childCount--
 	s.removeNameIndex(h, n)
+	s.flagsStale = true
 	n.parent = NodeHandle{}
 	n.nextSib = NodeHandle{}
 	n.prevSib = NodeHandle{}

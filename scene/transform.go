@@ -129,12 +129,18 @@ func (s *Scene) SetPose(h NodeHandle, p Pose) {
 	s.SetLocal(h, p.T2)
 }
 
+// moved reports a pose change since the last update. A node left dirty by an earlier one only waits to be read.
+func (s *Scene) moved(n *nodeData) bool {
+	return n.has(flagWorldDirty) && n.movedAt == s.updates
+}
+
 func (s *Scene) markWorldDirty(h NodeHandle) {
 	n, ok := s.nodes.Get(h)
-	if !ok || n.has(flagWorldDirty) {
+	if !ok || s.moved(n) {
 		return
 	}
 	n.set(flagWorldDirty, true)
+	n.movedAt = s.updates
 	for c := n.firstChild; !c.IsZero(); {
 		child, ok := s.nodes.Get(c)
 		if !ok {
@@ -152,10 +158,60 @@ func (s *Scene) World(h NodeHandle) mathx.Mat3 {
 		return mathx.Mat3Identity()
 	}
 	if n.has(flagWorldDirty) {
-		s.UpdateTransforms()
-		n, _ = s.nodes.Get(h)
+		s.refresh(h, n)
 	}
 	return n.world
+}
+
+// refresh brings a dirty node up to date. Only its dirty ancestors are computed while nothing but poses changed: the first read of a node that moved since the last update counts as an update of the whole scene, and later reads catch up with it.
+func (s *Scene) refresh(h NodeHandle, n *nodeData) {
+	if n.movedAt == s.updates {
+		if s.flagsStale {
+			s.UpdateTransforms()
+			return
+		}
+		s.PreOrder()
+		s.updates++
+		s.presActive = s.presActive || s.HasPresentation()
+		s.renderStale = s.renderStale || s.presActive
+		s.presDirty = false
+	}
+	s.resolveWorld(h, n)
+}
+
+func (s *Scene) resolveWorld(h NodeHandle, n *nodeData) {
+	if h == s.root {
+		n.world = n.local.Matrix()
+		n.set(flagWorldDirty, false)
+		return
+	}
+	p, ok := s.nodes.Get(n.parent)
+	if !ok {
+		return
+	}
+	if p.has(flagWorldDirty) {
+		s.resolveWorld(n.parent, p)
+	}
+	s.composeWorld(n, p)
+}
+
+func (s *Scene) composeWorld(n, p *nodeData) {
+	parent3 := p.space == Space3D
+	switch {
+	case n.space == Space3D:
+		e := &s.three[n.slot]
+		m := e.local.Matrix()
+		if parent3 {
+			m = s.three[p.slot].world.Mul(m)
+		}
+		e.world = m
+		n.world = mathx.Mat3TRS(mathx.Vec2{X: m[12], Y: -m[13]}, 0, mathx.Vec2{X: 1, Y: 1})
+	case parent3:
+		n.world = n.local.Matrix()
+	default:
+		n.world = p.world.Mul(n.local.Matrix())
+	}
+	n.set(flagWorldDirty, false)
 }
 
 func (s *Scene) WorldPosition(h NodeHandle) mathx.Vec2 {
@@ -169,8 +225,7 @@ func (s *Scene) World4(h NodeHandle) mathx.Mat4 {
 		return mathx.Mat4Identity()
 	}
 	if n.has(flagWorldDirty) {
-		s.UpdateTransforms()
-		n, _ = s.nodes.Get(h)
+		s.refresh(h, n)
 	}
 	if n.space == Space3D {
 		return s.three[n.slot].world
@@ -206,6 +261,7 @@ func (s *Scene) SetEnabled(h NodeHandle, v bool) {
 		return
 	}
 	n.set(flagEnabled, v)
+	s.flagsStale = true
 	s.markWorldDirty(h)
 	s.touch()
 }
@@ -256,21 +312,7 @@ func (s *Scene) UpdateTransforms() {
 		parent3 := p.space == Space3D
 		n.set(flagUnder3D, n.space == Space2D && (parent3 || p.has(flagUnder3D)))
 		if n.has(flagWorldDirty) {
-			switch {
-			case n.space == Space3D:
-				e := &s.three[n.slot]
-				m := e.local.Matrix()
-				if parent3 {
-					m = s.three[p.slot].world.Mul(m)
-				}
-				e.world = m
-				n.world = mathx.Mat3TRS(mathx.Vec2{X: m[12], Y: -m[13]}, 0, mathx.Vec2{X: 1, Y: 1})
-			case parent3:
-				n.world = n.local.Matrix()
-			default:
-				n.world = p.world.Mul(n.local.Matrix())
-			}
-			n.set(flagWorldDirty, false)
+			s.composeWorld(n, p)
 		}
 		n.set(flagEffective, n.has(flagEnabled) && p.has(flagEffective) && !n.has(flagPendingDestroy))
 		if track {
@@ -278,5 +320,6 @@ func (s *Scene) UpdateTransforms() {
 		}
 	}
 	s.presActive = s.HasPresentation()
-	s.presDirty = false
+	s.presDirty, s.renderStale, s.flagsStale = false, false, false
+	s.updates++
 }

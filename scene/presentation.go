@@ -69,14 +69,36 @@ func (s *Scene) RenderWorld(h NodeHandle) mathx.Mat3 {
 	if !ok {
 		return mathx.Mat3Identity()
 	}
-	if n.has(flagWorldDirty) || s.presDirty {
+	switch {
+	case s.moved(n) || s.presDirty:
 		s.UpdateTransforms()
-		n, _ = s.nodes.Get(h)
+	case s.renderStale:
+		s.updateRender()
+	case n.has(flagWorldDirty):
+		s.resolveWorld(h, n)
 	}
 	if n.rslot > 0 {
 		return s.render[n.rslot-1]
 	}
 	return n.world
+}
+
+// updateRender computes the presentation poses a read in place of a full update left out. Nodes moved since then stay as they are.
+func (s *Scene) updateRender() {
+	s.render = s.render[:0]
+	for _, h := range s.preOrder {
+		n, ok := s.nodes.Get(h)
+		if !ok || !n.has(flagAlive) || s.moved(n) {
+			continue
+		}
+		if n.has(flagWorldDirty) {
+			s.resolveWorld(h, n)
+		}
+		if p, ok := s.nodes.Get(n.parent); ok {
+			s.renderOf(h, n, p, p.space == Space3D)
+		}
+	}
+	s.renderStale = false
 }
 
 func (s *Scene) renderOf(h NodeHandle, n, p *nodeData, parent3 bool) {

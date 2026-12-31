@@ -32,6 +32,9 @@ type sceneKey struct {
 	space  Space
 	stores []rewind.Key
 	size   int
+
+	updates    uint32
+	flagsStale bool
 }
 
 func (k *sceneKey) Size() int {
@@ -57,6 +60,7 @@ func (s *Scene) Capture(reuse rewind.Key) rewind.Key {
 	k.free3 = append(k.free3[:0], s.free3...)
 	k.pres = append(k.pres[:0], s.pres...)
 	k.space = s.defaultSpace
+	k.updates, k.flagsStale = s.updates, s.flagsStale
 	if len(k.stores) > len(s.storeList) {
 		clear(k.stores[len(s.storeList):])
 	}
@@ -93,7 +97,8 @@ func (s *Scene) Restore(key rewind.Key) {
 	s.pres = append(s.pres[:0], k.pres...)
 	clear(s.overlay)
 	s.render = s.render[:0]
-	s.presDirty, s.presActive = true, true
+	s.presDirty, s.presActive, s.renderStale = true, true, false
+	s.updates, s.flagsStale = k.updates, k.flagsStale
 	s.defaultSpace = k.space
 	for i, st := range s.storeList {
 		var sk rewind.Key

@@ -50,6 +50,7 @@ type nodeData struct {
 	slot       int32
 	pres       int32
 	rslot      int32
+	movedAt    uint32 // Scene.updates when the node was last marked dirty.
 }
 
 func (n *nodeData) has(f uint8) bool {

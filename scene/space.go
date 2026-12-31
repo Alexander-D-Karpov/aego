@@ -144,8 +144,7 @@ func (s *Scene) Under3D(h NodeHandle) bool {
 		return false
 	}
 	if n.has(flagWorldDirty) {
-		s.UpdateTransforms()
-		n, _ = s.nodes.Get(h)
+		s.refresh(h, n)
 	}
 	return n.has(flagUnder3D)
 }
@@ -200,6 +199,7 @@ func (s *Scene) SetSpace(h NodeHandle, sp Space) error {
 		n.slot = -1
 	}
 	n.space = sp
+	s.flagsStale = true
 	n.set(flagWorldDirty, false)
 	s.markWorldDirty(h)
 	s.touch()
