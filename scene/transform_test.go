@@ -118,3 +118,31 @@ func TestDestroyedNodeIsNotEffective(t *testing.T) {
 		t.Fatal("a destroyed node must not be effective before Flush")
 	}
 }
+
+func TestWorldReadBeforeFlushKeepsReparentOrder(t *testing.T) {
+	s := newScene(t)
+	child := s.Create(s.Root(), "Child")
+	parent := s.Create(s.Root(), "Parent")
+	s.Flush()
+	s.UpdateTransforms()
+	changes := 0
+	defer s.Events().Subscribe(func(e Event) {
+		if e.Kind == EvHierarchyChanged {
+			changes++
+		}
+	})()
+	if err := s.Reparent(child, parent, -1); err != nil {
+		t.Fatal(err)
+	}
+	s.SetPosition(parent, mathx.Vec2{X: 10})
+	s.World(parent)
+	s.Flush()
+	if changes != 1 {
+		t.Fatalf("hierarchy events = %d, want 1", changes)
+	}
+	s.SetPosition(parent, mathx.Vec2{X: 50})
+	s.UpdateTransforms()
+	if got := s.WorldPosition(child); got.X != 50 {
+		t.Fatalf("child world = %v, want it to follow its new parent to x=50", got)
+	}
+}

@@ -317,22 +317,30 @@ func (s *Scene) Reparent(h, parent NodeHandle, index int) error {
 	if n.space == Space3D && !s.AllowsSpace(parent, Space3D) {
 		return s.spaceError(s.Name(h), parent)
 	}
-	for p := parent; !p.IsZero(); {
-		if p == h {
-			return errs.New(errs.SceneBadReparent, "reparenting would create a cycle",
-				log.F("node", s.Name(h)), log.F("parent", s.Name(parent)))
-		}
-		pn, ok := s.nodes.Get(p)
-		if !ok {
-			break
-		}
-		p = pn.parent
+	if s.within(parent, h) {
+		return errs.New(errs.SceneBadReparent, "reparenting would create a cycle",
+			log.F("node", s.Name(h)), log.F("parent", s.Name(parent)))
 	}
 	s.ops = append(s.ops, structuralOp{kind: opReparent, node: h, parent: parent, index: index})
 	s.queueStructural()
 	s.orderDirty = true
 	s.touch()
 	return nil
+}
+
+// within reports whether h is top or one of its descendants.
+func (s *Scene) within(h, top NodeHandle) bool {
+	for !h.IsZero() {
+		if h == top {
+			return true
+		}
+		n, ok := s.nodes.Get(h)
+		if !ok {
+			return false
+		}
+		h = n.parent
+	}
+	return false
 }
 
 func (s *Scene) attach(h, parent NodeHandle, index int) {
@@ -417,7 +425,8 @@ func (s *Scene) Flush() {
 			continue
 		}
 		n, ok := s.node(op.node)
-		if !ok || n.has(flagPendingDestroy) {
+		// An earlier operation of this flush may have put the new parent under the node.
+		if !ok || n.has(flagPendingDestroy) || s.within(op.parent, op.node) {
 			continue
 		}
 		name := n.name
@@ -443,6 +452,8 @@ func (s *Scene) Flush() {
 	}
 	if len(s.ops) > 0 {
 		s.structureRev++
+		// Reading a world pose may have rebuilt the order after the operation was queued.
+		s.orderDirty = true
 	}
 	s.ops = s.ops[:0]
 	s.pendingOps = 0

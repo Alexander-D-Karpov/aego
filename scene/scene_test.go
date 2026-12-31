@@ -361,3 +361,23 @@ func TestPrepareRenamesPublishesAllNamesBeforeNotifying(t *testing.T) {
 		t.Fatalf("rename events: %d", count)
 	}
 }
+
+func TestQueuedReparentsCannotFormACycle(t *testing.T) {
+	s := newScene(t)
+	a := s.Create(s.Root(), "A")
+	b := s.Create(s.Root(), "B")
+	s.Flush()
+	if err := s.Reparent(a, b, -1); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Reparent(b, a, -1); err != nil {
+		t.Fatal(err)
+	}
+	s.Flush()
+	if s.Parent(a) != b || s.Parent(b) != s.Root() {
+		t.Fatalf("parents = %q and %q, want A under B and B under the root", s.Name(s.Parent(a)), s.Name(s.Parent(b)))
+	}
+	if n := len(s.PreOrder()); n != 3 {
+		t.Fatalf("nodes reachable from the root = %d, want 3", n)
+	}
+}
