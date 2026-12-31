@@ -3,9 +3,6 @@ package main
 import (
 	"flag"
 	"fmt"
-	"go.akarpov.ru/aego/app/agent"
-	"go.akarpov.ru/aego/app/agent/mcp"
-	"go.akarpov.ru/aego/engine/i18n"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -13,6 +10,8 @@ import (
 	"strconv"
 	"strings"
 
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/app/agent/mcp"
 	"go.akarpov.ru/aego/app/bootstrap"
 	"go.akarpov.ru/aego/app/docstool"
 	"go.akarpov.ru/aego/app/edit"
@@ -22,6 +21,7 @@ import (
 	"go.akarpov.ru/aego/asset/pipeline"
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/project"
 	"go.akarpov.ru/aego/script/diag"
 )

@@ -2,7 +2,6 @@ package ext
 
 import (
 	"errors"
-	"go.akarpov.ru/aego/editor/ext/inspect"
 	"testing"
 
 	"go.akarpov.ru/aego/core/ids"
@@ -14,6 +13,7 @@ import (
 	"go.akarpov.ru/aego/editor/core/shape"
 	"go.akarpov.ru/aego/editor/core/templates"
 	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/editor/ext/inspect"
 	"go.akarpov.ru/aego/engine/schema"
 	"go.akarpov.ru/aego/scene"
 	"go.akarpov.ru/aego/ui/core"

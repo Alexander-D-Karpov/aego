@@ -1,7 +1,6 @@
 package scripteditor
 
 import (
-	"go.akarpov.ru/aego/editor/core/presence"
 	"strconv"
 	"unicode/utf8"
 
@@ -9,6 +8,7 @@ import (
 	"go.akarpov.ru/aego/editor/core/code"
 	"go.akarpov.ru/aego/editor/core/code/highlight"
 	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/presence"
 	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/platform/input"
 	"go.akarpov.ru/aego/render/text"

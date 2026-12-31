@@ -5,10 +5,11 @@ package shell
 import (
 	"context"
 	"errors"
+	"testing"
+
 	"go.akarpov.ru/aego/asset"
 	ed "go.akarpov.ru/aego/editor/core/context"
 	"go.akarpov.ru/aego/engine/problems"
-	"testing"
 )
 
 func TestRecordingFailureRevision(t *testing.T) {

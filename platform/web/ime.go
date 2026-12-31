@@ -3,12 +3,13 @@
 package web
 
 import (
-	"go.akarpov.ru/aego/core/mathx"
-	"go.akarpov.ru/aego/platform"
-	"go.akarpov.ru/aego/platform/input"
 	"strconv"
 	"syscall/js"
 	"unicode/utf8"
+
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/input"
 )
 
 type browserInput struct {

@@ -66,10 +66,6 @@ func RelIn(pl *pipeline.Pipeline, abs string) (string, bool) {
 	return rel, true
 }
 
-func ProjectRel(ctx *context.Editor, abs string) (string, bool) {
-	return RelIn(ctx.Pipeline, abs)
-}
-
 func sourcePNG(ctx *context.Editor, id ids.AssetID) ([]byte, bool) {
 	e, ok := ctx.Pipeline.Entry(id)
 	if !ok || e.Kind != asset.ArtTexture {

@@ -2,14 +2,15 @@ package artsource
 
 import (
 	"context"
-	"go.akarpov.ru/aego/asset"
-	"go.akarpov.ru/aego/asset/pipeline"
-	"go.akarpov.ru/aego/core/ids"
-	art "go.akarpov.ru/aego/modules/art/document"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 func testSource(t *testing.T) (*pipeline.ImportContext, *art.Session) {

@@ -2,6 +2,7 @@ package render2d
 
 import (
 	"fmt"
+
 	"go.akarpov.ru/aego/engine"
 	"go.akarpov.ru/aego/engine/module"
 	"go.akarpov.ru/aego/render/material"

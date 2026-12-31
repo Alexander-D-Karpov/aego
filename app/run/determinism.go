@@ -68,26 +68,6 @@ func (o DeterminismOptions) withDefaults() DeterminismOptions {
 	return o
 }
 
-// LegacyWorldHash reads unversioned CLI state checks from before owner framing.
-func LegacyWorldHash(w *engine.World, h *rewind.Hasher) (sum [32]byte, covered, skipped []string) {
-	h.Reset()
-	w.Time.Hash(h)
-	if w.Random != nil {
-		h.U64(w.Random.State())
-	}
-	w.EachOwner(func(id string, v any) {
-		k, ok := rewind.Of(v)
-		if !ok {
-			skipped = append(skipped, id)
-			return
-		}
-		covered = append(covered, id)
-		h.String(id)
-		k.Hash(h)
-	})
-	return h.Sum(), covered, skipped
-}
-
 func determinismPass(p *project.Project, o DeterminismOptions, mods []sdk.Module, trace *stateTrace, rep *DeterminismReport, replay bool) error {
 	a, err := Open(p, Config{Headless: true, frameJobs: true, FrameTime: o.FrameTime, Seed: o.Seed, ScenePath: o.ScenePath, Logger: log.Nop(), NoProfile: true}, mods...)
 	if err != nil {

@@ -42,8 +42,8 @@ func releaseGitFixture(t *testing.T) (string, string) {
 	}
 	for name, data := range map[string]string{
 		".gitignore":                          "*.key\n__pycache__/\n",
-		"modules/art/document/empty.bin":                       "",
-		"modules/art/document/large.bin":                       strings.Repeat("\x00\x91fixture\n", 8192),
+		"modules/art/document/empty.bin":      "",
+		"modules/art/document/large.bin":      strings.Repeat("\x00\x91fixture\n", 8192),
 		"engine/config.go":                    "package engine\nvar Version = \"0.12.5-dev\"\n",
 		"go.mod":                              "module go.akarpov.ru/aego\n\ngo 1.27\n",
 		"go.sum":                              "",

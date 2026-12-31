@@ -2,10 +2,11 @@ package settings
 
 import (
 	"errors"
-	"go.akarpov.ru/aego/engine/schema"
 	"math"
 	"strings"
 	"testing"
+
+	"go.akarpov.ru/aego/engine/schema"
 )
 
 func TestProfileAtomicEditing(t *testing.T) {

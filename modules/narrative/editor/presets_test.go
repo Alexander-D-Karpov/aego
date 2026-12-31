@@ -1,10 +1,11 @@
 package editor
 
 import (
-	"go.akarpov.ru/aego/format/aetext"
-	"go.akarpov.ru/aego/format/dialogue"
 	"strings"
 	"testing"
+
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/dialogue"
 )
 
 func TestNewDialoguePresets(t *testing.T) {

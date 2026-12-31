@@ -4,8 +4,6 @@ import (
 	"unsafe"
 
 	"go.akarpov.ru/aego/core/bits"
-	"go.akarpov.ru/aego/core/errs"
-	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/gpu"
 	"go.akarpov.ru/aego/render/material"
@@ -602,13 +600,6 @@ func BlendState(m BlendMode) gpu.BlendState {
 		return gpu.BlendAdditive()
 	}
 	return gpu.BlendPremultiplied()
-}
-
-func ValidateMode(m BlendMode) error {
-	if m >= blendCount {
-		return errs.New(errs.GPUResource, "unknown blend mode", log.F("mode", uint8(m)))
-	}
-	return nil
 }
 
 // Key is the painter key of a sorted sprite, with the view submission sequence.

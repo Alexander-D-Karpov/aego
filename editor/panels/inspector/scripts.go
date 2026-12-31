@@ -1,8 +1,6 @@
 package inspector
 
 import (
-	"go.akarpov.ru/aego/editor/ext/inspect"
-	"go.akarpov.ru/aego/engine/i18n"
 	"strconv"
 	"strings"
 
@@ -12,6 +10,8 @@ import (
 	"go.akarpov.ru/aego/editor/core/context"
 	"go.akarpov.ru/aego/editor/core/document"
 	"go.akarpov.ru/aego/editor/core/history/commands"
+	"go.akarpov.ru/aego/editor/ext/inspect"
+	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/engine/schema"
 	"go.akarpov.ru/aego/platform/input"
 	"go.akarpov.ru/aego/scene"

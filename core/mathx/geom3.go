@@ -13,17 +13,6 @@ type Frustum struct {
 	Planes [6]Plane
 }
 
-func AABB3FromPoints(ps ...Vec3) AABB3 {
-	if len(ps) == 0 {
-		return AABB3{}
-	}
-	b := AABB3{Min: ps[0], Max: ps[0]}
-	for _, p := range ps[1:] {
-		b = b.Expand(p)
-	}
-	return b
-}
-
 func (b AABB3) Center() Vec3 {
 	return b.Min.Add(b.Max).Scale(0.5)
 }

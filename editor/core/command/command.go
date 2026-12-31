@@ -1,11 +1,12 @@
 package command
 
 import (
-	"go.akarpov.ru/aego/engine/i18n"
 	"runtime"
 	"slices"
 	"sort"
 	"strings"
+
+	"go.akarpov.ru/aego/engine/i18n"
 
 	"go.akarpov.ru/aego/core/errs"
 	"go.akarpov.ru/aego/core/log"
@@ -80,37 +81,6 @@ func FromInput(m input.Mods) Mods {
 		out |= ModAlt
 	}
 	return out
-}
-
-func ParseShortcut(s string) (Shortcut, error) {
-	parts := strings.Split(s, "+")
-	var sc Shortcut
-	for i, p := range parts {
-		p = strings.TrimSpace(p)
-		if i < len(parts)-1 {
-			switch strings.ToLower(p) {
-			case "primary", "ctrl", "cmd", "command":
-				sc.Mods |= ModPrimary
-			case "shift":
-				sc.Mods |= ModShift
-			case "alt", "option":
-				sc.Mods |= ModAlt
-			default:
-				return Shortcut{}, errs.New(errs.EditorCommand, "unknown modifier", log.F("modifier", p))
-			}
-			continue
-		}
-		for k := input.Scancode(1); k < input.ScancodeCount; k++ {
-			if strings.EqualFold(k.String(), p) {
-				sc.Key = k
-				break
-			}
-		}
-		if sc.Key == input.KeyUnknown {
-			return Shortcut{}, errs.New(errs.EditorCommand, "unknown key", log.F("key", p))
-		}
-	}
-	return sc, nil
 }
 
 func isModifier(k input.Scancode) bool {

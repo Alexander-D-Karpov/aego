@@ -3,6 +3,7 @@ package artedit
 
 import (
 	"fmt"
+
 	"go.akarpov.ru/aego/editor/core/history"
 	art "go.akarpov.ru/aego/modules/art/document"
 )

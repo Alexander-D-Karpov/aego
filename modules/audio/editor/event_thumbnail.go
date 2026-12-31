@@ -2,14 +2,15 @@ package editor
 
 import (
 	"fmt"
+	"image"
+	"path/filepath"
+	"strings"
+
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/editor/core/preview"
 	"go.akarpov.ru/aego/editor/ext"
 	"go.akarpov.ru/aego/format/aetext"
-	"image"
-	"path/filepath"
-	"strings"
 )
 
 func registerEventThumbnails(r *ext.Registry) error {

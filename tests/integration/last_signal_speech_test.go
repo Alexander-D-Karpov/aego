@@ -1,18 +1,18 @@
 package integration
 
 import (
-	"go.akarpov.ru/aego/contracts/persistence"
-	"go.akarpov.ru/aego/modules/savegame/save"
 	"strings"
 	"testing"
 	"time"
 
 	access "go.akarpov.ru/aego/contracts/accessibility"
+	"go.akarpov.ru/aego/contracts/persistence"
 	"go.akarpov.ru/aego/contracts/voiceover"
 	"go.akarpov.ru/aego/engine/schema"
 	"go.akarpov.ru/aego/modules/gameui"
 	"go.akarpov.ru/aego/modules/narrative"
 	"go.akarpov.ru/aego/modules/savegame"
+	"go.akarpov.ru/aego/modules/savegame/save"
 	"go.akarpov.ru/aego/platform"
 	"go.akarpov.ru/aego/platform/headless"
 	raw "go.akarpov.ru/aego/platform/input"

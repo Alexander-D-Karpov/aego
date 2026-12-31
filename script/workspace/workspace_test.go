@@ -1,13 +1,13 @@
 package workspace
 
 import (
-	scriptstdlib "go.akarpov.ru/aego/modules/scripting/stdlib"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 
+	scriptstdlib "go.akarpov.ru/aego/modules/scripting/stdlib"
 	"go.akarpov.ru/aego/script/bind"
 	"go.akarpov.ru/aego/script/bind/manifest"
 	"go.akarpov.ru/aego/script/diag"

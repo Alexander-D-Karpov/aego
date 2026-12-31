@@ -1,8 +1,9 @@
 package editor
 
 import (
-	"go.akarpov.ru/aego/format/dialogue"
 	"testing"
+
+	"go.akarpov.ru/aego/format/dialogue"
 )
 
 func TestBreakpointsKeepPreviewAndDocument(t *testing.T) {

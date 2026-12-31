@@ -1,10 +1,11 @@
 package nineslice
 
 import (
+	"math"
+
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/format/uidoc"
 	"go.akarpov.ru/aego/render/texture"
-	"math"
 )
 
 type Part struct {

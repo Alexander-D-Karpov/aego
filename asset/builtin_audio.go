@@ -63,14 +63,6 @@ func BuiltinAudioNamed(name string) (ids.AssetID, bool) {
 	return ids.AssetID{}, false
 }
 
-func BuiltinAudioNames() []string {
-	out := make([]string, len(builtinSounds))
-	for i, b := range builtinSounds {
-		out[i] = b.name
-	}
-	return out
-}
-
 func builtinAudioEntries() []Builtin {
 	out := make([]Builtin, len(builtinSounds))
 	for i, b := range builtinSounds {

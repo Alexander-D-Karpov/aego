@@ -65,15 +65,6 @@ func (s State) String() string {
 	return "unknown"
 }
 
-func ParseState(s string) State {
-	for i, n := range stateNames {
-		if n == s {
-			return State(i)
-		}
-	}
-	return Pending
-}
-
 type Change struct {
 	Op     string
 	Node   string

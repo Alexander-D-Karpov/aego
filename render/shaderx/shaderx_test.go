@@ -77,4 +77,3 @@ func glslang(t *testing.T) string {
 	}
 	return bin
 }
-

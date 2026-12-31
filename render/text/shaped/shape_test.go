@@ -3,11 +3,12 @@ package shaped
 import (
 	"crypto/sha256"
 	"fmt"
-	"go.akarpov.ru/aego/format/fontpack"
-	"go.akarpov.ru/aego/gpu/null"
 	"os"
 	"slices"
 	"testing"
+
+	"go.akarpov.ru/aego/format/fontpack"
+	"go.akarpov.ru/aego/gpu/null"
 )
 
 func arabic(t *testing.T) *Face {

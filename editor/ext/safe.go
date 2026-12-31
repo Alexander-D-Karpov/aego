@@ -2,7 +2,6 @@ package ext
 
 import (
 	"fmt"
-	"go.akarpov.ru/aego/editor/ext/inspect"
 
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/mathx"
@@ -11,6 +10,7 @@ import (
 	"go.akarpov.ru/aego/editor/core/gizmo"
 	"go.akarpov.ru/aego/editor/core/services"
 	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/editor/ext/inspect"
 	"go.akarpov.ru/aego/engine/schema"
 )
 

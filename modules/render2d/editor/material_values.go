@@ -1,6 +1,8 @@
 package editor
 
 import (
+	"math"
+
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/mathx"
@@ -11,7 +13,6 @@ import (
 	"go.akarpov.ru/aego/render/shader"
 	"go.akarpov.ru/aego/ui/core"
 	"go.akarpov.ru/aego/ui/widgets"
-	"math"
 )
 
 func typedValue(v schema.Value) aetext.Value {

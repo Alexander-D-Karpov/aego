@@ -3,7 +3,6 @@ package docstool
 import (
 	"encoding/json"
 	"fmt"
-	"go.akarpov.ru/aego/engine/i18n"
 	"io"
 	"os"
 	"strings"
@@ -13,6 +12,7 @@ import (
 	"go.akarpov.ru/aego/app/docicons"
 	"go.akarpov.ru/aego/app/playground"
 	"go.akarpov.ru/aego/engine/docs"
+	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/engine/module"
 	scriptsystems "go.akarpov.ru/aego/modules/scripting/systems"
 	"go.akarpov.ru/aego/project"

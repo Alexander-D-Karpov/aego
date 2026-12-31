@@ -1,12 +1,13 @@
 package gameui
 
 import (
+	"strings"
+	"testing"
+
 	"go.akarpov.ru/aego/contracts/inputactions"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/platform"
 	raw "go.akarpov.ru/aego/platform/input"
-	"strings"
-	"testing"
 )
 
 type testClip struct {

@@ -2,11 +2,12 @@ package material
 
 import (
 	"errors"
+	"strings"
+	"testing"
+
 	"go.akarpov.ru/aego/gpu"
 	"go.akarpov.ru/aego/gpu/null"
 	"go.akarpov.ru/aego/render/shader"
-	"strings"
-	"testing"
 )
 
 type typedDevice struct {

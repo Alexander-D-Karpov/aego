@@ -21,11 +21,6 @@ type PlacedTileNavigation struct {
 	assetGeneration uint32
 }
 
-// NewPlacedTileNavigation builds a world-space view for a nonsingular tilemap placement.
-func NewPlacedTileNavigation(layer *TilemapLayer, bounds CellRect, world mathx.Mat3) (*PlacedTileNavigation, bool) {
-	return NewResolvedTileNavigation(layer, bounds, world, nil)
-}
-
 // NewResolvedTileNavigation applies walkability, cost and tags from the selected tile alternatives.
 func NewResolvedTileNavigation(layer *TilemapLayer, bounds CellRect, world mathx.Mat3, res asset.Resolver) (*PlacedTileNavigation, bool) {
 	inverse, ok := world.Inverse()

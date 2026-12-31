@@ -1,18 +1,17 @@
 package run
 
 import (
-	"encoding/json"
-
 	"bytes"
+	"encoding/json"
 	"flag"
 	"fmt"
-	"go.akarpov.ru/aego/app/agent"
-	"go.akarpov.ru/aego/app/agent/mcp"
 	"io"
 	"os"
 	"sort"
 	"strings"
 
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/app/agent/mcp"
 	"go.akarpov.ru/aego/app/assembly"
 	"go.akarpov.ru/aego/app/docstool"
 	"go.akarpov.ru/aego/core/log"

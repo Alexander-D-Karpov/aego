@@ -14,7 +14,6 @@ const (
 	BlendPremultiplied BlendMode = iota
 	BlendOpaque
 	BlendAdditive
-	blendCount
 )
 
 type Draw struct {

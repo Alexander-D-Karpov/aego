@@ -1,10 +1,11 @@
 package tiles
 
 import (
-	"go.akarpov.ru/aego/core/noise"
 	"maps"
 	"math"
 	"testing"
+
+	"go.akarpov.ru/aego/core/noise"
 )
 
 func TestNoiseMaskOwnership(t *testing.T) {

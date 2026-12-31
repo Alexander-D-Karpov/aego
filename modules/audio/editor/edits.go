@@ -4,6 +4,9 @@ import (
 	"crypto/sha256"
 	"errors"
 	"fmt"
+	"path"
+	"strings"
+
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/audiosidecar"
 	"go.akarpov.ru/aego/asset/pipeline"
@@ -13,8 +16,6 @@ import (
 	"go.akarpov.ru/aego/format/aetext"
 	"go.akarpov.ru/aego/modules/audio"
 	"go.akarpov.ru/aego/modules/audio/core/edit"
-	"path"
-	"strings"
 )
 
 func (c *clipEdit) original(pl *pipeline.Pipeline, id ids.AssetID) (*audio.Clip, error) {

@@ -1,19 +1,19 @@
 package settings
 
 import (
-	"go.akarpov.ru/aego/contracts/inputactions"
-	"go.akarpov.ru/aego/engine/i18n"
-	"go.akarpov.ru/aego/format/locales"
 	"slices"
 	"strings"
 
+	"go.akarpov.ru/aego/contracts/inputactions"
 	"go.akarpov.ru/aego/core/clock"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/core/rewind"
 	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/engine/schema"
 	es "go.akarpov.ru/aego/engine/settings"
 	"go.akarpov.ru/aego/engine/settings/settingsui"
+	"go.akarpov.ru/aego/format/locales"
 	raw "go.akarpov.ru/aego/platform/input"
 	"go.akarpov.ru/aego/render"
 	"go.akarpov.ru/aego/render/text"

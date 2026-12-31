@@ -1,9 +1,9 @@
 package sceneio_test
 
 import (
-	"go.akarpov.ru/aego/core/ids"
 	"testing"
 
+	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/engine/module"
 	"go.akarpov.ru/aego/engine/schema"
 	"go.akarpov.ru/aego/scene"

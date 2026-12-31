@@ -3,12 +3,12 @@ package postfx_test
 import (
 	"encoding/binary"
 	"math"
+	"testing"
 
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/render/material"
 	"go.akarpov.ru/aego/render/postfx"
 	"go.akarpov.ru/aego/render/shader"
-	"testing"
 )
 
 func TestExtendedEffectContracts(t *testing.T) {

@@ -1,8 +1,9 @@
 package view
 
 import (
-	"go.akarpov.ru/aego/core/mathx"
 	"math"
+
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 type cameraCoverage struct {

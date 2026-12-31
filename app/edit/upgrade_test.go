@@ -4,13 +4,13 @@ package edit
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
 
-	"crypto/sha256"
-	"fmt"
 	"go.akarpov.ru/aego/app/projects/upgrade"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/editor/shell/launcher"

@@ -1,13 +1,14 @@
 package gameui
 
 import (
+	"time"
+
 	"go.akarpov.ru/aego/contracts/localplay"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/format/uidoc"
 	"go.akarpov.ru/aego/render"
 	"go.akarpov.ru/aego/render/text/shaped"
-	"time"
 )
 
 type OutputWork struct {

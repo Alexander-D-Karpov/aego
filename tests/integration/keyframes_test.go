@@ -1,24 +1,24 @@
 package integration
 
 import (
-	"go.akarpov.ru/aego/contracts/debugdraw"
-	"go.akarpov.ru/aego/contracts/persistence"
-	"go.akarpov.ru/aego/modules/debug"
-	"go.akarpov.ru/aego/modules/physics"
-	"go.akarpov.ru/aego/modules/savegame/save"
-	"go.akarpov.ru/aego/script/runtime"
-	"go.akarpov.ru/aego/script/vm"
 	"os"
 	"slices"
 	"testing"
 	"time"
 
+	"go.akarpov.ru/aego/contracts/debugdraw"
+	"go.akarpov.ru/aego/contracts/persistence"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/editor/core/history/commands"
 	"go.akarpov.ru/aego/editor/core/play"
 	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/modules/debug"
+	"go.akarpov.ru/aego/modules/physics"
+	"go.akarpov.ru/aego/modules/savegame/save"
 	"go.akarpov.ru/aego/platform"
 	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/script/runtime"
+	"go.akarpov.ru/aego/script/vm"
 	"go.akarpov.ru/aego/sdk"
 )
 

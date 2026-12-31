@@ -1,8 +1,9 @@
 package input
 
 import (
-	"go.akarpov.ru/aego/core/mathx"
 	"unicode/utf8"
+
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 type Button uint8

@@ -3,10 +3,11 @@
 package sdl
 
 import (
-	"go.akarpov.ru/aego/platform"
 	"runtime"
 	"strings"
 	"testing"
+
+	"go.akarpov.ru/aego/platform"
 )
 
 func TestLongSDLSubmission(t *testing.T) {

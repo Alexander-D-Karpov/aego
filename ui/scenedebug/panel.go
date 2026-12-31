@@ -4,7 +4,6 @@ import (
 	"strconv"
 
 	"go.akarpov.ru/aego/asset"
-	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/engine/schema"
 	"go.akarpov.ru/aego/scene"
 	"go.akarpov.ru/aego/ui/core"
@@ -209,5 +208,3 @@ func appendValue(b []byte, v schema.Value) []byte {
 	}
 	return append(b, "…"...)
 }
-
-var _ = mathx.Vec2{}

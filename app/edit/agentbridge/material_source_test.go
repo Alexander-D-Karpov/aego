@@ -1,10 +1,11 @@
 package agentbridge
 
 import (
-	"go.akarpov.ru/aego/editor/core/document"
 	"os"
 	"path/filepath"
 	"testing"
+
+	"go.akarpov.ru/aego/editor/core/document"
 )
 
 func TestMaterialSourceUsesLiveBufferAndConfinesReads(t *testing.T) {

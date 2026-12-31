@@ -1,9 +1,6 @@
 package integration
 
 import (
-	"go.akarpov.ru/aego/app/projects"
-	"go.akarpov.ru/aego/contracts/physics2d"
-	"go.akarpov.ru/aego/engine"
 	"io/fs"
 	"math"
 	"os"
@@ -11,11 +8,14 @@ import (
 	"strings"
 	"testing"
 
+	"go.akarpov.ru/aego/app/projects"
 	"go.akarpov.ru/aego/app/run"
 	"go.akarpov.ru/aego/contracts/persistence"
+	"go.akarpov.ru/aego/contracts/physics2d"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
 	"go.akarpov.ru/aego/modules/gameplay"
 	"go.akarpov.ru/aego/modules/physics"
 	"go.akarpov.ru/aego/modules/physics/components"

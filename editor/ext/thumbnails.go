@@ -2,6 +2,7 @@ package ext
 
 import (
 	"fmt"
+
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/editor/core/preview"
 )

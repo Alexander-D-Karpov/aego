@@ -1,11 +1,11 @@
 package controller
 
 import (
-	"go.akarpov.ru/aego/modules/animation/anim"
 	"slices"
 	"testing"
 
 	"go.akarpov.ru/aego/core/curve"
+	"go.akarpov.ru/aego/modules/animation/anim"
 )
 
 const step = float32(1) / 16

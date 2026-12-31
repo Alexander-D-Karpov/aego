@@ -1,9 +1,9 @@
 package sceneview
 
 import (
-	"go.akarpov.ru/aego/core/ids"
 	"path"
 
+	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/editor/core/context"
 	"go.akarpov.ru/aego/editor/core/document"

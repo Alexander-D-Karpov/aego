@@ -1,8 +1,9 @@
 package locindex
 
 import (
-	"go.akarpov.ru/aego/format/locales"
 	"testing"
+
+	"go.akarpov.ru/aego/format/locales"
 )
 
 func TestUses(t *testing.T) {

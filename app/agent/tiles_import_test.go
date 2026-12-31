@@ -3,7 +3,6 @@ package agent
 import (
 	"bytes"
 	"fmt"
-	"go.akarpov.ru/aego/asset"
 	"image"
 	"image/png"
 	"os"
@@ -11,6 +10,7 @@ import (
 	"slices"
 	"testing"
 
+	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/modules/tiles"
 	"go.akarpov.ru/aego/scene"

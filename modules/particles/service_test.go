@@ -2,7 +2,6 @@ package particles
 
 import (
 	"bytes"
-	"go.akarpov.ru/aego/scene/sceneio"
 	"testing"
 
 	"go.akarpov.ru/aego/core/log"
@@ -20,6 +19,7 @@ import (
 	"go.akarpov.ru/aego/render/view"
 	"go.akarpov.ru/aego/scene"
 	"go.akarpov.ru/aego/scene/frame"
+	"go.akarpov.ru/aego/scene/sceneio"
 	"go.akarpov.ru/aego/vfs"
 )
 

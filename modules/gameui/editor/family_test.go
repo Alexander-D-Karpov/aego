@@ -1,11 +1,12 @@
 package editor
 
 import (
+	"testing"
+
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/editor/core/document"
 	"go.akarpov.ru/aego/format/fontpack"
-	"testing"
 )
 
 func TestFamilyDocument(t *testing.T) {

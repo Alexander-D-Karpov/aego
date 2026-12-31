@@ -3,12 +3,12 @@ package console
 import (
 	"encoding/json"
 	"fmt"
-	"go.akarpov.ru/aego/editor/core/services"
 	"regexp"
 	"strings"
 	"sync"
 
 	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/services"
 )
 
 type Entry struct {

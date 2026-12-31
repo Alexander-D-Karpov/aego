@@ -1,10 +1,11 @@
 package pipeline
 
 import (
-	"go.akarpov.ru/aego/asset"
-	"go.akarpov.ru/aego/asset/audiosidecar"
 	"path"
 	"strings"
+
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/audiosidecar"
 )
 
 // Source metadata is shared by importer, Inspector and semantic mutations. Runtime loaders continue to consume prepared artifacts only.

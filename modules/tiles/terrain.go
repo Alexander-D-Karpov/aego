@@ -4,10 +4,6 @@ import (
 	"cmp"
 	"math"
 	"slices"
-
-	"go.akarpov.ru/aego/core/ids"
-
-	"go.akarpov.ru/aego/asset"
 )
 
 type TerrainMode uint8
@@ -236,81 +232,4 @@ func matchTerrainCell(rules *TerrainRuleSet, sortedRules []TerrainRule, c CellCo
 		}
 	}
 	return chosen, matched
-}
-
-// MatchPeeringTile finds matching terrain sides/corners, including rotated or flipped variants when allowed.
-func MatchPeeringTile(tsID ids.AssetID, doc *asset.TileSetDoc, want asset.TerrainPeering, allowTransforms bool) []WeightedCandidate {
-	if doc == nil {
-		return nil
-	}
-	var out []WeightedCandidate
-	checkAlt := func(tid asset.TileID, alt *asset.TileAlternative) {
-		maxTr := TileTransform(0)
-		if allowTransforms {
-			maxTr = TransformMask
-		}
-		for tr := TileTransform(0); tr <= maxTr; tr++ {
-			tp := transformPeering(alt.Terrain, tr)
-			if peeringMatches(tp, want) {
-				out = append(out, WeightedCandidate{
-					Ref:       TileRef{Tileset: tsID, Tile: tid, Alternative: alt.ID},
-					Transform: tr,
-					Weight:    alt.Weight,
-				})
-				if !allowTransforms {
-					break
-				}
-			}
-		}
-	}
-	for i := range doc.Tiles {
-		t := &doc.Tiles[i]
-		checkAlt(t.ID, &t.Base)
-		for j := range t.Alternatives {
-			checkAlt(t.ID, &t.Alternatives[j])
-		}
-	}
-	return out
-}
-
-func transformPeering(p asset.TerrainPeering, tr TileTransform) asset.TerrainPeering {
-	if tr == TransformNone {
-		return p
-	}
-	out := p
-	// Edges: 0=N, 1=E, 2=S, 3=W. Corners: 0=NW, 1=NE, 2=SE, 3=SW
-	if tr&TransformFlipD != 0 {
-		// Swap (x,y): N<->W (0<->3), E<->S (1<->2); NE<->SW (1<->3)
-		out.Edges[0], out.Edges[3] = out.Edges[3], out.Edges[0]
-		out.Edges[1], out.Edges[2] = out.Edges[2], out.Edges[1]
-		out.Corners[1], out.Corners[3] = out.Corners[3], out.Corners[1]
-	}
-	if tr&TransformFlipH != 0 {
-		// Flip X: E<->W (1<->3); NW<->NE (0<->1), SW<->SE (3<->2)
-		out.Edges[1], out.Edges[3] = out.Edges[3], out.Edges[1]
-		out.Corners[0], out.Corners[1] = out.Corners[1], out.Corners[0]
-		out.Corners[3], out.Corners[2] = out.Corners[2], out.Corners[3]
-	}
-	if tr&TransformFlipV != 0 {
-		// Flip Y: N<->S (0<->2); NW<->SW (0<->3), NE<->SE (1<->2)
-		out.Edges[0], out.Edges[2] = out.Edges[2], out.Edges[0]
-		out.Corners[0], out.Corners[3] = out.Corners[3], out.Corners[0]
-		out.Corners[1], out.Corners[2] = out.Corners[2], out.Corners[1]
-	}
-	return out
-}
-
-func peeringMatches(got, want asset.TerrainPeering) bool {
-	if want.Center >= 0 && got.Center != want.Center {
-		return false
-	}
-	for i := range 4 {
-		if want.Edges[i] >= 0 && got.Edges[i] != want.Edges[i] {
-			return false
-		}
-		if want.Corners[i] >= 0 && got.Corners[i] != want.Corners[i] {
-			return false
-		}
-	}
-	return true
 }

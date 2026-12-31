@@ -2,11 +2,12 @@ package editor
 
 import (
 	"bytes"
+	"os"
+	"testing"
+
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/audiosidecar"
 	"go.akarpov.ru/aego/editor/core/document"
-	"os"
-	"testing"
 )
 
 func TestSaveAudioEditsSharedJournal(t *testing.T) {

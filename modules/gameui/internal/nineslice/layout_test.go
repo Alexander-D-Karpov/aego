@@ -1,10 +1,11 @@
 package nineslice
 
 import (
+	"testing"
+
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/format/uidoc"
 	"go.akarpov.ru/aego/render/texture"
-	"testing"
 )
 
 func TestNineSliceAtlas(t *testing.T) {

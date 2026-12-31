@@ -2,11 +2,12 @@ package agent
 
 import (
 	"bytes"
-	"go.akarpov.ru/aego/asset"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"go.akarpov.ru/aego/asset"
 )
 
 func TestSceneAddComponentRejectsUnusablePresetBeforeMutation(t *testing.T) {

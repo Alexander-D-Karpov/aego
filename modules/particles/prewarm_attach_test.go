@@ -1,6 +1,8 @@
 package particles
 
 import (
+	"testing"
+
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/log"
@@ -19,7 +21,6 @@ import (
 	"go.akarpov.ru/aego/scene"
 	"go.akarpov.ru/aego/scene/frame"
 	"go.akarpov.ru/aego/vfs"
-	"testing"
 )
 
 type proofAttachDevice struct{ gpu.Device }

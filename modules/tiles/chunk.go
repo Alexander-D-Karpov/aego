@@ -2,9 +2,9 @@ package tiles
 
 import (
 	"encoding/binary"
-	"go.akarpov.ru/aego/asset/tilechunks"
 
 	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/tilechunks"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/rewind"
 )

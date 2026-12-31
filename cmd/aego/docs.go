@@ -4,12 +4,12 @@ import (
 	"errors"
 	"flag"
 	"fmt"
-	"go.akarpov.ru/aego/engine/i18n"
 	"os"
 
 	"go.akarpov.ru/aego/app/bootstrap"
 	"go.akarpov.ru/aego/app/docstool"
 	"go.akarpov.ru/aego/app/projects"
+	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/project"
 )
 

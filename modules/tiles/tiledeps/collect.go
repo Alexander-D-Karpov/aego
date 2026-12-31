@@ -3,8 +3,8 @@ package tiledeps
 
 import (
 	"fmt"
-	"go.akarpov.ru/aego/asset/tilechunks"
 
+	"go.akarpov.ru/aego/asset/tilechunks"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/format/aetext"
 )

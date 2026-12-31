@@ -1,7 +1,6 @@
 package tiles
 
 import (
-	"go.akarpov.ru/aego/modules/tiles/internal/mapfile"
 	"slices"
 	"strings"
 	"testing"
@@ -10,6 +9,7 @@ import (
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/modules/tiles/internal/mapfile"
 )
 
 func TestTiledProjectGroupsAndExternalTilesets(t *testing.T) {

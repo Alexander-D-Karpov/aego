@@ -1,8 +1,9 @@
 package document
 
 import (
-	"go.akarpov.ru/aego/asset"
 	"testing"
+
+	"go.akarpov.ru/aego/asset"
 )
 
 func TestSourceEditorDoesNotReplacePreparedImageViewer(t *testing.T) {

@@ -2,10 +2,10 @@ package tiles
 
 import (
 	"context"
-
 	"fmt"
-	"go.akarpov.ru/aego/asset"
 	"math"
+
+	"go.akarpov.ru/aego/asset"
 )
 
 type GeneratorAlgorithm string

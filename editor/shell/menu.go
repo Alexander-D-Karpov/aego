@@ -1,14 +1,14 @@
 package shell
 
 import (
-	"go.akarpov.ru/aego/editor/panels/taskcenter"
-	"go.akarpov.ru/aego/engine/i18n"
-	"go.akarpov.ru/aego/ui/widgets"
 	"strconv"
 	"strings"
 
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/panels/taskcenter"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 func clockText(sec float64) string {

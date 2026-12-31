@@ -1,8 +1,9 @@
 package texture
 
 import (
-	"go.akarpov.ru/aego/core/mathx"
 	"testing"
+
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 func TestTrimRegionMirrorsOriginalCanvas(t *testing.T) {

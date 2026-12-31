@@ -1,8 +1,9 @@
 package shapes2d
 
 import (
-	"go.akarpov.ru/aego/core/mathx"
 	"slices"
+
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 // ConvexPieces splits a simple polygon into convex pieces with at most maxVertices vertices.

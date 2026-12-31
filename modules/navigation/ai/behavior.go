@@ -1,10 +1,11 @@
 package ai
 
 import (
-	"go.akarpov.ru/aego/core/mathx"
-	"go.akarpov.ru/aego/core/rewind"
 	"maps"
 	"slices"
+
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/core/rewind"
 )
 
 // Behavior tree with a typed blackboard, bounded evaluation and rewind hashing.

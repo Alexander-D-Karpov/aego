@@ -2,6 +2,7 @@ package editor
 
 import (
 	"fmt"
+
 	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/format/aetext"
 	"go.akarpov.ru/aego/format/dialogue"

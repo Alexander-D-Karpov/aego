@@ -3,7 +3,6 @@
 package docs
 
 import (
-	"go.akarpov.ru/aego/script/types"
 	"reflect"
 	"slices"
 	"sort"
@@ -18,6 +17,7 @@ import (
 	"go.akarpov.ru/aego/format/aetext"
 	"go.akarpov.ru/aego/script/abi"
 	"go.akarpov.ru/aego/script/bind/manifest"
+	"go.akarpov.ru/aego/script/types"
 )
 
 const (

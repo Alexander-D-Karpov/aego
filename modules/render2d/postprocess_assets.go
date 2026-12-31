@@ -2,6 +2,7 @@ package render2d
 
 import (
 	"fmt"
+
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/render/postfx"
 	"go.akarpov.ru/aego/render/shader"

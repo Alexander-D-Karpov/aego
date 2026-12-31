@@ -3,7 +3,6 @@ package tiles
 import (
 	"encoding/json"
 	"fmt"
-	"go.akarpov.ru/aego/modules/tiles/internal/mapfile"
 	"io/fs"
 	"slices"
 	"strings"
@@ -11,6 +10,7 @@ import (
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/modules/tiles/internal/mapfile"
 )
 
 type LDtkEntity struct {

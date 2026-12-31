@@ -2,6 +2,7 @@ package gameui
 
 import (
 	"fmt"
+
 	"go.akarpov.ru/aego/contracts/inputactions"
 	"go.akarpov.ru/aego/contracts/scriptevents"
 	"go.akarpov.ru/aego/core/log"

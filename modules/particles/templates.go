@@ -3,10 +3,11 @@
 package particles
 
 import (
+	"strings"
+
 	"go.akarpov.ru/aego/engine/module"
 	"go.akarpov.ru/aego/engine/schema"
 	"go.akarpov.ru/aego/scene"
-	"strings"
 )
 
 func registerPresets(r *module.Registry) {

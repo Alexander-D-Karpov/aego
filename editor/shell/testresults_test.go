@@ -1,11 +1,12 @@
 package shell
 
 import (
+	"testing"
+
 	"go.akarpov.ru/aego/editor/core/context"
 	"go.akarpov.ru/aego/editor/core/document"
 	"go.akarpov.ru/aego/engine/schema"
 	"go.akarpov.ru/aego/scene"
-	"testing"
 )
 
 func TestScenarioLocationsExpireWithScene(t *testing.T) {

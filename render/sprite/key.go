@@ -1,8 +1,9 @@
 package sprite
 
 import (
-	"go.akarpov.ru/aego/core/mathx"
 	"math"
+
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 type SortKey uint64

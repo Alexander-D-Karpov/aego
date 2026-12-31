@@ -4,13 +4,14 @@ package fontface
 import (
 	"errors"
 	"fmt"
+	"io/fs"
+	"path/filepath"
+	"strings"
+
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/pipeline"
 	"go.akarpov.ru/aego/format/fontpack"
 	"go.akarpov.ru/aego/render/text/shaped"
-	"io/fs"
-	"path/filepath"
-	"strings"
 )
 
 type Importer struct{}

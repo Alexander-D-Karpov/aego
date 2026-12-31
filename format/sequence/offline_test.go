@@ -3,12 +3,13 @@ package sequence
 import (
 	"context"
 	"errors"
-	media "go.akarpov.ru/aego/core/mediatime"
-	"go.akarpov.ru/aego/format/aetext"
 	"maps"
 	"reflect"
 	"slices"
 	"testing"
+
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 func TestRehearsalAirlock(t *testing.T) {

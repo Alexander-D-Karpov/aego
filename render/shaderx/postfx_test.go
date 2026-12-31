@@ -1,9 +1,10 @@
 package shaderx
 
 import (
-	"go.akarpov.ru/aego/render/shader"
 	"strings"
 	"testing"
+
+	"go.akarpov.ru/aego/render/shader"
 )
 
 func TestPostFXSourceABI(t *testing.T) {

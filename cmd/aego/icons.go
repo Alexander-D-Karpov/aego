@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"flag"
 	"fmt"
-	"go.akarpov.ru/aego/engine/i18n"
 	"os"
 
 	"go.akarpov.ru/aego/app/assembly/builtin"
@@ -12,6 +11,7 @@ import (
 	"go.akarpov.ru/aego/app/projects"
 	"go.akarpov.ru/aego/editor/core/iconuse"
 	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/engine/module"
 )
 

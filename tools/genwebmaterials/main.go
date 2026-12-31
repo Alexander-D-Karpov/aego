@@ -7,13 +7,13 @@ import (
 	"bytes"
 	"flag"
 	"fmt"
-	"go.akarpov.ru/aego/engine/res"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
 
 	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/engine/res"
 	"go.akarpov.ru/aego/render/shaderx"
 )
 

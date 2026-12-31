@@ -1,10 +1,11 @@
 package texture_test
 
 import (
-	"go.akarpov.ru/aego/asset"
-	"go.akarpov.ru/aego/core/ids"
 	"slices"
 	"testing"
+
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
 )
 
 // A stable ID must win even after authoring order changes on either side. Check the persisted metadata and each reimported AERG, not only the in-memory list.

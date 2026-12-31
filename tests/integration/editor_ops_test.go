@@ -1,7 +1,6 @@
 package integration
 
 import (
-	"go.akarpov.ru/aego/editor/core/assetops"
 	"os"
 	"path/filepath"
 	"strings"
@@ -12,6 +11,7 @@ import (
 	"go.akarpov.ru/aego/asset/pipeline"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/assetops"
 	"go.akarpov.ru/aego/editor/core/context"
 	"go.akarpov.ru/aego/editor/shell"
 	"go.akarpov.ru/aego/project"

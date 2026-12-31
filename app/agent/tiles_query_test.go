@@ -1,12 +1,12 @@
 package agent
 
 import (
-	"go.akarpov.ru/aego/format/aetext"
 	"os"
 	"path/filepath"
 	"testing"
 
 	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/format/aetext"
 	"go.akarpov.ru/aego/project"
 )
 

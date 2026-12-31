@@ -2,7 +2,6 @@ package editor
 
 import (
 	"bytes"
-	presetsrc "go.akarpov.ru/aego/modules/gameui/authoring"
 	"os"
 	"testing"
 
@@ -15,6 +14,7 @@ import (
 	"go.akarpov.ru/aego/editor/core/workspace"
 	"go.akarpov.ru/aego/editor/ext"
 	"go.akarpov.ru/aego/format/uidoc"
+	presetsrc "go.akarpov.ru/aego/modules/gameui/authoring"
 )
 
 func TestScreenDocumentLifecycle(t *testing.T) {

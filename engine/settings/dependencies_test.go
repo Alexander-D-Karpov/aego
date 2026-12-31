@@ -1,10 +1,11 @@
 package settings
 
 import (
-	"go.akarpov.ru/aego/engine/schema"
-	"go.akarpov.ru/aego/format/aetext"
 	"strings"
 	"testing"
+
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 func TestDescriptorConflicts(t *testing.T) {

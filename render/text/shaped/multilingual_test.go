@@ -3,11 +3,12 @@ package shaped
 import (
 	"crypto/sha256"
 	"fmt"
-	"go.akarpov.ru/aego/format/fontpack"
 	"os"
 	"slices"
 	"strings"
 	"testing"
+
+	"go.akarpov.ru/aego/format/fontpack"
 )
 
 func stationFace(t *testing.T, name string) *Face {

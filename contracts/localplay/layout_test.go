@@ -1,8 +1,9 @@
 package localplay
 
 import (
-	"go.akarpov.ru/aego/core/mathx"
 	"testing"
+
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 func TestOddViewportEdges(t *testing.T) {

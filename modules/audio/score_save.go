@@ -3,12 +3,13 @@ package audio
 import (
 	"errors"
 	"fmt"
+	"slices"
+
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/engine"
 	"go.akarpov.ru/aego/format/aetext"
 	"go.akarpov.ru/aego/modules/dataasset/data"
 	"go.akarpov.ru/aego/modules/savegame/save"
-	"slices"
 )
 
 type musicState struct {

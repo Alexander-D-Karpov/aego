@@ -2,6 +2,8 @@ package gameui
 
 import (
 	"fmt"
+	"strings"
+
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/contracts/localization"
 	"go.akarpov.ru/aego/contracts/scriptevents"
@@ -12,7 +14,6 @@ import (
 	"go.akarpov.ru/aego/engine/settings"
 	"go.akarpov.ru/aego/format/locales"
 	"go.akarpov.ru/aego/script/vm"
-	"strings"
 )
 
 type translations struct {

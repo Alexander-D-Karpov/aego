@@ -43,16 +43,10 @@ func TextureFrameRename(id ids.AssetID, name string) Op {
 func TextureFrameRect(id ids.AssetID, rect [4]int) Op {
 	return Op{Kind: KindTextureFrameRect, ID: id.String(), Value: rectValue(rect), HasValue: true}
 }
-func TextureFrameOrder(id ids.AssetID, index int) Op {
-	return Op{Kind: KindTextureFrameOrder, ID: id.String(), Index: index, HasIndex: true}
-}
 func TextureFrameAdd(frame asset.SourceFrame) Op {
 	return Op{Kind: KindTextureFrameAdd, Value: frameValue(frame), HasValue: true}
 }
 func TextureFrameRemove(id ids.AssetID) Op { return Op{Kind: KindTextureFrameRemove, ID: id.String()} }
-func TexturePivot(id ids.AssetID, pivot [2]float32) Op {
-	return Op{Kind: KindTexturePivot, ID: id.String(), Value: aetext.List(aetext.Float32(pivot[0]), aetext.Float32(pivot[1])), HasValue: true}
-}
 func TextureFramesReplace(frames []asset.SourceFrame) Op {
 	list := make([]aetext.Value, len(frames))
 	for i, f := range frames {

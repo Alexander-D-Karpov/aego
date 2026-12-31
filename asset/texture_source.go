@@ -2,12 +2,12 @@ package asset
 
 import (
 	"fmt"
-	"go.akarpov.ru/aego/asset/metadata"
 	"math"
 	"path"
 	"slices"
 	"strings"
 
+	"go.akarpov.ru/aego/asset/metadata"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/format/aetext"
 )

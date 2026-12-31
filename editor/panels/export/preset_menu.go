@@ -1,12 +1,13 @@
 package export
 
 import (
+	"strconv"
+
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/editor/core/state"
 	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/ui/core"
 	"go.akarpov.ru/aego/ui/widgets"
-	"strconv"
 )
 
 func (p *Panel) presetRow(ui *core.Context) {

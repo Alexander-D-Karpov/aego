@@ -1,6 +1,8 @@
 package editor
 
 import (
+	"math"
+
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/importers/artsource"
 	"go.akarpov.ru/aego/asset/pipeline"
@@ -16,7 +18,6 @@ import (
 	"go.akarpov.ru/aego/platform/input"
 	"go.akarpov.ru/aego/render/texture"
 	"go.akarpov.ru/aego/ui/widgets"
-	"math"
 )
 
 // Dock panels follow the focused art document. All edits use that document's canonical binding and history; panels never own a second document/session.

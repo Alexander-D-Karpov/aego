@@ -1,10 +1,6 @@
 package assets
 
 import (
-	"go.akarpov.ru/aego/editor/core/code/highlight"
-	favs "go.akarpov.ru/aego/editor/core/favorites"
-	"go.akarpov.ru/aego/editor/core/refs"
-	"go.akarpov.ru/aego/engine/i18n"
 	"os/exec"
 	"path"
 	"runtime"
@@ -19,11 +15,15 @@ import (
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/editor/core/assetfiles"
 	"go.akarpov.ru/aego/editor/core/assetops"
+	"go.akarpov.ru/aego/editor/core/code/highlight"
 	"go.akarpov.ru/aego/editor/core/command"
 	"go.akarpov.ru/aego/editor/core/context"
+	favs "go.akarpov.ru/aego/editor/core/favorites"
 	"go.akarpov.ru/aego/editor/core/preview"
+	"go.akarpov.ru/aego/editor/core/refs"
 	"go.akarpov.ru/aego/editor/core/services"
 	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/engine/schema"
 	"go.akarpov.ru/aego/platform/input"
 	"go.akarpov.ru/aego/project"

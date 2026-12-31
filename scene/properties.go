@@ -2,6 +2,7 @@ package scene
 
 import (
 	"fmt"
+
 	"go.akarpov.ru/aego/engine/schema"
 )
 

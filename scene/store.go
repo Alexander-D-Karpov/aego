@@ -1,11 +1,11 @@
 package scene
 
 import (
-	"go.akarpov.ru/aego/core/handle"
-	"go.akarpov.ru/aego/core/rewind"
-	"go.akarpov.ru/aego/engine/schema"
 	"reflect"
 	"unsafe"
+
+	"go.akarpov.ru/aego/core/rewind"
+	"go.akarpov.ru/aego/engine/schema"
 )
 
 const pendingChunk = 64
@@ -395,8 +395,6 @@ func storeOf[T any](s *Scene) *ComponentStore[T] {
 	}
 	return newStore[T](s, desc)
 }
-
-var _ = handle.Handle[nodeData]{}
 
 func (c *ComponentStore[T]) collect(out []NodeHandle, all bool) int {
 	n := 0

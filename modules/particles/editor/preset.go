@@ -3,6 +3,10 @@ package editor
 import (
 	"errors"
 	"fmt"
+	"path"
+	"slices"
+	"strings"
+
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/importers/artsource"
 	"go.akarpov.ru/aego/asset/pipeline"
@@ -23,9 +27,6 @@ import (
 	"go.akarpov.ru/aego/platform/input"
 	"go.akarpov.ru/aego/scene/sceneio"
 	"go.akarpov.ru/aego/ui/widgets"
-	"path"
-	"slices"
-	"strings"
 )
 
 // The particle runtime uses a constant frame rate. It cannot reproduce the per-frame durations or tags in an Art animation.

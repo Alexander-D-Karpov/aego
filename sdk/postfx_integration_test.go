@@ -1,12 +1,13 @@
 package sdk_test
 
 import (
+	"testing"
+
 	"go.akarpov.ru/aego/engine/base"
 	"go.akarpov.ru/aego/engine/module"
 	"go.akarpov.ru/aego/modules/render2d"
 	"go.akarpov.ru/aego/scene"
 	"go.akarpov.ru/aego/sdk"
-	"testing"
 )
 
 func TestProjectSDKOnlyPostEffectRegistersAndAnimates(t *testing.T) {

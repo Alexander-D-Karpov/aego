@@ -4,7 +4,6 @@ import (
 	"strings"
 
 	"go.akarpov.ru/aego/core/mathx"
-	"go.akarpov.ru/aego/render/texture"
 	"go.akarpov.ru/aego/ui/core"
 )
 
@@ -85,18 +84,6 @@ func ToggleButton(c *core.Context, id core.ID, r mathx.Rect, label string, on *b
 	}
 	c.Box(r, c.Theme.Radius.Button, bg, c.Theme.Border)
 	c.TextIn(r, label, c.Theme.Text, core.AlignCenter)
-	return clicked
-}
-
-func ImageButton(c *core.Context, id core.ID, r mathx.Rect, reg texture.Region, tint mathx.Color) bool {
-	clicked := c.Clicked(id, r)
-	if c.Hot() == id || c.Active() == id {
-		c.Rect(r, c.WidgetColor(id))
-	}
-	inner := mathx.Rect{X: r.X + 2, Y: r.Y + 2, W: r.W - 4, H: r.H - 4}
-	if !reg.IsZero() {
-		c.List().Texture(reg, inner, tint)
-	}
 	return clicked
 }
 

@@ -1,10 +1,11 @@
 package vcsdiff
 
 import (
-	"go.akarpov.ru/aego/core/ids"
-	"go.akarpov.ru/aego/engine/i18n"
 	"path"
 	"strconv"
+
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/i18n"
 
 	"go.akarpov.ru/aego/asset/pipeline"
 	"go.akarpov.ru/aego/core/mathx"
@@ -54,14 +55,6 @@ func (p *Panel) Title() string {
 
 func (p *Panel) Icon() string {
 	return "panel.diff"
-}
-
-func Diffable(rel string) bool {
-	switch path.Ext(rel) {
-	case ".aescene", ".aeprefab", ".aedata", ".aetable", ".aepreset":
-		return true
-	}
-	return false
 }
 
 func (p *Panel) Show(rel string) {

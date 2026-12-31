@@ -57,10 +57,6 @@ func (s *FixedStepper) Reset() {
 	s.accumulator = 0
 }
 
-func (s *FixedStepper) Accumulator() float64 {
-	return s.accumulator
-}
-
 func (s *FixedStepper) applyDefaults() {
 	if s.FixedDelta <= 0 {
 		s.FixedDelta = DefaultFixedDelta

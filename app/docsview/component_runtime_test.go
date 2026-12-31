@@ -4,7 +4,6 @@ package docsview
 
 import (
 	"encoding/json"
-	"go.akarpov.ru/aego/engine/docs/democheck"
 	"runtime"
 	"strings"
 	"testing"
@@ -13,6 +12,7 @@ import (
 	"go.akarpov.ru/aego/app/playground"
 	"go.akarpov.ru/aego/contracts/persistence"
 	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/docs/democheck"
 	"go.akarpov.ru/aego/modules/savegame"
 	"go.akarpov.ru/aego/modules/savegame/save"
 )

@@ -1,16 +1,16 @@
 package gameplay
 
 import (
-	"go.akarpov.ru/aego/core/ids"
-	"go.akarpov.ru/aego/engine/recorder"
 	"math"
 
 	"go.akarpov.ru/aego/contracts/physics2d"
 	"go.akarpov.ru/aego/contracts/scriptcall"
+	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/core/rewind"
 	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/recorder"
 	"go.akarpov.ru/aego/scene"
 	"go.akarpov.ru/aego/scene/propclaim"
 	"go.akarpov.ru/aego/scene/propref"

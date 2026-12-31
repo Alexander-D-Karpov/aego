@@ -2,7 +2,6 @@ package remote
 
 import (
 	"context"
-	art "go.akarpov.ru/aego/modules/art/document"
 	"net/http/httptest"
 	"os"
 	"os/exec"
@@ -10,6 +9,8 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 // AEGO_REMOTE_BROWSER opts into the prepared Chromium and Firefox installations.

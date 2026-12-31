@@ -1,9 +1,10 @@
 package input
 
 import (
+	"testing"
+
 	lp "go.akarpov.ru/aego/contracts/localplay"
 	raw "go.akarpov.ru/aego/platform/input"
-	"testing"
 )
 
 func makeLobby(t *testing.T, mode string, n int) (*Service, *raw.State, func()) {

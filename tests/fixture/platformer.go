@@ -1,13 +1,13 @@
 package fixture
 
 import (
-	"go.akarpov.ru/aego/app/projects"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
+	"go.akarpov.ru/aego/app/projects"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/sdk"
 )

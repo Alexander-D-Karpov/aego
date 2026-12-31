@@ -1,8 +1,9 @@
 package uidoc
 
 import (
-	"go.akarpov.ru/aego/core/mathx"
 	"math"
+
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 type Box struct {

@@ -2,6 +2,7 @@ package ext
 
 import (
 	"errors"
+
 	"go.akarpov.ru/aego/editor/core/context"
 )
 

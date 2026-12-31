@@ -2,6 +2,7 @@ package audio
 
 import (
 	"errors"
+
 	"go.akarpov.ru/aego/asset"
 )
 

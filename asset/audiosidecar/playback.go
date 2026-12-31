@@ -2,6 +2,7 @@ package audiosidecar
 
 import (
 	"errors"
+
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/format/aetext"
 	"go.akarpov.ru/aego/modules/audio/core/edit"

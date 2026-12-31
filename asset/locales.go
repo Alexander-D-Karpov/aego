@@ -2,6 +2,7 @@ package asset
 
 import (
 	"fmt"
+
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/format/locales"
 )

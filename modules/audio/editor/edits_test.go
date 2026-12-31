@@ -3,6 +3,11 @@ package editor
 import (
 	"bytes"
 	"crypto/sha256"
+	"math"
+	"os"
+	"testing"
+	"time"
+
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/audiosidecar"
 	"go.akarpov.ru/aego/asset/pipeline"
@@ -19,10 +24,6 @@ import (
 	"go.akarpov.ru/aego/modules/audio/core/edit/codecsource"
 	"go.akarpov.ru/aego/modules/audio/core/mix"
 	"go.akarpov.ru/aego/scene"
-	"math"
-	"os"
-	"testing"
-	"time"
 )
 
 func TestClipSelectionActionsAndHistory(t *testing.T) {

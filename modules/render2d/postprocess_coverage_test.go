@@ -1,6 +1,9 @@
 package render2d
 
 import (
+	"strings"
+	"testing"
+
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/engine"
 	"go.akarpov.ru/aego/engine/module"
@@ -10,8 +13,6 @@ import (
 	"go.akarpov.ru/aego/render/view"
 	"go.akarpov.ru/aego/scene"
 	"go.akarpov.ru/aego/scene/frame"
-	"strings"
-	"testing"
 )
 
 // Create the overlay first: draw order, not component/storage order, is decisive.

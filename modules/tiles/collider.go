@@ -206,15 +206,3 @@ func buildChunkColliders(layer *TilemapLayer, chunkCoord ChunkCoord, resolve fun
 	}
 	return out
 }
-
-// ContactCell maps a world-space physics contact point back to its owning cell and TileRef.
-func ContactCell(layer *TilemapLayer, ownerWorld mathx.Mat3, contactWorld, contactNormal mathx.Vec2) (CellCoord, CellValue, bool) {
-	// Nudge slightly into the surface opposite the contact normal so boundary contacts land inside the solid cell.
-	probe := contactWorld.Sub(contactNormal.Normalized().Scale(1e-3))
-	cell, ok := layer.Grid.WorldToCell(ownerWorld, probe)
-	if !ok {
-		return CellCoord{}, CellValue{}, false
-	}
-	val := layer.GetCell(cell)
-	return cell, val, !val.IsEmpty()
-}

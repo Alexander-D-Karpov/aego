@@ -283,16 +283,6 @@ func (r *Registry) ForAsset(kind asset.ArtifactKind, space *scene.Space, id ids.
 	}, true
 }
 
-func Parent3D(s *scene.Scene, parent scene.NodeHandle) (scene.NodeHandle, string) {
-	if parent.IsZero() || !s.IsAlive(parent) {
-		return s.Root(), ""
-	}
-	if s.AllowsSpace(parent, scene.Space3D) {
-		return parent, ""
-	}
-	return s.Root(), Moved3DNote
-}
-
 func resolver(ctx *context.Editor) asset.Resolver {
 	if ctx.Loader != nil {
 		return ctx.Loader

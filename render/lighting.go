@@ -2,6 +2,7 @@ package render
 
 import (
 	"fmt"
+
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/core/mathx"

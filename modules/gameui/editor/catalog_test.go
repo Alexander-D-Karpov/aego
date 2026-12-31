@@ -2,6 +2,9 @@ package editor
 
 import (
 	"bytes"
+	"os"
+	"testing"
+
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/mathx"
@@ -11,8 +14,6 @@ import (
 	"go.akarpov.ru/aego/platform/input"
 	"go.akarpov.ru/aego/render/text"
 	"go.akarpov.ru/aego/ui/core"
-	"os"
-	"testing"
 )
 
 func TestTranslationsUndoAndImportConflict(t *testing.T) {

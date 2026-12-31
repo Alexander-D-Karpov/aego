@@ -2,11 +2,12 @@ package uidoc
 
 import (
 	"fmt"
-	"go.akarpov.ru/aego/core/ids"
-	"go.akarpov.ru/aego/core/mathx"
 	"math"
 	"strings"
 	"testing"
+
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 func templateFor(t *testing.T, src string) *Template {

@@ -1,8 +1,9 @@
 package asset
 
 import (
-	"go.akarpov.ru/aego/format/aetext"
 	"testing"
+
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 func TestTextureSourceRolesResolveMetadataNamesAndLinearData(t *testing.T) {

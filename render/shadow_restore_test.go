@@ -2,11 +2,12 @@ package render
 
 import (
 	"errors"
+	"slices"
+	"testing"
+
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/gpu"
 	"go.akarpov.ru/aego/gpu/null"
-	"slices"
-	"testing"
 )
 
 type shadowGenerationDevice struct {

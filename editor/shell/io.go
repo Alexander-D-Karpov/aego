@@ -1,7 +1,6 @@
 package shell
 
 import (
-	pd "go.akarpov.ru/aego/editor/core/playdiff"
 	"slices"
 	"sort"
 
@@ -9,6 +8,7 @@ import (
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/editor/core/context"
 	"go.akarpov.ru/aego/editor/core/document"
+	pd "go.akarpov.ru/aego/editor/core/playdiff"
 	"go.akarpov.ru/aego/editor/core/session"
 	"go.akarpov.ru/aego/editor/core/state"
 	"go.akarpov.ru/aego/engine/i18n"

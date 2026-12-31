@@ -1,12 +1,12 @@
 package tiles
 
 import (
-	"go.akarpov.ru/aego/contracts/shapes2d"
 	"slices"
 	"testing"
 
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/contracts/physics2d"
+	"go.akarpov.ru/aego/contracts/shapes2d"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/engine/base"

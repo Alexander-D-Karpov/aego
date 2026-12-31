@@ -5,7 +5,6 @@ import (
 	"crypto/sha256"
 	"errors"
 	"fmt"
-	"go.akarpov.ru/aego/asset/pipeline"
 	"image"
 	"image/color"
 	"image/png"
@@ -19,6 +18,7 @@ import (
 
 	"go.akarpov.ru/aego/app/agent"
 	"go.akarpov.ru/aego/app/agent/mcp"
+	"go.akarpov.ru/aego/asset/pipeline"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/editor/core/preview"
 )

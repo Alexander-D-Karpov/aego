@@ -1,12 +1,13 @@
 package audio
 
 import (
+	"testing"
+
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/format/aetext"
 	"go.akarpov.ru/aego/modules/savegame/save"
 	"go.akarpov.ru/aego/scene"
-	"testing"
 )
 
 type zoneRefs struct{ *scene.Scene }

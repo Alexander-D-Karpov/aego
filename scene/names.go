@@ -1,10 +1,10 @@
 package scene
 
 import (
-	"go.akarpov.ru/aego/core/ids"
 	"strconv"
 	"strings"
 
+	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/strs"
 )
 

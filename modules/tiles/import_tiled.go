@@ -9,7 +9,6 @@ import (
 	"encoding/json"
 	"encoding/xml"
 	"fmt"
-	"go.akarpov.ru/aego/modules/tiles/internal/mapfile"
 	"io"
 	"io/fs"
 	"math"
@@ -22,6 +21,7 @@ import (
 	"go.akarpov.ru/aego/contracts/shapes2d"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/modules/tiles/internal/mapfile"
 )
 
 type ImportDiagnostic struct {

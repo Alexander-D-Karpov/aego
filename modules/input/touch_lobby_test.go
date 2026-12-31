@@ -1,9 +1,10 @@
 package input
 
 import (
+	"testing"
+
 	lp "go.akarpov.ru/aego/contracts/localplay"
 	raw "go.akarpov.ru/aego/platform/input"
-	"testing"
 )
 
 func TestTouchEntryIsExplicit(t *testing.T) {

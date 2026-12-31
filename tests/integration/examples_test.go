@@ -2,13 +2,13 @@ package integration
 
 import (
 	"flag"
-	"go.akarpov.ru/aego/app/projects"
 	"os"
 	"path/filepath"
 	"testing"
 
 	"go.akarpov.ru/aego/app/assembly"
 	"go.akarpov.ru/aego/app/assembly/builtin"
+	"go.akarpov.ru/aego/app/projects"
 	"go.akarpov.ru/aego/engine/module"
 	"go.akarpov.ru/aego/project"
 	"go.akarpov.ru/aego/scene/sceneio"

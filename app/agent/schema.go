@@ -2,13 +2,13 @@ package agent
 
 import (
 	"errors"
-	"go.akarpov.ru/aego/engine/i18n"
-	"go.akarpov.ru/aego/script/abi"
 	"strings"
 
+	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/engine/schema"
 	"go.akarpov.ru/aego/scene/mutate"
 	"go.akarpov.ru/aego/scene/sceneio"
+	"go.akarpov.ru/aego/script/abi"
 )
 
 type FieldView struct {

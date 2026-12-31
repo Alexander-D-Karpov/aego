@@ -1,26 +1,25 @@
 package integration
 
 import (
-	"go.akarpov.ru/aego/format/aetext"
 	"os"
 	"path/filepath"
-
-	"go.akarpov.ru/aego/contracts/persistence"
-	"go.akarpov.ru/aego/core/ids"
-	"go.akarpov.ru/aego/core/rewind"
-	"go.akarpov.ru/aego/modules/savegame"
-	"go.akarpov.ru/aego/modules/savegame/save"
-	"go.akarpov.ru/aego/modules/spawn"
-	"go.akarpov.ru/aego/modules/tiles"
 	"runtime"
 	"slices"
 	"testing"
 	"time"
 
 	"go.akarpov.ru/aego/app/run"
+	"go.akarpov.ru/aego/contracts/persistence"
+	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/core/rewind"
+	"go.akarpov.ru/aego/format/aetext"
 	"go.akarpov.ru/aego/modules/gameplay"
 	"go.akarpov.ru/aego/modules/input"
+	"go.akarpov.ru/aego/modules/savegame"
+	"go.akarpov.ru/aego/modules/savegame/save"
+	"go.akarpov.ru/aego/modules/spawn"
+	"go.akarpov.ru/aego/modules/tiles"
 	"go.akarpov.ru/aego/scene"
 )
 

@@ -1,12 +1,13 @@
 package edit
 
 import (
+	"strings"
+	"testing"
+
 	"go.akarpov.ru/aego/app/export"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/editor/core/services"
 	exportpanel "go.akarpov.ru/aego/editor/panels/export"
-	"strings"
-	"testing"
 )
 
 func TestReportInclusion(t *testing.T) {

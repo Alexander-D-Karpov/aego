@@ -3,16 +3,17 @@ package preview
 import (
 	"crypto/sha256"
 	"encoding/binary"
-	"go.akarpov.ru/aego/asset"
-	"go.akarpov.ru/aego/asset/pipeline"
-	"go.akarpov.ru/aego/core/ids"
-	"go.akarpov.ru/aego/project"
 	"io/fs"
 	"maps"
 	"os"
 	"path"
 	"slices"
 	"strings"
+
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/project"
 )
 
 const SourceKind asset.ArtifactKind = "editor.source"

@@ -2,8 +2,9 @@ package editor
 
 import (
 	"bytes"
-	"go.akarpov.ru/aego/format/aetext"
 	"testing"
+
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 func TestSpeakerEditCopyAndHistory(t *testing.T) {

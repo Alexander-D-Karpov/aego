@@ -2,10 +2,11 @@ package mutate
 
 import (
 	"bytes"
+	"testing"
+
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/format/aetext"
-	"testing"
 )
 
 func TestTextureMutationsAtomicStableFramesUnknownUndoAndMissingRefs(t *testing.T) {

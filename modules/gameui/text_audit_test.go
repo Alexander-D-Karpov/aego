@@ -1,10 +1,11 @@
 package gameui
 
 import (
+	"testing"
+
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/format/locales"
-	"testing"
 )
 
 func TestIndicatorSpaceInTextLayout(t *testing.T) {

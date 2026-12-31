@@ -1,17 +1,17 @@
 package main
 
 import (
-	"go.akarpov.ru/aego/app/agent"
-	"go.akarpov.ru/aego/app/docstool"
-	"go.akarpov.ru/aego/engine/docs"
-	updatemod "go.akarpov.ru/aego/modules/update"
 	"slices"
 	"strings"
 
+	"go.akarpov.ru/aego/app/agent"
 	"go.akarpov.ru/aego/app/assembly"
 	"go.akarpov.ru/aego/app/assembly/builtin"
+	"go.akarpov.ru/aego/app/docstool"
+	"go.akarpov.ru/aego/engine/docs"
 	"go.akarpov.ru/aego/engine/schema"
 	"go.akarpov.ru/aego/engine/settings"
+	updatemod "go.akarpov.ru/aego/modules/update"
 	"go.akarpov.ru/aego/script/bind"
 	"go.akarpov.ru/aego/script/diag"
 )

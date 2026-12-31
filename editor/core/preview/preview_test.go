@@ -2,15 +2,15 @@ package preview
 
 import (
 	"bytes"
-	"go.akarpov.ru/aego/core/mathx"
-	"go.akarpov.ru/aego/render/rt"
-	"go.akarpov.ru/aego/render/view"
 	"strings"
 	"testing"
 
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/pipeline"
 	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/render/rt"
+	"go.akarpov.ru/aego/render/view"
 )
 
 func assetInfo(k asset.ArtifactKind) pipeline.AssetInfo {

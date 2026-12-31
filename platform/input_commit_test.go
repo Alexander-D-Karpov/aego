@@ -1,9 +1,10 @@
 package platform
 
 import (
-	"go.akarpov.ru/aego/platform/input"
 	"strings"
 	"testing"
+
+	"go.akarpov.ru/aego/platform/input"
 )
 
 func TestTextSubmission(t *testing.T) {

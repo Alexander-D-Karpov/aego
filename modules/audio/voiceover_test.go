@@ -1,6 +1,8 @@
 package audio
 
 import (
+	"testing"
+
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/contracts/localization"
 	"go.akarpov.ru/aego/core/ids"
@@ -9,7 +11,6 @@ import (
 	"go.akarpov.ru/aego/modules/audio/core/codec/wav"
 	"go.akarpov.ru/aego/modules/audio/core/mix"
 	"go.akarpov.ru/aego/scene"
-	"testing"
 )
 
 type noRemap struct{}

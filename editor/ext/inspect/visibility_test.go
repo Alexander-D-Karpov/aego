@@ -1,10 +1,11 @@
 package inspect
 
 import (
+	"testing"
+
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/editor/core/context"
 	"go.akarpov.ru/aego/engine/schema"
-	"testing"
 )
 
 type filteredInspector struct{}

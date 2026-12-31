@@ -1,9 +1,9 @@
 package clipboard
 
 import (
-	"go.akarpov.ru/aego/core/ids"
 	"testing"
 
+	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/editor/core/command"
 	"go.akarpov.ru/aego/editor/core/context"

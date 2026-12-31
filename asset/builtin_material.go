@@ -100,8 +100,6 @@ func BuiltinMaterialNames() []string {
 	}
 	return out
 }
-func BuiltinShaderNames() []string { return BuiltinMaterialNames() }
-
 func builtinMaterialEntries() []Builtin {
 	out := make([]Builtin, 0, len(builtinMaterialDefs)*2+1)
 	for _, d := range builtinMaterialDefs {

@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"go.akarpov.ru/aego/engine/i18n"
 	"io"
 	"os"
 	"os/exec"
@@ -14,6 +13,7 @@ import (
 	"go.akarpov.ru/aego/app/run"
 	"go.akarpov.ru/aego/asset/pipeline"
 	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/project"
 )
 

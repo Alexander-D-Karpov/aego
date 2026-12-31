@@ -2,9 +2,10 @@ package sceneio
 
 import (
 	"fmt"
+	"math"
+
 	"go.akarpov.ru/aego/engine/schema"
 	"go.akarpov.ru/aego/format/aetext"
-	"math"
 )
 
 // Presets are reusable typed values. Unlike legacy scene loading, accepting a malformed literal as zero would permanently change the next applied effect.

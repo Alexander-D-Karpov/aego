@@ -6,11 +6,6 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
-	"go.akarpov.ru/aego/core/ids"
-	"go.akarpov.ru/aego/editor/core/preview"
-	"go.akarpov.ru/aego/gpu"
-	"go.akarpov.ru/aego/render/sprite"
-	"go.akarpov.ru/aego/render/view"
 	"image"
 	"image/color"
 	"image/png"
@@ -22,11 +17,16 @@ import (
 	"testing"
 	"time"
 
+	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/preview"
 	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/gpu"
 	"go.akarpov.ru/aego/modules/render2d"
 	"go.akarpov.ru/aego/render/postfx"
+	"go.akarpov.ru/aego/render/sprite"
+	"go.akarpov.ru/aego/render/view"
 	"go.akarpov.ru/aego/scene"
 )
 

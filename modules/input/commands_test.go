@@ -2,10 +2,11 @@ package input
 
 import (
 	"bytes"
-	"go.akarpov.ru/aego/contracts/inputactions"
-	"go.akarpov.ru/aego/core/ids"
 	"math"
 	"testing"
+
+	"go.akarpov.ru/aego/contracts/inputactions"
+	"go.akarpov.ru/aego/core/ids"
 )
 
 func TestCommandTrackBoundaries(t *testing.T) {

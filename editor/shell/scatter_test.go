@@ -1,8 +1,6 @@
 package shell
 
 import (
-	"go.akarpov.ru/aego/core/noise"
-	"go.akarpov.ru/aego/format/aetext"
 	"maps"
 	"reflect"
 	"strings"
@@ -10,8 +8,10 @@ import (
 
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/core/noise"
 	"go.akarpov.ru/aego/engine/base"
 	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/format/aetext"
 	"go.akarpov.ru/aego/modules/tiles"
 	"go.akarpov.ru/aego/modules/tiles/authoring"
 	"go.akarpov.ru/aego/scene"

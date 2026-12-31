@@ -2,7 +2,6 @@ package editor
 
 import (
 	"bytes"
-	presetsrc "go.akarpov.ru/aego/modules/gameui/authoring"
 	"testing"
 
 	"go.akarpov.ru/aego/asset"
@@ -16,6 +15,7 @@ import (
 	"go.akarpov.ru/aego/editor/ext"
 	"go.akarpov.ru/aego/format/aetext"
 	"go.akarpov.ru/aego/format/uidoc"
+	presetsrc "go.akarpov.ru/aego/modules/gameui/authoring"
 	"go.akarpov.ru/aego/platform/input"
 	"go.akarpov.ru/aego/render/text"
 	"go.akarpov.ru/aego/ui/core"

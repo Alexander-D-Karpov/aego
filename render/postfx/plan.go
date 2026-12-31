@@ -2,12 +2,13 @@ package postfx
 
 import (
 	"fmt"
+	"slices"
+	"strings"
+
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/gpu"
 	"go.akarpov.ru/aego/render/material"
 	"go.akarpov.ru/aego/render/shader"
-	"slices"
-	"strings"
 )
 
 type Profile struct {

@@ -1,11 +1,12 @@
 package uidoc
 
 import (
-	"go.akarpov.ru/aego/core/ids"
-	"go.akarpov.ru/aego/core/mathx"
 	"slices"
 	"strings"
 	"testing"
+
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 func TestStyleSources(t *testing.T) {

@@ -2,10 +2,10 @@ package edit
 
 import (
 	"errors"
-	"go.akarpov.ru/aego/app/edit/agentbridge"
 	"testing"
 
 	"go.akarpov.ru/aego/app/agentui/backend"
+	"go.akarpov.ru/aego/app/edit/agentbridge"
 	"go.akarpov.ru/aego/editor/core/agentui"
 	"go.akarpov.ru/aego/editor/shell"
 )

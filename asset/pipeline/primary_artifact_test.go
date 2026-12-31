@@ -1,10 +1,11 @@
 package pipeline
 
 import (
-	"go.akarpov.ru/aego/asset"
-	"go.akarpov.ru/aego/core/ids"
 	"sync"
 	"testing"
+
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
 )
 
 func TestPreviewAtlasArtifactDuringIndexRefresh(t *testing.T) {

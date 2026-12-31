@@ -1,8 +1,6 @@
 package assets
 
 import (
-	favs "go.akarpov.ru/aego/editor/core/favorites"
-	"go.akarpov.ru/aego/engine/i18n"
 	"path"
 	"slices"
 	"strconv"
@@ -14,7 +12,9 @@ import (
 	"go.akarpov.ru/aego/editor/core/assetops"
 	"go.akarpov.ru/aego/editor/core/context"
 	"go.akarpov.ru/aego/editor/core/document"
+	favs "go.akarpov.ru/aego/editor/core/favorites"
 	"go.akarpov.ru/aego/editor/core/preview"
+	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/engine/schema"
 	"go.akarpov.ru/aego/modules/dataasset/data"
 	"go.akarpov.ru/aego/ui/widgets"

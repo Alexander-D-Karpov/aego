@@ -1,18 +1,18 @@
 package references
 
 import (
-	"go.akarpov.ru/aego/asset"
-	"go.akarpov.ru/aego/engine/i18n"
 	"path"
 	"strconv"
 	"strings"
 	"time"
 
+	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/editor/core/context"
 	"go.akarpov.ru/aego/editor/core/refs"
 	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/ui/core"
 	"go.akarpov.ru/aego/ui/widgets"
 )

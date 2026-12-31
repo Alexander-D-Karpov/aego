@@ -1,17 +1,16 @@
 package settings
 
 import (
-	"go.akarpov.ru/aego/contracts/localization"
-	"go.akarpov.ru/aego/platform"
-
-	"go.akarpov.ru/aego/engine/schema"
 	"slices"
 
 	"go.akarpov.ru/aego/contracts/inputactions"
+	"go.akarpov.ru/aego/contracts/localization"
 	"go.akarpov.ru/aego/contracts/scriptevents"
 	"go.akarpov.ru/aego/engine"
 	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
 	es "go.akarpov.ru/aego/engine/settings"
+	"go.akarpov.ru/aego/platform"
 	"go.akarpov.ru/aego/scene/frame"
 	"go.akarpov.ru/aego/script/abi"
 	"go.akarpov.ru/aego/script/vm"

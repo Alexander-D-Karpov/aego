@@ -1,10 +1,11 @@
 package anim
 
 import (
-	"go.akarpov.ru/aego/core/ids"
-	"go.akarpov.ru/aego/engine/schema"
 	"slices"
 	"strings"
+
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/schema"
 )
 
 // Dependencies returns the referenced assets in canonical order.

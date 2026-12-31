@@ -2,9 +2,10 @@ package engine
 
 import (
 	"errors"
-	"go.akarpov.ru/aego/engine/recorder"
 	"strings"
 	"testing"
+
+	"go.akarpov.ru/aego/engine/recorder"
 )
 
 func TestExternalFrameRequiresExactOrder(t *testing.T) {

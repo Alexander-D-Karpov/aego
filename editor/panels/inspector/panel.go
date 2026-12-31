@@ -2,11 +2,6 @@ package inspector
 
 import (
 	"fmt"
-	"go.akarpov.ru/aego/editor/core/presence"
-	"go.akarpov.ru/aego/editor/core/selection"
-	"go.akarpov.ru/aego/editor/ext/inspect"
-	"go.akarpov.ru/aego/engine/i18n"
-	wpresence "go.akarpov.ru/aego/ui/widgets/presence"
 	"slices"
 	"strconv"
 	"strings"
@@ -23,10 +18,14 @@ import (
 	"go.akarpov.ru/aego/editor/core/history"
 	"go.akarpov.ru/aego/editor/core/history/commands"
 	"go.akarpov.ru/aego/editor/core/prefabs"
+	"go.akarpov.ru/aego/editor/core/presence"
 	"go.akarpov.ru/aego/editor/core/presets"
 	"go.akarpov.ru/aego/editor/core/props"
+	"go.akarpov.ru/aego/editor/core/selection"
 	"go.akarpov.ru/aego/editor/core/services"
 	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/editor/ext/inspect"
+	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/engine/module"
 	"go.akarpov.ru/aego/engine/schema"
 	"go.akarpov.ru/aego/platform/input"
@@ -35,6 +34,7 @@ import (
 	"go.akarpov.ru/aego/scene/scriptcomp"
 	"go.akarpov.ru/aego/ui/core"
 	"go.akarpov.ru/aego/ui/widgets"
+	wpresence "go.akarpov.ru/aego/ui/widgets/presence"
 )
 
 type Deps struct {

@@ -1,8 +1,9 @@
 package shaped
 
 import (
-	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/segmenter"
 	"unicode"
+
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/segmenter"
 )
 
 func (f Family) supports(r rune) bool {

@@ -1,8 +1,9 @@
 package shaped
 
 import (
-	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/segmenter"
 	"slices"
+
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/segmenter"
 )
 
 // Cell covers a grapheme's advance in visual order. A mixed-direction boundary can have two caret positions.

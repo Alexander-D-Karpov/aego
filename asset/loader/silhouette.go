@@ -2,6 +2,7 @@ package loader
 
 import (
 	"errors"
+
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/silhouette"
 	"go.akarpov.ru/aego/core/ids"

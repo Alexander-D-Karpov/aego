@@ -1,11 +1,12 @@
 package agent
 
 import (
+	"strings"
+
 	"go.akarpov.ru/aego/editor/core/agentdiagnostics"
 	"go.akarpov.ru/aego/editor/core/context"
 	"go.akarpov.ru/aego/editor/core/services"
 	"go.akarpov.ru/aego/engine/i18n"
-	"strings"
 )
 
 func problemLabel(blockers bool) string {

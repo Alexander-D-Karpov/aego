@@ -121,8 +121,7 @@ func (p *shapeProvider) Append(node ids.NodeID, key string, dst *shapes2d.Buffer
 	if !s.IsAlive(h) {
 		return shapes2d.ErrMissingNode
 	}
-	// Bring enabled/space flags up to date, but return no transformed points.
-	_ = s.World(h)
+	// Under3D also brings the enabled flags read below up to date.
 	if s.Space(h) != scene.Space2D || s.Under3D(h) {
 		return shapes2d.ErrSpace
 	}

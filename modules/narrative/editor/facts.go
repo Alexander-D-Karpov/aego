@@ -2,11 +2,12 @@ package editor
 
 import (
 	"fmt"
+	"slices"
+	"strconv"
+
 	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/format/aetext"
 	"go.akarpov.ru/aego/ui/widgets"
-	"slices"
-	"strconv"
 )
 
 func variables(doc *aetext.Node) []*aetext.Node {

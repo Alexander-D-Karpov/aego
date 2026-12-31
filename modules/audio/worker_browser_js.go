@@ -5,7 +5,6 @@ package audio
 import (
 	"errors"
 	"fmt"
-	"go.akarpov.ru/aego/modules/audio/internal/quietclock"
 	"syscall/js"
 	"time"
 
@@ -13,6 +12,7 @@ import (
 	"go.akarpov.ru/aego/modules/audio/core/mix"
 	"go.akarpov.ru/aego/modules/audio/core/pump"
 	"go.akarpov.ru/aego/modules/audio/core/workerproto"
+	"go.akarpov.ru/aego/modules/audio/internal/quietclock"
 	"go.akarpov.ru/aego/platform"
 )
 

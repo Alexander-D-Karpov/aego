@@ -2,10 +2,11 @@ package locales
 
 import (
 	"fmt"
-	"go.akarpov.ru/aego/core/ids"
 	"maps"
 	"slices"
 	"strings"
+
+	"go.akarpov.ru/aego/core/ids"
 )
 
 // Rename keeps the previous symbol as an alias, so scripts, dynamic keys and old saves stay valid.

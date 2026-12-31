@@ -2,8 +2,6 @@ package tiles
 
 import (
 	"errors"
-	"go.akarpov.ru/aego/format/aetext"
-	"go.akarpov.ru/aego/modules/savegame/save"
 	"slices"
 	"sync"
 	"testing"
@@ -15,6 +13,8 @@ import (
 	"go.akarpov.ru/aego/engine"
 	"go.akarpov.ru/aego/engine/base"
 	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/savegame/save"
 	"go.akarpov.ru/aego/scene"
 	"go.akarpov.ru/aego/scene/sceneio"
 	"go.akarpov.ru/aego/vfs"

@@ -3,6 +3,7 @@ package art
 import (
 	"crypto/rand"
 	"encoding/hex"
+
 	"go.akarpov.ru/aego/modules/art/document/internal/effects"
 )
 

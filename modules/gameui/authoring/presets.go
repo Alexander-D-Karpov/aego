@@ -4,9 +4,10 @@ package authoring
 import (
 	_ "embed"
 	"fmt"
+	"strings"
+
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/format/uidoc"
-	"strings"
 )
 
 //go:embed templates/profile.aeui

@@ -57,10 +57,6 @@ func Mat4Translate(p Vec3) Mat4 {
 	return m
 }
 
-func Mat4Scale(s Vec3) Mat4 {
-	return Mat4{s.X, 0, 0, 0, 0, s.Y, 0, 0, 0, 0, s.Z, 0, 0, 0, 0, 1}
-}
-
 func Mat4TRS(pos Vec3, rot Quat, scale Vec3) Mat4 {
 	x, y, z := rot.Normalized().axes()
 	x, y, z = x.Scale(scale.X), y.Scale(scale.Y), z.Scale(scale.Z)

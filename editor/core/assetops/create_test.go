@@ -3,6 +3,10 @@ package assetops
 import (
 	"bytes"
 	"errors"
+	"os"
+	"strings"
+	"testing"
+
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/pipeline"
 	"go.akarpov.ru/aego/core/ids"
@@ -10,9 +14,6 @@ import (
 	"go.akarpov.ru/aego/editor/core/context"
 	"go.akarpov.ru/aego/editor/core/document"
 	"go.akarpov.ru/aego/project"
-	"os"
-	"strings"
-	"testing"
 )
 
 type sourceImporter struct{}

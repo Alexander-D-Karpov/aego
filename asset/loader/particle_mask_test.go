@@ -1,8 +1,9 @@
 package loader
 
 import (
-	"go.akarpov.ru/aego/asset"
 	"testing"
+
+	"go.akarpov.ru/aego/asset"
 )
 
 func TestMaskCacheIsReleasedOnCloseAndRemount(t *testing.T) {

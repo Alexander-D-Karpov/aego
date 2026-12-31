@@ -1,10 +1,11 @@
 package state
 
 import (
-	"go.akarpov.ru/aego/format/aetext"
-	"go.akarpov.ru/aego/project"
 	"path/filepath"
 	"strings"
+
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/project"
 )
 
 const RecentBuildLimit = 6

@@ -2,6 +2,7 @@ package editor
 
 import (
 	"fmt"
+
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/editor/core/context"

@@ -2,6 +2,8 @@ package editor
 
 import (
 	"fmt"
+	"slices"
+
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/editor/core/context"
@@ -13,7 +15,6 @@ import (
 	"go.akarpov.ru/aego/render/view"
 	"go.akarpov.ru/aego/scene"
 	"go.akarpov.ru/aego/ui/widgets"
-	"slices"
 )
 
 const shadowPreviewSize = 192

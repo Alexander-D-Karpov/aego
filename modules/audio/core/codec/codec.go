@@ -61,14 +61,6 @@ func Register(f Format) {
 	formats = append(formats, f)
 }
 
-func Formats() []string {
-	out := make([]string, len(formats))
-	for i, f := range formats {
-		out[i] = f.Name
-	}
-	return out
-}
-
 func Open(r io.ReadSeeker, hint string) (Decoder, error) {
 	var head [headBytes]byte
 	n, err := io.ReadFull(r, head[:])

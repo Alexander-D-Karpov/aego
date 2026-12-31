@@ -2,8 +2,6 @@ package ext
 
 import (
 	"fmt"
-	"go.akarpov.ru/aego/editor/ext/inspect"
-	"go.akarpov.ru/aego/engine/i18n"
 	"runtime/debug"
 
 	"go.akarpov.ru/aego/asset"
@@ -16,6 +14,8 @@ import (
 	"go.akarpov.ru/aego/editor/core/shape"
 	"go.akarpov.ru/aego/editor/core/templates"
 	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/editor/ext/inspect"
+	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/engine/schema"
 	"go.akarpov.ru/aego/scene"
 )

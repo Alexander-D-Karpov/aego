@@ -2,10 +2,11 @@ package uidoc
 
 import (
 	"bytes"
+	"testing"
+
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/format/aetext"
-	"testing"
 )
 
 func TestReframePreservesPositionAcrossAnchorChanges(t *testing.T) {

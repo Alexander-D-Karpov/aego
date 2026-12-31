@@ -2,12 +2,12 @@ package shell
 
 import (
 	"errors"
-	"go.akarpov.ru/aego/editor/core/services"
 	"time"
 
 	"go.akarpov.ru/aego/editor/core/capture"
 	"go.akarpov.ru/aego/editor/core/command"
 	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/services"
 	"go.akarpov.ru/aego/editor/panels/sceneview"
 	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/gpu"

@@ -1,7 +1,6 @@
 package animation
 
 import (
-	"go.akarpov.ru/aego/modules/animation/controller"
 	"slices"
 
 	"go.akarpov.ru/aego/contracts/physics2d"
@@ -9,6 +8,7 @@ import (
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/engine/schema"
 	"go.akarpov.ru/aego/modules/animation/anim"
+	"go.akarpov.ru/aego/modules/animation/controller"
 	"go.akarpov.ru/aego/scene"
 	"go.akarpov.ru/aego/scene/propclaim"
 	"go.akarpov.ru/aego/scene/propref"

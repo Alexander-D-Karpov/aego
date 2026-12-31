@@ -1,8 +1,6 @@
 package inspector
 
 import (
-	"go.akarpov.ru/aego/editor/core/presence"
-	wpresence "go.akarpov.ru/aego/ui/widgets/presence"
 	"strconv"
 
 	"go.akarpov.ru/aego/core/curve"
@@ -10,12 +8,14 @@ import (
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/editor/core/document"
 	"go.akarpov.ru/aego/editor/core/history"
+	"go.akarpov.ru/aego/editor/core/presence"
 	"go.akarpov.ru/aego/editor/core/props"
 	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/engine/schema"
 	"go.akarpov.ru/aego/platform/input"
 	"go.akarpov.ru/aego/ui/core"
 	"go.akarpov.ru/aego/ui/widgets"
+	wpresence "go.akarpov.ru/aego/ui/widgets/presence"
 )
 
 var all = widgets.Edit{Changed: true, Begin: true, End: true}

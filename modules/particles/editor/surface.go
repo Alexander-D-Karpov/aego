@@ -3,6 +3,9 @@ package editor
 import (
 	"errors"
 	"fmt"
+	"math"
+	"strings"
+
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/editor/core/context"
@@ -13,8 +16,6 @@ import (
 	"go.akarpov.ru/aego/render/rt"
 	"go.akarpov.ru/aego/render/view"
 	"go.akarpov.ru/aego/scene/frame"
-	"math"
-	"strings"
 )
 
 type surface struct {

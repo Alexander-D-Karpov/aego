@@ -2,9 +2,10 @@ package metadata
 
 import (
 	"bytes"
+	"testing"
+
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/format/aetext"
-	"testing"
 )
 
 func TestSourceMetadataPreservesUnknownDataFrameOrderAndPivot(t *testing.T) {

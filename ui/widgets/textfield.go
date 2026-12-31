@@ -11,11 +11,6 @@ func TextField(c *core.Context, id core.ID, value *string) (changed, committed b
 	return TextFieldRect(c, id, c.Cursor().Next(0), value, false)
 }
 
-func SearchText(c *core.Context, id core.ID, value *string) bool {
-	changed, _ := TextFieldRect(c, id, c.Cursor().Next(0), value, true)
-	return changed
-}
-
 func TextFieldRect(c *core.Context, id core.ID, r mathx.Rect, value *string, live bool) (changed, committed bool) {
 	if s, ok := c.LostText(id); ok && s != *value {
 		*value = s

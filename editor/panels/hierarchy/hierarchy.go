@@ -1,8 +1,6 @@
 package hierarchy
 
 import (
-	"go.akarpov.ru/aego/editor/core/favorites"
-	"go.akarpov.ru/aego/engine/i18n"
 	"path"
 	"strconv"
 	"strings"
@@ -14,6 +12,7 @@ import (
 	"go.akarpov.ru/aego/editor/core/command"
 	"go.akarpov.ru/aego/editor/core/context"
 	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/favorites"
 	"go.akarpov.ru/aego/editor/core/history/commands"
 	"go.akarpov.ru/aego/editor/core/prefabs"
 	"go.akarpov.ru/aego/editor/core/presence"
@@ -22,6 +21,7 @@ import (
 	"go.akarpov.ru/aego/editor/core/services"
 	"go.akarpov.ru/aego/editor/core/templates"
 	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/platform/input"
 	"go.akarpov.ru/aego/scene"
 	"go.akarpov.ru/aego/ui/core"

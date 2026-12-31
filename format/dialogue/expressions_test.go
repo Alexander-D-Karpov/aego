@@ -1,9 +1,10 @@
 package dialogue
 
 import (
-	"go.akarpov.ru/aego/core/mediatime"
 	"strings"
 	"testing"
+
+	"go.akarpov.ru/aego/core/mediatime"
 )
 
 func TestExpressionBoundaries(t *testing.T) {

@@ -2,10 +2,11 @@ package dialogue
 
 import (
 	"bytes"
-	"go.akarpov.ru/aego/core/ids"
-	"go.akarpov.ru/aego/format/aetext"
 	"slices"
 	"testing"
+
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 func TestTakesArePresentationDependencies(t *testing.T) {

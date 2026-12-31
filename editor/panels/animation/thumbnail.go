@@ -2,14 +2,15 @@ package animation
 
 import (
 	"fmt"
+	"image"
+	"image/color"
+	"image/draw"
+
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/editor/core/preview"
 	"go.akarpov.ru/aego/editor/ext"
 	"go.akarpov.ru/aego/format/aetext"
 	"go.akarpov.ru/aego/modules/animation/anim"
-	"image"
-	"image/color"
-	"image/draw"
 )
 
 func RegisterThumbnails(r *ext.Registry) error {

@@ -3,14 +3,15 @@ package agent
 import (
 	"bytes"
 	"errors"
-	"go.akarpov.ru/aego/editor/core/agentui"
-	"go.akarpov.ru/aego/gpu/null"
-	"go.akarpov.ru/aego/platform/clip"
-	"go.akarpov.ru/aego/ui/core"
 	"image"
 	"image/png"
 	"strings"
 	"testing"
+
+	"go.akarpov.ru/aego/editor/core/agentui"
+	"go.akarpov.ru/aego/gpu/null"
+	"go.akarpov.ru/aego/platform/clip"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 type screenshotClipboard struct{ data []byte }

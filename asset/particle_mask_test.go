@@ -1,11 +1,12 @@
 package asset
 
 import (
+	"slices"
+	"testing"
+
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/gpu"
-	"slices"
-	"testing"
 )
 
 func TestMaskKeepsLogicalFrameWhenRepacked(t *testing.T) {

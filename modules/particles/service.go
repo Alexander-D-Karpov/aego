@@ -2,12 +2,12 @@ package particles
 
 import (
 	"errors"
-	"go.akarpov.ru/aego/engine/problems"
 	"time"
 
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/core/rewind"
 	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/problems"
 	"go.akarpov.ru/aego/engine/schema"
 	"go.akarpov.ru/aego/render/sprite"
 	"go.akarpov.ru/aego/scene"

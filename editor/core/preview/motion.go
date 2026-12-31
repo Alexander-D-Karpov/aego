@@ -2,10 +2,11 @@ package preview
 
 import (
 	"fmt"
+	"image"
+
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/editor/core/tasks"
-	"image"
 )
 
 type Motion struct {

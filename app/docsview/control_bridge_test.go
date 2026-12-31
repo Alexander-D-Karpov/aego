@@ -4,11 +4,11 @@ package docsview
 
 import (
 	"encoding/json"
-	"go.akarpov.ru/aego/core/mathx"
 	"slices"
 	"testing"
 
 	"go.akarpov.ru/aego/app/playground"
+	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/platform/input"
 )
 

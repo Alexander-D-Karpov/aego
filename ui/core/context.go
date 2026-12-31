@@ -1,6 +1,8 @@
 package core
 
 import (
+	"strings"
+
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/platform/input"
 	"go.akarpov.ru/aego/render/icons"
@@ -8,7 +10,6 @@ import (
 	"go.akarpov.ru/aego/ui/draw"
 	"go.akarpov.ru/aego/ui/textedit"
 	"go.akarpov.ru/aego/ui/theme"
-	"strings"
 )
 
 type Theme = theme.Theme

@@ -1,10 +1,10 @@
 package settingsui
 
 import (
-	"go.akarpov.ru/aego/engine/i18n"
 	"strings"
 
 	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/engine/schema"
 	"go.akarpov.ru/aego/engine/settings"
 	raw "go.akarpov.ru/aego/platform/input"

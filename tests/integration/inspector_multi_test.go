@@ -1,12 +1,12 @@
 package integration
 
 import (
-	"go.akarpov.ru/aego/editor/core/context"
 	"testing"
 
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/editor/core/clipboard"
+	"go.akarpov.ru/aego/editor/core/context"
 	"go.akarpov.ru/aego/editor/core/history/commands"
 	"go.akarpov.ru/aego/editor/core/presets"
 	"go.akarpov.ru/aego/engine/schema"

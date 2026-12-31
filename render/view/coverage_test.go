@@ -1,8 +1,9 @@
 package view
 
 import (
-	"go.akarpov.ru/aego/core/mathx"
 	"testing"
+
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 // Exhaust all 81 combinations of opaque/transparent/no clear, including overlap, gaps and a last no-clear view.

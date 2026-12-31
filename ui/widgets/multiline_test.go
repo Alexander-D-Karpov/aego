@@ -1,12 +1,13 @@
 package widgets
 
 import (
-	"go.akarpov.ru/aego/render/text"
-	"go.akarpov.ru/aego/ui/core"
-	"go.akarpov.ru/aego/ui/textedit"
 	"strings"
 	"testing"
 	"unicode/utf8"
+
+	"go.akarpov.ru/aego/render/text"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/textedit"
 )
 
 func TestMultilineDraftWrapAndHeight(t *testing.T) {

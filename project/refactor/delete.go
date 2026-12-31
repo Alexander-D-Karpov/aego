@@ -3,13 +3,14 @@ package refactor
 import (
 	"crypto/sha256"
 	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+
 	"go.akarpov.ru/aego/asset/pipeline"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/project"
 	"go.akarpov.ru/aego/project/refs"
-	"os"
-	"path/filepath"
-	"slices"
 )
 
 func Users(p *project.Project, src refs.Source, list []ids.AssetID) []refs.Ref {

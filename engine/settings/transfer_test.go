@@ -2,8 +2,9 @@ package settings
 
 import (
 	"bytes"
-	"go.akarpov.ru/aego/engine/schema"
 	"testing"
+
+	"go.akarpov.ru/aego/engine/schema"
 )
 
 func TestPortablePlayerPreferences(t *testing.T) {

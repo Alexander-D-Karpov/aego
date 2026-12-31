@@ -3,12 +3,12 @@
 package integration
 
 import (
+	"bytes"
 	"encoding/json"
 	"os"
 	"path/filepath"
 	"testing"
 
-	"bytes"
 	"go.akarpov.ru/aego/app/agent"
 	"go.akarpov.ru/aego/app/agentui/backend"
 	"go.akarpov.ru/aego/app/edit"

@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"encoding/json"
 	"flag"
-	"go.akarpov.ru/aego/app/projects"
 	"io"
 	"io/fs"
 	"os"
@@ -13,6 +12,7 @@ import (
 	"testing"
 
 	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/app/projects"
 	"go.akarpov.ru/aego/engine/i18n"
 )
 

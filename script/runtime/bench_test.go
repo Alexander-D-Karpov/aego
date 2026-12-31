@@ -1,13 +1,13 @@
 package runtime
 
 import (
-	scriptstdlib "go.akarpov.ru/aego/modules/scripting/stdlib"
 	"strconv"
 	"testing"
 
 	"go.akarpov.ru/aego/engine"
 	"go.akarpov.ru/aego/engine/schema"
 	inputmod "go.akarpov.ru/aego/modules/input"
+	scriptstdlib "go.akarpov.ru/aego/modules/scripting/stdlib"
 	"go.akarpov.ru/aego/platform/input"
 	"go.akarpov.ru/aego/scene"
 	"go.akarpov.ru/aego/scene/scriptcomp"

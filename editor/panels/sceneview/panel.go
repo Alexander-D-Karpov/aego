@@ -1,10 +1,6 @@
 package sceneview
 
 import (
-	"go.akarpov.ru/aego/editor/core/follow"
-	"go.akarpov.ru/aego/editor/core/presence"
-	"go.akarpov.ru/aego/editor/core/selection"
-	wpresence "go.akarpov.ru/aego/ui/widgets/presence"
 	"math"
 	"path"
 	"strconv"
@@ -19,7 +15,10 @@ import (
 	"go.akarpov.ru/aego/editor/core/command"
 	"go.akarpov.ru/aego/editor/core/context"
 	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/follow"
 	"go.akarpov.ru/aego/editor/core/gizmo"
+	"go.akarpov.ru/aego/editor/core/presence"
+	"go.akarpov.ru/aego/editor/core/selection"
 	"go.akarpov.ru/aego/editor/core/services"
 	"go.akarpov.ru/aego/editor/core/shape"
 	"go.akarpov.ru/aego/editor/core/templates"
@@ -37,6 +36,7 @@ import (
 	"go.akarpov.ru/aego/scene/frame"
 	"go.akarpov.ru/aego/ui/core"
 	"go.akarpov.ru/aego/ui/widgets"
+	wpresence "go.akarpov.ru/aego/ui/widgets/presence"
 )
 
 type mode uint8

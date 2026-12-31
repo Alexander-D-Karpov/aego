@@ -5,7 +5,6 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
-	"go.akarpov.ru/aego/core/mathx"
 	"image"
 	"io"
 	"os"
@@ -16,6 +15,7 @@ import (
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/pipeline"
 	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/editor/core/tasks"
 	"go.akarpov.ru/aego/gpu"
 )

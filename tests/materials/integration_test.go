@@ -1,6 +1,9 @@
 package materials_test
 
 import (
+	"math"
+	"testing"
+
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/engine"
@@ -19,8 +22,6 @@ import (
 	"go.akarpov.ru/aego/render/texture"
 	"go.akarpov.ru/aego/scene"
 	"go.akarpov.ru/aego/scene/sceneio"
-	"math"
-	"testing"
 )
 
 type materialResolver struct {

@@ -2,8 +2,9 @@ package shapes2d
 
 import (
 	"errors"
-	"go.akarpov.ru/aego/core/mathx"
 	"math"
+
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 func finiteContour(v float32) bool { return !math.IsNaN(float64(v)) && !math.IsInf(float64(v), 0) }

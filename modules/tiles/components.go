@@ -5,10 +5,11 @@ import (
 	"encoding/base64"
 	"encoding/binary"
 	"fmt"
-	"go.akarpov.ru/aego/asset/tilechunks"
 	"maps"
 	"math"
 	"slices"
+
+	"go.akarpov.ru/aego/asset/tilechunks"
 
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/core/mathx"
@@ -501,14 +502,6 @@ func EncodeLockedCells(m map[CellCoord]bool) string {
 		buf = le.AppendUint32(buf, uint32(k.Y))
 	}
 	return base64.StdEncoding.EncodeToString(buf)
-}
-
-func DecodeLockedCells(s string) map[CellCoord]bool {
-	out, err := DecodeLockedCellsChecked(s)
-	if err != nil {
-		return map[CellCoord]bool{}
-	}
-	return out
 }
 
 // DecodeLockedCellsChecked rejects truncated, duplicate or trailing data.

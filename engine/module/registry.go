@@ -1,8 +1,6 @@
 package module
 
 import (
-	"go.akarpov.ru/aego/engine/settings"
-	"go.akarpov.ru/aego/format/aetext"
 	"io/fs"
 	"reflect"
 	"strings"
@@ -11,6 +9,8 @@ import (
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/engine"
 	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/engine/settings"
+	"go.akarpov.ru/aego/format/aetext"
 	"go.akarpov.ru/aego/scene"
 	"go.akarpov.ru/aego/script/bind"
 )

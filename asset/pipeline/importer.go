@@ -10,7 +10,6 @@ import (
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/render/texture"
-	"go.akarpov.ru/aego/vfs"
 )
 
 type Produced struct {
@@ -174,8 +173,6 @@ func (r *ImporterRegistry) Each(fn func(Importer)) {
 		fn(imp)
 	}
 }
-
-var _ = vfs.Mount{}
 
 type DevEnv struct {
 	Workspace any

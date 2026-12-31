@@ -3,6 +3,7 @@ package localization
 
 import (
 	"fmt"
+
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/pipeline"
 	"go.akarpov.ru/aego/format/locales"

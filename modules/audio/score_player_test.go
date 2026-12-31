@@ -3,6 +3,9 @@ package audio
 import (
 	_ "embed"
 	"fmt"
+	"strings"
+	"testing"
+
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/engine"
@@ -13,8 +16,6 @@ import (
 	"go.akarpov.ru/aego/modules/audio/core/mix"
 	"go.akarpov.ru/aego/modules/savegame/save"
 	"go.akarpov.ru/aego/scene"
-	"strings"
-	"testing"
 )
 
 type scoreFixtureSource struct {
