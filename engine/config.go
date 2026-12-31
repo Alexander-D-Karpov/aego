@@ -10,7 +10,7 @@ import (
 	"go.akarpov.ru/aego/platform"
 )
 
-var Version = "0.16.0-dev"
+var Version = "0.16.0"
 
 type Config struct {
 	Title             string
