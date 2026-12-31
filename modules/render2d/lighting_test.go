@@ -68,7 +68,7 @@ type lightingFixture struct {
 	res *lightingResolver
 }
 
-func lightingTestWorld(t *testing.T) lightingFixture {
+func lightingTestWorld(t testing.TB) lightingFixture {
 	t.Helper()
 	types, err := base.NewTypes()
 	if err != nil {

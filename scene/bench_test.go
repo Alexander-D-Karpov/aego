@@ -35,10 +35,9 @@ func BenchmarkTransformAllDirty(b *testing.B) {
 
 func BenchmarkTransformTenPercentDirty(b *testing.B) {
 	s, leaves := buildScene(b, 5000, 9)
-	step := len(leaves) / 10
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		for j := 0; j < len(leaves); j += step {
+		for j := 0; j < len(leaves); j += 10 {
 			s.SetPosition(leaves[j], mathx.Vec2{X: float32(i)})
 		}
 		s.UpdateTransforms()

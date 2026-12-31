@@ -4,9 +4,11 @@ import (
 	"bufio"
 	"flag"
 	"fmt"
+	"io"
+	"maps"
 	"math"
 	"os"
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -68,6 +70,62 @@ func parse(path string) (map[string]*series, error) {
 	return out, sc.Err()
 }
 
+type limits struct {
+	alpha, tolerance float64
+	timing           bool
+}
+
+// gate prints one line per benchmark and reports whether head stays within the limits of base.
+func gate(w io.Writer, base, head map[string]*series, l limits) bool {
+	names := slices.Sorted(maps.Keys(head))
+	failed := false
+	matched := 0
+	for _, name := range names {
+		h := head[name]
+		b, ok := base[name]
+		if !ok {
+			fmt.Fprintf(w, "%-60s (new)\n", name)
+			continue
+		}
+		matched++
+		mark := "ok"
+		if len(h.allocs) > 0 && len(b.allocs) > 0 {
+			ha, ba := math.Round(stat.Median(h.allocs)), math.Round(stat.Median(b.allocs))
+			if ha != ba {
+				fmt.Fprintf(w, "%-60s FAIL allocs/op %.0f, baseline %.0f\n", name, ha, ba)
+				failed = true
+				continue
+			}
+		}
+		if !l.timing {
+			fmt.Fprintf(w, "%-60s allocs %s\n", name, mark)
+			continue
+		}
+		v := stat.Compare(b.ns, h.ns, l.alpha, l.tolerance)
+		if v.Regressed {
+			mark = "FAIL"
+			failed = true
+		}
+		fmt.Fprintf(w, "%-60s %12.0f -> %12.0f ns/op  %+6.1f%%  p=%.3f  %s\n", name, v.Base, v.Head, v.Delta, v.P, mark)
+	}
+	for _, name := range slices.Sorted(maps.Keys(base)) {
+		if _, ok := head[name]; ok {
+			continue
+		}
+		mark := ""
+		if !l.timing {
+			// The allocation gate runs every baseline benchmark, so a missing one was renamed, moved or did not run.
+			mark, failed = "FAIL ", true
+		}
+		fmt.Fprintf(w, "%-60s %smissing in the current run\n", name, mark)
+	}
+	if matched == 0 && len(base) > 0 {
+		fmt.Fprintln(w, "benchgate: no benchmark matches the baseline")
+		failed = true
+	}
+	return !failed
+}
+
 func main() {
 	basePath := flag.String("base", "", "baseline go test -bench output")
 	headPath := flag.String("head", "", "current go test -bench output")
@@ -85,45 +143,7 @@ func main() {
 		fmt.Fprintf(os.Stderr, "benchgate: no baseline at %s, run make bench-baseline\n", *basePath)
 		return
 	}
-	names := make([]string, 0, len(head))
-	for name := range head {
-		names = append(names, name)
-	}
-	sort.Strings(names)
-	failed := false
-	for _, name := range names {
-		h := head[name]
-		b, ok := base[name]
-		if !ok {
-			fmt.Printf("%-60s (new)\n", name)
-			continue
-		}
-		mark := "ok"
-		if len(h.allocs) > 0 && len(b.allocs) > 0 {
-			ha, ba := math.Round(stat.Median(h.allocs)), math.Round(stat.Median(b.allocs))
-			if ha != ba {
-				fmt.Printf("%-60s FAIL allocs/op %.0f, baseline %.0f\n", name, ha, ba)
-				failed = true
-				continue
-			}
-		}
-		if !*timing {
-			fmt.Printf("%-60s allocs %s\n", name, mark)
-			continue
-		}
-		v := stat.Compare(b.ns, h.ns, *alpha, *tolerance)
-		if v.Regressed {
-			mark = "FAIL"
-			failed = true
-		}
-		fmt.Printf("%-60s %12.0f -> %12.0f ns/op  %+6.1f%%  p=%.3f  %s\n", name, v.Base, v.Head, v.Delta, v.P, mark)
-	}
-	for name := range base {
-		if _, ok := head[name]; !ok {
-			fmt.Printf("%-60s missing in the current run\n", name)
-		}
-	}
-	if failed {
+	if !gate(os.Stdout, base, head, limits{alpha: *alpha, tolerance: *tolerance, timing: *timing}) {
 		os.Exit(1)
 	}
 	fmt.Println("benchgate: ok")

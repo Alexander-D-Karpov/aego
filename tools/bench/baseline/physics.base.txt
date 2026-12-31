@@ -1,6 +1,6 @@
 goos: linux
 goarch: amd64
-pkg: aego/modules/physics/world
+pkg: go.akarpov.ru/aego/modules/physics/world
 cpu: 12th Gen Intel(R) Core(TM) i7-1260P
 BenchmarkStep1kActive 	     730	   1641481 ns/op	      1000 pairs	      2000 points	       0 B/op	       0 allocs/op
 BenchmarkStep1kActive 	     727	   1644993 ns/op	      1000 pairs	      2000 points	       0 B/op	       0 allocs/op
@@ -26,7 +26,7 @@ PASS
 ok  	aego/modules/physics/world	36.247s
 goos: linux
 goarch: amd64
-pkg: aego/demos/physics2d
+pkg: go.akarpov.ru/aego/demos/physics2d
 cpu: 12th Gen Intel(R) Core(TM) i7-1260P
 BenchmarkScene 	   23281	     49724 ns/op	       0 B/op	       0 allocs/op
 BenchmarkScene 	   23331	     49664 ns/op	       0 B/op	       0 allocs/op
@@ -42,7 +42,7 @@ PASS
 ok  	aego/demos/physics2d	40.333s
 goos: linux
 goarch: amd64
-pkg: aego/tests/integration
+pkg: go.akarpov.ru/aego/tests/integration
 cpu: 12th Gen Intel(R) Core(TM) i7-1260P
 BenchmarkPlatformerFrame 	   26390	     45159 ns/op	     364 B/op	       0 allocs/op
 BenchmarkPlatformerFrame 	   26385	     45288 ns/op	     364 B/op	       0 allocs/op

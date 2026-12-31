@@ -6,7 +6,7 @@ PASS
 ok  	aego/script/signal	0.002s
 goos: linux
 goarch: amd64
-pkg: aego/script/runtime
+pkg: go.akarpov.ru/aego/script/runtime
 cpu: 12th Gen Intel(R) Core(TM) i7-1260P
 BenchmarkCoroutines2k 	    2510	    475346 ns/op	      2000 resumes/frame	       0 B/op	       0 allocs/op
 BenchmarkCoroutines2k 	    2518	    479661 ns/op	      2000 resumes/frame	       0 B/op	       0 allocs/op
@@ -52,7 +52,7 @@ PASS
 ok  	aego/script/runtime	54.304s
 goos: linux
 goarch: amd64
-pkg: aego/script/bind
+pkg: go.akarpov.ru/aego/script/bind
 cpu: 12th Gen Intel(R) Core(TM) i7-1260P
 BenchmarkComponentMethod 	29161483	        40.68 ns/op	       0 B/op	       0 allocs/op
 BenchmarkComponentMethod 	28842016	        40.61 ns/op	       0 B/op	       0 allocs/op
