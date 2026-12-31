@@ -44,7 +44,7 @@ func groupOf(p string) (group, bool) {
 		// Shared libraries do not depend on registration or editor packages.
 		if len(seg) >= 3 {
 			switch seg[1] + "/" + seg[2] {
-			case "animation/anim", "art/document", "dataasset/data", "savegame/save", "audio/core", "navigation/ai", "navigation/grid", "navigation/mesh":
+			case "animation/anim", "art/document", "dataasset/data", "savegame/save", "audio/core", "navigation/grid", "navigation/mesh":
 				return group{kind: kKernel}, true
 			}
 		}

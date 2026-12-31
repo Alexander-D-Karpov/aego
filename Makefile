@@ -113,7 +113,7 @@ build: bootstrap
 RUNTIME_PKGS = $$(go run -tags aego_nonative ./tools/depcheck -runtime-pkgs .)
 # Go's WASM bootstrap has a fixed argv/env buffer. Keep host CI variables out of the guest.
 WASM_EXEC = env -i PATH='$$PATH' GOMAXPROCS=1 '$(shell go env GOROOT)/lib/wasm/go_js_wasm_exec'
-WASM_TEST_PKGS = ./tests/wasm ./runtime/player ./script/debugger ./script/vm ./script/runtime ./platform/input ./gpu/internal/glstate ./modules/audio/core/workerproto ./core/noise ./core/grid2d ./modules/navigation/ai ./modules/navigation/grid ./modules/navigation/mesh ./modules/tiles ./format/uidoc ./render/text/shaped ./modules/gameui
+WASM_TEST_PKGS = ./tests/wasm ./runtime/player ./script/debugger ./script/vm ./script/runtime ./platform/input ./gpu/internal/glstate ./modules/audio/core/workerproto ./core/noise ./core/grid2d ./modules/navigation/grid ./modules/navigation/mesh ./modules/tiles ./format/uidoc ./render/text/shaped ./modules/gameui
 
 # The full integration package can exceed a cumulative 30-minute -race limit on smaller runners.
 .PHONY: test-race-packages test-race-editor test-race-integration

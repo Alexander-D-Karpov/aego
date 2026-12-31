@@ -43,7 +43,7 @@ func checkKernelImports(t *testing.T) {
 			parts := strings.Split(strings.TrimPrefix(p, "go.akarpov.ru/aego/modules/"), "/")
 			if len(parts) >= 2 {
 				switch parts[0] + "/" + parts[1] {
-				case "animation/anim", "art/document", "dataasset/data", "savegame/save", "audio/core", "navigation/ai", "navigation/grid", "navigation/mesh":
+				case "animation/anim", "art/document", "dataasset/data", "savegame/save", "audio/core", "navigation/grid", "navigation/mesh":
 					continue
 				}
 			}

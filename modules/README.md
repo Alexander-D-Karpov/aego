@@ -18,7 +18,7 @@ For a custom build, use the ID in the table. The navigation packages are part of
 | [Game UI](gameui/README.md) | `gameui` | Build game screens and route interaction to the correct player. |
 | [Input actions](input/README.md) | `input` | Map device events to game actions and preserve their order across simulation ticks. |
 | [Dialogue and sequences](narrative/README.md) | `narrative` | Run branching conversations and timed sequences. |
-| [2D navigation and AI](navigation/README.md) | — | Find paths on a cell grid or across walkable polygons. |
+| [2D navigation](navigation/README.md) | — | Find paths on a cell grid or across walkable polygons. |
 | [Noise profiles](noise/README.md) | `noise` | Sample a deterministic 2D field or a slice of 3D noise. |
 | [Particles](particles/README.md) | `particles` | Emit sprites from a point, edge or mask and vary their appearance over time. |
 | [2D physics](physics/README.md) | `physics` | Simulate rigid bodies, joints and contacts. |

@@ -357,7 +357,7 @@ The Stage 8 specification numbered these decisions D153, D155, D158, D159, D168�
 
 ### 3.11 Stage 8C — Module layout
 
-Navigation queries share the world-space contract in `contracts/navigation2d`. `core/grid2d` owns cell projection and line rasterization. `navigation/grid` owns the A* frontier, cost heuristic and query snapshots. The tile adapter supplies sparse cell metadata and applies the scene transform. The scene-independent `navigation/mesh` package owns polygon clearance, baking, portal traversal and resumable searches. The `navigation/ai` package provides steering, perception, typed blackboards and budgeted behavior trees to Go callers without importing tiles or the scene. Tile and IntGrid providers adapt authored scene data to the same contract. Existing Go callers can use the type aliases and constructors in `modules/tiles`. Scene and script component identities remain stable across this layout change.
+Navigation queries share the world-space contract in `contracts/navigation2d`. `core/grid2d` owns cell projection and line rasterization. `navigation/grid` owns the A* frontier, cost heuristic and query snapshots. The tile adapter supplies sparse cell metadata and applies the scene transform. The scene-independent `navigation/mesh` package owns polygon clearance, baking, portal traversal and resumable searches. Tile and IntGrid providers adapt authored scene data to the same contract. Existing Go callers can use the type aliases and constructors in `modules/tiles`. Scene and script component identities remain stable across this layout change.
 
 | ID | Decision |
 |---|---|
@@ -869,7 +869,7 @@ aego/
 ├── modules/         built-in modules, one package tree each                      (8C)
 │   ├── animation/   anim/ clips and graphs, controller/ playback state and transitions
 │   ├── art/         document/ editing, file formats, palettes and history
-│   ├── navigation/  grid/ mesh/ ai/
+│   ├── navigation/  grid/ mesh/
 │   ├── gameui/      runtime, authoring and editor
 │   ├── narrative/   dialogue, sequences and media
 │   ├── input/       module config section service record script editor/ res/      (9.2)

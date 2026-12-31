@@ -1,10 +1,10 @@
-# 2D navigation and AI
+# 2D navigation
 
-Find paths on a cell grid or across walkable polygons. Use the AI helpers to choose a destination or steer an actor.
+Find paths on a cell grid or across walkable polygons.
 
-The [tiles module](../tiles/README.md) registers the scene components. The three packages here have no separate catalog entry.
+The [tiles module](../tiles/README.md) registers the scene components. The two packages here have no separate catalog entry.
 
-Start with [NewNavGrid2D](grid/grid.go) and the [grid search](grid/search.go) for tile maps. Use [NewNavMesh2D](mesh/mesh.go) and the [mesh baker](mesh/bake.go) for polygons. [Behaviour trees](ai/behavior.go) and [steering](ai/steering.go) live in the AI package.
+Start with [NewNavGrid2D](grid/grid.go) and the [grid search](grid/search.go) for tile maps. Use [NewNavMesh2D](mesh/mesh.go) and the [mesh baker](mesh/bake.go) for polygons.
 
 ## Example
 
