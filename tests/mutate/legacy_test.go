@@ -119,7 +119,7 @@ func (c *legacyDelete) Do(t history.Target) error {
 		return errs.New(errs.SceneBadReparent, "the root node cannot be deleted")
 	}
 	c.parent = s.ID(s.Parent(h))
-	c.index = commands.ChildIndex(s, h)
+	c.index = s.ChildIndex(h)
 	c.fragment = sceneio.SaveSubtree(s, h, false)
 	s.Destroy(h)
 	s.Flush()
@@ -176,7 +176,7 @@ func (c *legacyReparent) Do(t history.Target) error {
 	}
 	if !c.recorded {
 		c.oldParent = s.ID(s.Parent(h))
-		c.oldIndex = commands.ChildIndex(s, h)
+		c.oldIndex = s.ChildIndex(h)
 		c.oldPose = s.Pose(h)
 		c.newPose = c.oldPose
 		if c.KeepWorld {

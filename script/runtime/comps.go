@@ -39,40 +39,6 @@ func (r *Runtime) component(ref vm.Value, field int) (unsafe.Pointer, *schema.Fi
 	return p, c.fields[field], nil
 }
 
-func readInt(q unsafe.Pointer, size uintptr, unsigned bool) int64 {
-	switch size {
-	case 1:
-		if unsigned {
-			return int64(*(*uint8)(q))
-		}
-		return int64(*(*int8)(q))
-	case 2:
-		if unsigned {
-			return int64(*(*uint16)(q))
-		}
-		return int64(*(*int16)(q))
-	case 4:
-		if unsigned {
-			return int64(*(*uint32)(q))
-		}
-		return int64(*(*int32)(q))
-	}
-	return *(*int64)(q)
-}
-
-func writeInt(q unsafe.Pointer, size uintptr, v int64) {
-	switch size {
-	case 1:
-		*(*uint8)(q) = uint8(v)
-	case 2:
-		*(*uint16)(q) = uint16(v)
-	case 4:
-		*(*uint32)(q) = uint32(v)
-	default:
-		*(*int64)(q) = v
-	}
-}
-
 func (r *Runtime) nodeValue(id ids.NodeID) vm.Value {
 	if id.IsZero() {
 		return vm.Value{}
@@ -150,7 +116,7 @@ func (r *Runtime) GetField(ref vm.Value, field int, dst *vm.Value) error {
 	case schema.KindCurve:
 		*dst = vm.Value{A: ref.A, B: uint64(uint32(ref.B)) | uint64(field)<<32}
 	case schema.KindEnum:
-		*dst = vm.Int(readInt(q, fd.Size, fd.Unsigned))
+		*dst = vm.Int(bind.LoadInt(q, fd.Size, fd.Unsigned))
 	case schema.KindString:
 		*dst = r.m.HostString(*(*string)(q))
 	case schema.KindList:
@@ -202,7 +168,7 @@ func (r *Runtime) SetField(ref vm.Value, field int, src vm.Value) error {
 	case schema.KindRect:
 		*(*mathx.Rect)(q) = bind.RectOf(src)
 	case schema.KindEnum:
-		writeInt(q, fd.Size, src.Int())
+		bind.StoreInt(q, fd.Size, src.Int())
 	case schema.KindString:
 		s, _ := r.m.Str(src)
 		*(*string)(q) = s

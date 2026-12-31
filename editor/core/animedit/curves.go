@@ -94,8 +94,8 @@ func (s *Service) laneSet(tr *anim.Track, base anim.Key, lane int, k curve.Key, 
 		n := anim.LaneCount(tr.Kind)
 		extra.Attrs = append(extra.Attrs,
 			aetext.Field{Name: "tangent", Value: aetext.Ident(k.Tangent.String())},
-			aetext.Field{Name: "in", Value: lanesText(in, n)},
-			aetext.Field{Name: "out", Value: lanesText(out, n)})
+			aetext.Field{Name: "in", Value: anim.LanesValue(in, n)},
+			aetext.Field{Name: "out", Value: anim.LanesValue(out, n)})
 	} else if tangent {
 		extra.Attrs = append(extra.Attrs, aetext.Field{Name: "tangent", Value: aetext.Ident(k.Tangent.String())})
 	}
@@ -103,15 +103,4 @@ func (s *Service) laneSet(tr *anim.Track, base anim.Key, lane int, k curve.Key, 
 		op.Values = extra
 	}
 	return op
-}
-
-func lanesText(l [4]float32, n int) aetext.Value {
-	if n == 1 {
-		return aetext.Float32(l[0])
-	}
-	items := make([]aetext.Value, n)
-	for i := range items {
-		items[i] = aetext.Float32(l[i])
-	}
-	return aetext.List(items...)
 }

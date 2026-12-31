@@ -12,16 +12,6 @@ import (
 	"go.akarpov.ru/aego/script/types"
 )
 
-func unparen(e ast.Expr) ast.Expr {
-	for {
-		p, ok := e.(*ast.ParenExpr)
-		if !ok {
-			return e
-		}
-		e = p.X
-	}
-}
-
 func (c *fn) typ(e ast.Expr) *types.Type {
 	return c.u.a.TypeOf(e)
 }
@@ -71,7 +61,7 @@ func (c *fn) loadConst(dst int, k *types.Const, t *types.Type) {
 }
 
 func (c *fn) operand(e ast.Expr) int {
-	if id, ok := unparen(e).(*ast.Ident); ok {
+	if id, ok := ast.Unparen(e).(*ast.Ident); ok {
 		if obj := c.u.a.Uses[id]; obj != nil && (obj.Kind == resolver.ObjVar || obj.Kind == resolver.ObjParam) {
 			if r, ok := c.regs[obj]; ok {
 				return r
@@ -495,7 +485,7 @@ func nilCompareOther(e *ast.BinaryExpr) (ast.Expr, bool) {
 }
 
 func isNilLit(e ast.Expr) bool {
-	lit, ok := unparen(e).(*ast.BasicLit)
+	lit, ok := ast.Unparen(e).(*ast.BasicLit)
 	return ok && lit.Kind == token.Nil
 }
 

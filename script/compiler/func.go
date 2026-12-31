@@ -146,7 +146,7 @@ func (c *fn) stmt(s ast.Stmt) {
 	case *ast.IncDecStmt:
 		c.incDec(s)
 	case *ast.ExprStmt:
-		switch x := unparen(s.X).(type) {
+		switch x := ast.Unparen(s.X).(type) {
 		case *ast.CallExpr:
 			c.callTo(x, 0, false)
 		case *ast.StartExpr:
@@ -186,7 +186,7 @@ func (c *fn) declType(id *ast.Ident, value ast.Expr) *types.Type {
 }
 
 func logical(e ast.Expr) bool {
-	b, ok := unparen(e).(*ast.BinaryExpr)
+	b, ok := ast.Unparen(e).(*ast.BinaryExpr)
 	return ok && (b.Op == token.AndAnd || b.Op == token.OrOr)
 }
 

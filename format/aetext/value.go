@@ -210,3 +210,27 @@ func (n *Node) Clone() *Node {
 	}
 	return &out
 }
+
+// Lanes reads a list of exactly n numbers, n at most 4.
+func (v Value) Lanes(n int) ([4]float32, bool) {
+	var out [4]float32
+	if v.Kind != VList || len(v.List) != n {
+		return out, false
+	}
+	for i := 0; i < n; i++ {
+		out[i] = float32(v.List[i].AsFloat())
+	}
+	return out, true
+}
+
+// CloneFields returns a deep copy of fs, nil when it is empty.
+func CloneFields(fs []Field) []Field {
+	if len(fs) == 0 {
+		return nil
+	}
+	out := make([]Field, len(fs))
+	for i, f := range fs {
+		out[i] = Field{Name: f.Name, Value: f.Value.Clone()}
+	}
+	return out
+}

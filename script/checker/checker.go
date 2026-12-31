@@ -373,7 +373,7 @@ func (c *checker) fieldDefault(f *ScriptField, v *ast.ScriptVar) {
 }
 
 func (c *checker) laneConst(e ast.Expr, t *types.Type) (*types.Const, bool) {
-	lit, ok := unparen(e).(*ast.CompositeLit)
+	lit, ok := ast.Unparen(e).(*ast.CompositeLit)
 	if !ok || c.a.Composites[lit] != t || len(t.Fields) > 4 {
 		return nil, false
 	}

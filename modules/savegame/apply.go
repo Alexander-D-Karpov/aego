@@ -74,7 +74,7 @@ func (s *Service) applyPrepared(doc *save.Doc) error {
 	for _, p := range spawned {
 		s.applySpawnContent(p)
 	}
-	s.m.global.Fields = cloneFields(doc.Global)
+	s.m.global.Fields = aetext.CloneFields(doc.Global)
 	s.m.factRevision++
 	s.loadingSlot = true
 	err := s.loadSections(doc)

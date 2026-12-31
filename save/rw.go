@@ -177,20 +177,9 @@ func (r *Reader) String(name, def string) string {
 	return def
 }
 
-func lanes(v aetext.Value, n int) ([4]float32, bool) {
-	var out [4]float32
-	if v.Kind != aetext.VList || len(v.List) != n {
-		return out, false
-	}
-	for i := 0; i < n; i++ {
-		out[i] = float32(v.List[i].AsFloat())
-	}
-	return out, true
-}
-
 func (r *Reader) Vec2(name string, def mathx.Vec2) mathx.Vec2 {
 	if v, ok := r.Value(name); ok {
-		if l, ok := lanes(v, 2); ok {
+		if l, ok := v.Lanes(2); ok {
 			return mathx.Vec2{X: l[0], Y: l[1]}
 		}
 	}
@@ -199,7 +188,7 @@ func (r *Reader) Vec2(name string, def mathx.Vec2) mathx.Vec2 {
 
 func (r *Reader) Vec3(name string, def mathx.Vec3) mathx.Vec3 {
 	if v, ok := r.Value(name); ok {
-		if l, ok := lanes(v, 3); ok {
+		if l, ok := v.Lanes(3); ok {
 			return mathx.Vec3{X: l[0], Y: l[1], Z: l[2]}
 		}
 	}
@@ -208,7 +197,7 @@ func (r *Reader) Vec3(name string, def mathx.Vec3) mathx.Vec3 {
 
 func (r *Reader) Vec4(name string, def mathx.Vec4) mathx.Vec4 {
 	if v, ok := r.Value(name); ok {
-		if l, ok := lanes(v, 4); ok {
+		if l, ok := v.Lanes(4); ok {
 			return mathx.Vec4{X: l[0], Y: l[1], Z: l[2], W: l[3]}
 		}
 	}
@@ -217,7 +206,7 @@ func (r *Reader) Vec4(name string, def mathx.Vec4) mathx.Vec4 {
 
 func (r *Reader) Color(name string, def mathx.Color) mathx.Color {
 	if v, ok := r.Value(name); ok {
-		if l, ok := lanes(v, 4); ok {
+		if l, ok := v.Lanes(4); ok {
 			return mathx.Color{R: l[0], G: l[1], B: l[2], A: l[3]}
 		}
 	}

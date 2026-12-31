@@ -87,7 +87,7 @@ func (t *Table) Doc() *data.TableDoc {
 	src := t.dd.TableDoc()
 	out := &data.TableDoc{Type: src.Type, Rows: make([]data.TableRow, len(src.Rows))}
 	for i, r := range src.Rows {
-		out.Rows[i] = data.TableRow{ID: r.ID, Fields: cloneFields(r.Fields)}
+		out.Rows[i] = data.TableRow{ID: r.ID, Fields: aetext.CloneFields(r.Fields)}
 	}
 	return out
 }

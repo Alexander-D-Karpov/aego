@@ -154,7 +154,8 @@ func (r *Registry) leafFor(t reflect.Type) (abi.TypeRef, []leaf, int, error) {
 	return abi.TypeRef{}, nil, 0, fmt.Errorf("Go type %s cannot cross the script boundary", t)
 }
 
-func loadInt(q unsafe.Pointer, size uintptr, unsigned bool) int64 {
+// LoadInt reads the integer of the given size in bytes at q.
+func LoadInt(q unsafe.Pointer, size uintptr, unsigned bool) int64 {
 	switch size {
 	case 1:
 		if unsigned {
@@ -175,7 +176,8 @@ func loadInt(q unsafe.Pointer, size uintptr, unsigned bool) int64 {
 	return *(*int64)(q)
 }
 
-func storeInt(q unsafe.Pointer, size uintptr, v int64) {
+// StoreInt writes v as an integer of the given size in bytes at q.
+func StoreInt(q unsafe.Pointer, size uintptr, v int64) {
 	switch size {
 	case 1:
 		*(*uint8)(q) = uint8(v)
@@ -197,9 +199,9 @@ func encodeLeaves(p unsafe.Pointer, ls []leaf, w []vm.Value) {
 		case lBool:
 			v = vm.Bool(*(*bool)(q))
 		case lInt:
-			v = vm.Int(loadInt(q, l.size, false))
+			v = vm.Int(LoadInt(q, l.size, false))
 		case lUint:
-			v = vm.Int(loadInt(q, l.size, true))
+			v = vm.Int(LoadInt(q, l.size, true))
 		case lF32:
 			v = vm.Float(*(*float32)(q))
 		case lF64:
@@ -231,7 +233,7 @@ func decodeLeaves(p unsafe.Pointer, ls []leaf, w []vm.Value) {
 		case lBool:
 			*(*bool)(q) = v.Bool()
 		case lInt, lUint:
-			storeInt(q, l.size, v.Int())
+			StoreInt(q, l.size, v.Int())
 		case lF32:
 			*(*float32)(q) = v.Float()
 		case lF64:

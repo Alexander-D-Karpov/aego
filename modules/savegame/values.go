@@ -34,17 +34,6 @@ func floatList(v vm.Value, n int) aetext.Value {
 	return aetext.List(out...)
 }
 
-func lanesOf(v aetext.Value, n int) ([4]float32, bool) {
-	var out [4]float32
-	if v.Kind != aetext.VList || len(v.List) != n {
-		return out, false
-	}
-	for i := 0; i < n; i++ {
-		out[i] = float32(v.List[i].AsFloat())
-	}
-	return out, true
-}
-
 func (s *Service) scriptValue(sv persistence.ScriptValue) (aetext.Value, bool) {
 	v := sv.Value
 	switch sv.Kind {
@@ -85,7 +74,7 @@ func (s *Service) fromScript(kind abi.Kind, a aetext.Value) (vm.Value, string, b
 		return bind.NodeValue(h), "", ok
 	}
 	if n := laneWidth(kind); n > 0 {
-		l, ok := lanesOf(a, n)
+		l, ok := a.Lanes(n)
 		return vm.Vec(l[0], l[1], l[2], l[3]), "", ok
 	}
 	return vm.Value{}, "", false
@@ -150,15 +139,4 @@ func applyTransform(sc *scene.Scene, h scene.NodeHandle, r *save.Reader) {
 		t.Scale = b.Vec3("scale", t.Scale)
 		sc.SetLocal3D(h, t)
 	}
-}
-
-func cloneFields(fs []aetext.Field) []aetext.Field {
-	if len(fs) == 0 {
-		return nil
-	}
-	out := make([]aetext.Field, len(fs))
-	for i, f := range fs {
-		out[i] = aetext.Field{Name: f.Name, Value: f.Value.Clone()}
-	}
-	return out
 }

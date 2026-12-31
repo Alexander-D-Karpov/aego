@@ -174,7 +174,7 @@ func (s *Service) Capture(slot string) (*save.Doc, error) {
 		})
 		doc.Meta.Counter = sp.Counter()
 	}
-	doc.Global = cloneFields(s.m.global.Fields)
+	doc.Global = aetext.CloneFields(s.m.global.Fields)
 	var errsList []error
 	known := map[string]bool{}
 	for _, o := range s.m.sections {

@@ -150,19 +150,6 @@ func (d *Document) do(op Op, res *Result) (step, error) {
 	return step{}, errs.New(errs.EditorCommand, "unknown operation "+strconv.Quote(op.Kind))
 }
 
-func childIndex(s *scene.Scene, h scene.NodeHandle) int {
-	i, idx := 0, -1
-	s.Children(s.Parent(h), func(c scene.NodeHandle) bool {
-		if c == h {
-			idx = i
-			return false
-		}
-		i++
-		return true
-	})
-	return idx
-}
-
 func (d *Document) place(h, parent scene.NodeHandle, op Op) error {
 	if !op.HasIndex {
 		return nil
@@ -221,7 +208,7 @@ func (d *Document) addNode(op Op, res *Result) (step, error) {
 	}
 	res.Created = append(res.Created, idRef(s, h))
 	redo := Op{Kind: KindAddNode, Parent: idRef(s, p), Name: s.Name(h), ID: s.ID(h).String(), Space: spaceName(s.Space(h)),
-		Index: childIndex(s, h), HasIndex: true}
+		Index: s.ChildIndex(h), HasIndex: true}
 	ch := d.change(op.Kind, h)
 	ch.After = idRef(s, h)
 	return step{inv: RemoveNode(idRef(s, h)), redo: redo, change: ch}, nil
@@ -237,7 +224,7 @@ func (d *Document) removeNode(op Op) (step, error) {
 		return step{}, errs.New(errs.SceneBadReparent, "the root node cannot be removed")
 	}
 	ch := d.change(op.Kind, h)
-	inv := Op{Kind: KindInsert, Parent: idRef(s, s.Parent(h)), Index: childIndex(s, h), HasIndex: true,
+	inv := Op{Kind: KindInsert, Parent: idRef(s, s.Parent(h)), Index: s.ChildIndex(h), HasIndex: true,
 		Fragment: string(sceneio.SaveSubtree(s, h, false))}
 	redo := RemoveNode(idRef(s, h))
 	s.Destroy(h)
@@ -281,7 +268,7 @@ func (d *Document) insert(op Op, res *Result) (step, error) {
 		return step{}, err
 	}
 	res.Created = append(res.Created, idRef(s, h))
-	redo := Op{Kind: KindInsert, Parent: idRef(s, p), Fragment: op.Fragment, Index: childIndex(s, h), HasIndex: true}
+	redo := Op{Kind: KindInsert, Parent: idRef(s, p), Fragment: op.Fragment, Index: s.ChildIndex(h), HasIndex: true}
 	return step{inv: RemoveNode(idRef(s, h)), redo: redo, change: d.change(KindInsert, h)}, nil
 }
 
@@ -294,7 +281,7 @@ func (d *Document) replaceWith(h scene.NodeHandle, after []byte, kind string) (s
 	if h == s.Root() {
 		return step{}, h, errs.New(errs.SceneBadReparent, "the root node cannot be replaced")
 	}
-	parent, index, oldID := s.Parent(h), childIndex(s, h), idRef(s, h)
+	parent, index, oldID := s.Parent(h), s.ChildIndex(h), idRef(s, h)
 	before := d.subtree(h)
 	s.Destroy(h)
 	s.Flush()
@@ -326,7 +313,7 @@ func (d *Document) move(op Op) (step, error) {
 	}
 	before := d.nodeName(h)
 	old := s.Pose(h)
-	inv := Op{Kind: KindMove, Node: idRef(s, h), Parent: idRef(s, s.Parent(h)), Index: childIndex(s, h), HasIndex: true, Values: poseBlock(d.reg, old)}
+	inv := Op{Kind: KindMove, Node: idRef(s, h), Parent: idRef(s, s.Parent(h)), Index: s.ChildIndex(h), HasIndex: true, Values: poseBlock(d.reg, old)}
 	pose, keep := old, false
 	switch {
 	case op.Values != nil:
@@ -351,7 +338,7 @@ func (d *Document) move(op Op) (step, error) {
 	if keep {
 		s.SetPose(h, pose)
 	}
-	redo := Op{Kind: KindMove, Node: idRef(s, h), Parent: idRef(s, np), Index: childIndex(s, h), HasIndex: true, Values: poseBlock(d.reg, s.Pose(h))}
+	redo := Op{Kind: KindMove, Node: idRef(s, h), Parent: idRef(s, np), Index: s.ChildIndex(h), HasIndex: true, Values: poseBlock(d.reg, s.Pose(h))}
 	ch := d.change(op.Kind, h)
 	ch.Node, ch.After = before, d.nodeName(h)
 	return step{inv: inv, redo: redo, change: ch}, nil

@@ -255,25 +255,14 @@ func (s *Service) writePoses(binds []binding, vals []anim.Value, sim bool) {
 	}
 }
 
-func setVec(dst *mathx.Vec2, lane int, l [4]float32) {
-	switch lane {
-	case -1:
-		*dst = mathx.Vec2{X: l[0], Y: l[1]}
-	case 0:
-		dst.X = l[0]
-	case 1:
-		dst.Y = l[0]
-	}
-}
-
 func applyPose(tr *scene.Transform2D, b *binding, v anim.Value) {
 	switch b.ref.Part() {
 	case propref.PartPosition:
-		setVec(&tr.Position, b.ref.Lane(), v.L)
+		b.ref.SetVec2(&tr.Position, v.L)
 	case propref.PartRotation:
 		tr.Rotation = v.L[0]
 	default:
-		setVec(&tr.Scale, b.ref.Lane(), v.L)
+		b.ref.SetVec2(&tr.Scale, v.L)
 	}
 }
 

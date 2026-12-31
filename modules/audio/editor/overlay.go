@@ -2,6 +2,7 @@ package editor
 
 import (
 	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/gizmo"
 	"go.akarpov.ru/aego/editor/core/shape"
 	"go.akarpov.ru/aego/modules/audio"
 	"go.akarpov.ru/aego/render/debug"
@@ -31,7 +32,7 @@ func drawZones(d *debug.Draw, s *scene.Scene, svc *audio.Service, col mathx.Colo
 			d.Line(m.Apply(pts[i]), m.Apply(pts[(i+1)%4]), tint)
 		}
 		if w := min(z.EdgeWidth, a.W*.5, a.H*.5); w > 0 {
-			inner := zonePoints(mathx.Rect{X: a.X + w, Y: a.Y + w, W: a.W - 2*w, H: a.H - 2*w})
+			inner := gizmo.RectHandles(mathx.Rect{X: a.X + w, Y: a.Y + w, W: a.W - 2*w, H: a.H - 2*w})
 			for i := range 4 {
 				d.Line(m.Apply(inner[i]), m.Apply(inner[(i+1)%4]), colDim)
 			}

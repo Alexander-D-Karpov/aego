@@ -205,14 +205,6 @@ func snapAngle(d mathx.Vec2, step float32) mathx.Vec2 {
 	return mathx.Vec2{X: mathx.Cos(a) * l, Y: mathx.Sin(a) * l}
 }
 
-func snapGrid(v mathx.Vec2, step float32) mathx.Vec2 {
-	if step <= 0 {
-		return v
-	}
-	r := func(f float32) float32 { return float32(int(f/step+mathx.Sign(f)*0.5)) * step }
-	return mathx.Vec2{X: r(v.X), Y: r(v.Y)}
-}
-
 func (g *Gizmo) grid() float32 {
 	if g.ctx == nil {
 		return 0
@@ -251,13 +243,13 @@ func (g *Gizmo) Update(e *gizmo.EditCtx) {
 			w = inv.Apply(base.Add(w)).Sub(inv.Apply(base))
 		}
 		if ctrl {
-			w = snapGrid(w, g.grid())
+			w = gizmo.SnapGrid(w, g.grid())
 		}
 		val = schema.Vec2(w)
 	case schema.GizmoPoint:
 		p := e.Mouse
 		if ctrl {
-			p = snapGrid(p, g.grid())
+			p = gizmo.SnapGrid(p, g.grid())
 		}
 		if local {
 			p = inv.Apply(p)
@@ -271,7 +263,7 @@ func (g *Gizmo) Update(e *gizmo.EditCtx) {
 			}
 		}
 		if ctrl {
-			r = snapGrid(mathx.Vec2{X: r}, g.grid()).X
+			r = gizmo.SnapGrid(mathx.Vec2{X: r}, g.grid()).X
 		}
 		if f.fd.Kind == schema.KindFloat64 {
 			val = schema.Float64(float64(r))

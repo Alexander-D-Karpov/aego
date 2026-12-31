@@ -31,19 +31,6 @@ func parentOf(s *scene.Scene, id ids.NodeID) (scene.NodeHandle, error) {
 	return h, nil
 }
 
-func ChildIndex(s *scene.Scene, h scene.NodeHandle) int {
-	i, idx := 0, -1
-	s.Children(s.Parent(h), func(c scene.NodeHandle) bool {
-		if c == h {
-			idx = i
-			return false
-		}
-		i++
-		return true
-	})
-	return idx
-}
-
 func Decompose(m mathx.Mat3) scene.Transform2D {
 	return mutate.Decompose(m)
 }

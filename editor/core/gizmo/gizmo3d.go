@@ -251,15 +251,6 @@ func Draw3(op Op3, c *DrawCtx3) {
 	}
 }
 
-func rayPlane(r mathx.Ray3, point, normal mathx.Vec3) (float32, bool) {
-	den := normal.Dot(r.Dir)
-	if mathx.Abs(den) < 1e-6 {
-		return 0, false
-	}
-	t := normal.Dot(point.Sub(r.Origin)) / den
-	return t, t >= 0
-}
-
 func rayPointDist(r mathx.Ray3, p mathx.Vec3) (float32, float32) {
 	dd := r.Dir.Dot(r.Dir)
 	if dd == 0 {
@@ -314,7 +305,7 @@ func Hit3(op Op3, f Frame3, ray mathx.Ray3) Part3 {
 	for i := 0; i < 3; i++ {
 		a := f.Axis(i)
 		if op == Rotate3 {
-			if t, ok := rayPlane(ray, o, a); ok && mathx.Abs(ray.At(t).Sub(o).Len()-l) < tol {
+			if t, ok := ray.HitPlane(o, a); ok && mathx.Abs(ray.At(t).Sub(o).Len()-l) < tol {
 				try(axisParts[i], t)
 			}
 			continue
@@ -325,7 +316,7 @@ func Hit3(op Op3, f Frame3, ray mathx.Ray3) Part3 {
 	}
 	if op == Translate3 {
 		for n := 0; n < 3; n++ {
-			t, ok := rayPlane(ray, o, f.Axis(n))
+			t, ok := ray.HitPlane(o, f.Axis(n))
 			if !ok {
 				continue
 			}
@@ -391,7 +382,7 @@ func BeginDrag3(op Op3, part Part3, f Frame3, ray mathx.Ray3) (Drag3, bool) {
 }
 
 func (d Drag3) grab(ray mathx.Ray3) (Drag3, bool) {
-	t, ok := rayPlane(ray, d.Pivot, d.normal)
+	t, ok := ray.HitPlane(d.Pivot, d.normal)
 	if !ok {
 		return d, false
 	}
@@ -419,7 +410,7 @@ func snapScale(f float32, s Snap3) float32 {
 func (d *Drag3) Update(ray mathx.Ray3, snap Snap3) (Delta3, bool) {
 	out := IdentityDelta3()
 	if d.Op == Rotate3 {
-		t, ok := rayPlane(ray, d.Pivot, d.normal)
+		t, ok := ray.HitPlane(d.Pivot, d.normal)
 		if !ok {
 			return out, false
 		}
@@ -455,7 +446,7 @@ func (d *Drag3) Update(ray mathx.Ray3, snap Snap3) (Delta3, bool) {
 		out.Move = d.axis.Scale(m)
 		return out, true
 	}
-	t, ok := rayPlane(ray, d.Pivot, d.normal)
+	t, ok := ray.HitPlane(d.Pivot, d.normal)
 	if !ok {
 		return out, false
 	}

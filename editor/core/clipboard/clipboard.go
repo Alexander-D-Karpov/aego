@@ -203,7 +203,7 @@ func pasteTarget(ctx *context.Editor) (ids.NodeID, int) {
 	if h.IsZero() || !s.IsAlive(h) {
 		return ids.NodeID{}, -1
 	}
-	return s.ID(s.Parent(h)), commands.ChildIndex(s, h) + 1
+	return s.ID(s.Parent(h)), s.ChildIndex(h) + 1
 }
 
 func Paste(ctx *context.Editor) error {
@@ -282,7 +282,7 @@ func Duplicate(ctx *context.Editor) error {
 			return err
 		}
 		c := commands.NewMutation(i18n.Tr("editor.history.create", "Create {name}", i18n.Str("name", s.Name(h))), commands.EnvFor(s),
-			commands.Insert(s.ID(s.Parent(h)), commands.ChildIndex(s, h)+1, string(data)))
+			commands.Insert(s.ID(s.Parent(h)), s.ChildIndex(h)+1, string(data)))
 		if err := tx.Exec(c); err != nil {
 			tx.Abort()
 			return err

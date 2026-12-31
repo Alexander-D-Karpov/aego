@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"runtime/debug"
 	"strconv"
+	"strings"
 	"time"
 
 	"go.akarpov.ru/aego/core/trace"
@@ -50,6 +51,15 @@ func (f *Fault) Error() string {
 		s += " (" + top.Function + " at " + top.File + ":" + strconv.Itoa(top.Line) + ")"
 	}
 	return s
+}
+
+// Trace lists the stack, one frame per line.
+func (f *Fault) Trace() string {
+	var b strings.Builder
+	for _, fr := range f.Stack {
+		b.WriteString(fr.File + ":" + strconv.Itoa(fr.Line) + " " + fr.Function + "\n")
+	}
+	return b.String()
 }
 
 type HostFunc func(m *Machine, w []Value) error

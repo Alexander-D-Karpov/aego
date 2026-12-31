@@ -450,7 +450,8 @@ func encodeTrack(t *Track) *aetext.Node {
 	return n
 }
 
-func writeLanes(l [4]float32, n int) aetext.Value {
+// LanesValue writes n lanes as a number or a list, the form tangents have in a clip file.
+func LanesValue(l [4]float32, n int) aetext.Value {
 	if n == 1 {
 		return aetext.Float32(l[0])
 	}
@@ -464,7 +465,7 @@ func writeLanes(l [4]float32, n int) aetext.Value {
 func writeValue(kind schema.Kind, v Value) aetext.Value {
 	switch classOf(kind) {
 	case classLanes, classQuat:
-		return writeLanes(v.L, lanesOf(kind))
+		return LanesValue(v.L, lanesOf(kind))
 	case classAsset:
 		return aetext.AssetRef(v.A.String())
 	}
@@ -487,7 +488,7 @@ func encodeKey(k *Key, kind schema.Kind) *aetext.Node {
 	}
 	if k.Tangent == curve.TangentFree && classOf(kind) == classLanes {
 		lanes := lanesOf(kind)
-		n.Attrs = append(n.Attrs, field("in", writeLanes(k.In, lanes)), field("out", writeLanes(k.Out, lanes)))
+		n.Attrs = append(n.Attrs, field("in", LanesValue(k.In, lanes)), field("out", LanesValue(k.Out, lanes)))
 	}
 	return n
 }

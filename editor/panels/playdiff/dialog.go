@@ -70,25 +70,6 @@ func (g *Dialog) close(ui *core.Context) {
 	ui.CloseModal()
 }
 
-func check(ui *core.Context, id core.ID, r mathx.Rect, state int) bool {
-	th := &ui.Theme
-	clicked := ui.Clicked(id, r)
-	box := mathx.Rect{X: r.X + 3, Y: r.Y + 3, W: r.W - 6, H: r.H - 6}
-	switch state {
-	case 1:
-		ui.Rect(box, th.Accent)
-		widgets.CheckMark(ui, box, th.Background)
-	case 2:
-		ui.Rect(box, ui.WidgetColor(id))
-		ui.Outline(box, th.Border)
-		ui.Rect(mathx.Rect{X: box.X + 3, Y: box.Y + box.H/2 - 1, W: box.W - 6, H: 2}, th.Accent)
-	default:
-		ui.Rect(box, ui.WidgetColor(id))
-		ui.Outline(box, th.Border)
-	}
-	return clicked
-}
-
 type row struct {
 	header bool
 	first  int
@@ -171,7 +152,7 @@ func (g *Dialog) Draw(ui *core.Context) {
 	ui.Text(i18n.Tr("editor.playdiff.changes_made_during_play", "Changes made during Play"), mathx.Vec2{X: title.X, Y: ui.TextY(title)}, th.Text)
 	all := g.state(0, len(g.res.Changes))
 	ar := mathx.Rect{X: title.X + title.W - title.H, Y: title.Y, W: title.H, H: title.H}
-	if len(g.res.Changes) > 0 && check(ui, ui.ID("all"), ar, all) {
+	if len(g.res.Changes) > 0 && widgets.TriCheck(ui, ui.ID("all"), ar, all) {
 		g.set(0, len(g.res.Changes), all != 1)
 	}
 	widgets.LabelDim(ui, i18n.Tr("editor.playdiff.changes_you_made_during_play", "Changes you made during Play. Undo in the scene reverts them after Apply."))
@@ -224,7 +205,7 @@ func (g *Dialog) drawRow(ui *core.Context, i int, rw row, rr mathx.Rect) {
 	if rw.header {
 		ui.Rect(rr, th.CardHeader)
 		st := g.state(rw.first, rw.last)
-		if check(ui, id, cb, st) {
+		if widgets.TriCheck(ui, id, cb, st) {
 			g.set(rw.first, rw.last, st != 1)
 		}
 		c := &g.res.Changes[rw.first]
@@ -241,7 +222,7 @@ func (g *Dialog) drawRow(ui *core.Context, i int, rw row, rr mathx.Rect) {
 	}
 	c := &g.res.Changes[rw.first]
 	cb.X += th.Indent
-	if check(ui, id, cb, map[bool]int{false: 0, true: 1}[c.Checked]) {
+	if widgets.TriCheck(ui, id, cb, map[bool]int{false: 0, true: 1}[c.Checked]) {
 		c.Checked = !c.Checked
 	}
 	x := cb.X + cb.W + 4

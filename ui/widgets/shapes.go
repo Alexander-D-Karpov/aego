@@ -52,3 +52,23 @@ func CheckMark(c *core.Context, r mathx.Rect, col mathx.Color) {
 	seg(a, m)
 	seg(m, e)
 }
+
+// TriCheck draws a check box that is off (0), on (1) or mixed (2) and reports a click.
+func TriCheck(ui *core.Context, id core.ID, r mathx.Rect, state int) bool {
+	th := &ui.Theme
+	clicked := ui.Clicked(id, r)
+	box := mathx.Rect{X: r.X + 3, Y: r.Y + 3, W: r.W - 6, H: r.H - 6}
+	switch state {
+	case 1:
+		ui.Rect(box, th.Accent)
+		CheckMark(ui, box, th.Background)
+	case 2:
+		ui.Rect(box, ui.WidgetColor(id))
+		ui.Outline(box, th.Border)
+		ui.Rect(mathx.Rect{X: box.X + 3, Y: box.Y + box.H/2 - 1, W: box.W - 6, H: 2}, th.Accent)
+	default:
+		ui.Rect(box, ui.WidgetColor(id))
+		ui.Outline(box, th.Border)
+	}
+	return clicked
+}

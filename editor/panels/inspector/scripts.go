@@ -100,7 +100,7 @@ func (p *Panel) scriptEnabled(d *document.SceneDocument, name string) {
 		}
 	}
 	r := widgets.Field(ui, i18n.Tr("editor.inspector.enabled", "Enabled"))
-	if !triCheck(ui, ui.ID("enabled"), mathx.Rect{X: r.X, Y: r.Y, W: r.H, H: r.H}, state) {
+	if !widgets.TriCheck(ui, ui.ID("enabled"), mathx.Rect{X: r.X, Y: r.Y, W: r.H, H: r.H}, state) {
 		return
 	}
 	after := state != 1

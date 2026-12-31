@@ -8,25 +8,6 @@ import (
 	"go.akarpov.ru/aego/scene"
 )
 
-var rectDirs = [8][2]float32{{-1, -1}, {1, -1}, {1, 1}, {-1, 1}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}}
-
-func handles(r mathx.Rect) [8]mathx.Vec2 {
-	var out [8]mathx.Vec2
-	cx, cy, hx, hy := r.X+r.W/2, r.Y+r.H/2, r.W/2, r.H/2
-	for i, d := range rectDirs {
-		out[i] = mathx.Vec2{X: cx + hx*d[0], Y: cy + hy*d[1]}
-	}
-	return out
-}
-
-func snap(v mathx.Vec2, step float32) mathx.Vec2 {
-	if step <= 0 {
-		return v
-	}
-	r := func(f float32) float32 { return float32(int(f/step+mathx.Sign(f)*0.5)) * step }
-	return mathx.Vec2{X: r(v.X), Y: r(v.Y)}
-}
-
 // drawKnockback draws the push of a hitbox as an arrow, turned with its node.
 func drawKnockback(c *gizmo.DrawCtx, s *scene.Scene, h scene.NodeHandle) {
 	hb, ok := scene.Get[gameplay.Hitbox2D](s, h)
@@ -68,7 +49,7 @@ func (g *areaGizmo) Draw(c *gizmo.DrawCtx) {
 		return
 	}
 	m := s.World(h)
-	pts := handles(r)
+	pts := gizmo.RectHandles(r)
 	for i := 0; i < 4; i++ {
 		c.Line(m.Apply(pts[i]), m.Apply(pts[(i+1)%4]), g.col)
 	}
@@ -92,7 +73,7 @@ func (g *areaGizmo) HitTest(c *gizmo.HitCtx) (gizmo.Hit, bool) {
 	}
 	m := s.World(h)
 	best, bestD := -1, c.Space.Px(9)
-	for i, pt := range handles(r) {
+	for i, pt := range gizmo.RectHandles(r) {
 		if d := c.Space.ToPixels(m.Apply(pt)).Sub(c.MousePx).Len(); d <= bestD {
 			best, bestD = i, d
 		}
@@ -115,7 +96,7 @@ func (g *areaGizmo) Begin(e *gizmo.EditCtx, hit gizmo.Hit) {
 }
 
 func (g *areaGizmo) Update(e *gizmo.EditCtx) {
-	if g.active < 0 || g.active >= len(rectDirs) {
+	if g.active < 0 || g.active >= len(gizmo.RectDirs) {
 		return
 	}
 	s := e.Scene
@@ -126,12 +107,12 @@ func (g *areaGizmo) Update(e *gizmo.EditCtx) {
 	}
 	lm := inv.Apply(e.Mouse)
 	if e.Snap.Enabled {
-		lm = snap(lm, e.Snap.Move)
+		lm = gizmo.SnapGrid(lm, e.Snap.Move)
 	}
 	st := g.start
 	lo := mathx.Vec2{X: st.X, Y: st.Y}
 	hi := mathx.Vec2{X: st.X + st.W, Y: st.Y + st.H}
-	d := rectDirs[g.active]
+	d := gizmo.RectDirs[g.active]
 	switch {
 	case d[0] > 0:
 		hi.X = max(lm.X, lo.X+minSize)

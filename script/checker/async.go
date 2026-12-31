@@ -135,7 +135,7 @@ func (c *checker) callHostSignal(e *ast.CallExpr, sel *ast.SelectorExpr, x opera
 func (c *checker) handler(arg ast.Expr, name string, params []*types.Type, decl *source.Span) (*Func, ast.Expr, bool) {
 	var f *Func
 	var recv ast.Expr
-	switch a := unparen(arg).(type) {
+	switch a := ast.Unparen(arg).(type) {
 	case *ast.Ident:
 		if o := c.lookup(a.Name); o != nil && o.Kind == resolver.ObjFunc {
 			if fn, ok := o.Data.(*Func); ok && fn.Script != nil && c.fn != nil && fn.Script == c.fn.Script {

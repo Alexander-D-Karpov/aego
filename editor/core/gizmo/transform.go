@@ -154,22 +154,12 @@ func (g *Transform) move(e *EditCtx) {
 	}
 }
 
-func wrapAngle(a float32) float32 {
-	for a > mathx.Pi {
-		a -= mathx.TwoPi
-	}
-	for a < -mathx.Pi {
-		a += mathx.TwoPi
-	}
-	return a
-}
-
 func (g *Transform) rotate(e *EditCtx) {
 	v0, v1 := e.Start.Sub(e.Pivot), e.Mouse.Sub(e.Pivot)
 	if v0.LenSq() == 0 || v1.LenSq() == 0 {
 		return
 	}
-	ang := wrapAngle(mathx.Atan2(v1.Y, v1.X) - mathx.Atan2(v0.Y, v0.X))
+	ang := mathx.WrapAngle(mathx.Atan2(v1.Y, v1.X) - mathx.Atan2(v0.Y, v0.X))
 	if e.Snap.Enabled && e.Snap.Rotate > 0 {
 		ang = snapTo(ang, mathx.Deg2Rad(e.Snap.Rotate))
 	}
@@ -217,4 +207,26 @@ func (g *Transform) scale(e *EditCtx) {
 		after.Position = t.ParentInv.Apply(world)
 		e.set(i, after)
 	}
+}
+
+// SnapGrid rounds v to a grid of the given step. A step of zero or less keeps v.
+func SnapGrid(v mathx.Vec2, step float32) mathx.Vec2 {
+	if step <= 0 {
+		return v
+	}
+	r := func(f float32) float32 { return float32(int(f/step+mathx.Sign(f)*0.5)) * step }
+	return mathx.Vec2{X: r(v.X), Y: r(v.Y)}
+}
+
+// RectDirs lists the handles of a rectangle: four corners, then four edges, as directions from its center.
+var RectDirs = [8][2]float32{{-1, -1}, {1, -1}, {1, 1}, {-1, 1}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}}
+
+// RectHandles returns the handle positions of r in the order of RectDirs.
+func RectHandles(r mathx.Rect) [8]mathx.Vec2 {
+	var out [8]mathx.Vec2
+	cx, cy, hx, hy := r.X+r.W/2, r.Y+r.H/2, r.W/2, r.H/2
+	for i, d := range RectDirs {
+		out[i] = mathx.Vec2{X: cx + hx*d[0], Y: cy + hy*d[1]}
+	}
+	return out
 }

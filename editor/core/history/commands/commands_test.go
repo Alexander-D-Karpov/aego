@@ -81,8 +81,8 @@ func TestDeleteUndoRestoresIDsAndRefs(t *testing.T) {
 		t.Fatal(err)
 	}
 	ra := s.Handle(aID)
-	if ra.IsZero() || s.Parent(ra) != s.Root() || ChildIndex(s, ra) != 1 {
-		t.Fatalf("restored at index %d", ChildIndex(s, ra))
+	if ra.IsZero() || s.Parent(ra) != s.Root() || s.ChildIndex(ra) != 1 {
+		t.Fatalf("restored at index %d", s.ChildIndex(ra))
 	}
 	if s.Handle(childID).IsZero() {
 		t.Fatal("child id changed")
@@ -94,7 +94,7 @@ func TestDeleteUndoRestoresIDsAndRefs(t *testing.T) {
 	if got, ok := link.Target.Resolve(s); !ok || got != s.Handle(childID) {
 		t.Fatal("node ref did not resolve after undo")
 	}
-	if ChildIndex(s, first) != 0 {
+	if s.ChildIndex(first) != 0 {
 		t.Fatal("sibling order changed")
 	}
 }

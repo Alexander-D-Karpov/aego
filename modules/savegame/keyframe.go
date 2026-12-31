@@ -48,7 +48,7 @@ func (k saveKeys) Capture(reuse rewind.Key) rewind.Key {
 	for h, r := range s.readers {
 		key.readers[h] = r
 	}
-	key.global = cloneFields(s.m.global.Fields)
+	key.global = aetext.CloneFields(s.m.global.Fields)
 	key.unknown = append(key.unknown[:0], s.m.unknown...)
 	key.since, key.applied = s.since, s.applied
 	key.playtime, key.autosave = s.m.playtime, s.m.autosave
@@ -63,7 +63,7 @@ func (k saveKeys) Restore(r rewind.Key) {
 	for h, rd := range key.readers {
 		s.readers[h] = rd
 	}
-	s.m.global.Fields = cloneFields(key.global)
+	s.m.global.Fields = aetext.CloneFields(key.global)
 	s.m.factRevision++
 	s.m.unknown = append(s.m.unknown[:0], key.unknown...)
 	s.since, s.applied = key.since, key.applied

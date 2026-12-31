@@ -151,3 +151,13 @@ func (s *Scene) Stats() Stats {
 	}
 	return st
 }
+
+// HasNamed reports whether h has the component with the given schema name.
+func (s *Scene) HasNamed(h NodeHandle, name string) bool {
+	td, ok := s.registry.ByName(name)
+	if !ok {
+		return false
+	}
+	_, has := s.GetByType(h, td.ID)
+	return has
+}

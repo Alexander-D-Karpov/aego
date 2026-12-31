@@ -454,30 +454,6 @@ func (s *Service) bindOne(h scene.NodeHandle, c *AnimationPlayer) {
 	p.vals = sizeVals(p.vals, len(p.binds))
 }
 
-func fits(k schema.Kind, r *propref.Ref) bool {
-	isFloat := k == schema.KindFloat32 || k == schema.KindFloat64
-	if r.Lane() >= 0 {
-		return isFloat
-	}
-	switch r.Shape() {
-	case propref.Discrete:
-		return k == r.Kind()
-	case propref.Float:
-		return isFloat
-	case propref.Int:
-		return k == schema.KindInt32 || k == schema.KindInt64
-	case propref.Vec2:
-		return k == schema.KindVec2
-	case propref.Vec3:
-		return k == schema.KindVec3
-	case propref.Vec4:
-		return k == schema.KindVec4 || k == schema.KindColor || k == schema.KindRect
-	case propref.Quat:
-		return k == schema.KindQuat
-	}
-	return false
-}
-
 func (s *Service) bindTrack(h scene.NodeHandle, c *AnimationPlayer, p *player, i int32) {
 	t := &p.clip.Tracks[i]
 	if t.Root {
@@ -500,7 +476,7 @@ func (s *Service) bindTrack(h scene.NodeHandle, c *AnimationPlayer, p *player, i
 		}
 		return
 	}
-	if !fits(t.Kind, &ref) {
+	if !ref.Accepts(t.Kind) {
 		if s.once(h, CodeTrack, i) {
 			s.warn(h, CodeTrack, "track "+trackName(t)+" has kind "+t.Kind.String()+", which does not match the property")
 		}

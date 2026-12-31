@@ -157,3 +157,13 @@ func (f Frustum) ContainsAABB(b AABB3) bool {
 	}
 	return true
 }
+
+// HitPlane returns the distance along the ray to the plane through point. It reports false for a parallel ray and a plane behind the origin.
+func (r Ray3) HitPlane(point, normal Vec3) (float32, bool) {
+	den := normal.Dot(r.Dir)
+	if Abs(den) < 1e-6 {
+		return 0, false
+	}
+	t := normal.Dot(point.Sub(r.Origin)) / den
+	return t, t >= 0
+}

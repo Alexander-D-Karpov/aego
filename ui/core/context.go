@@ -349,17 +349,9 @@ func (c *Context) PopID() {
 	}
 }
 
-func intersect(a, b mathx.Rect) mathx.Rect {
-	x0 := max(a.X, b.X)
-	y0 := max(a.Y, b.Y)
-	x1 := min(a.X+a.W, b.X+b.W)
-	y1 := min(a.Y+a.H, b.Y+b.H)
-	return mathx.Rect{X: x0, Y: y0, W: max(0, x1-x0), H: max(0, y1-y0)}
-}
-
 func (c *Context) PushClip(r mathx.Rect) {
 	if n := len(c.clips); n > 0 {
-		r = intersect(r, c.clips[n-1])
+		r = r.Intersect(c.clips[n-1])
 	}
 	c.clips = append(c.clips, r)
 	c.list.PushClip(r)

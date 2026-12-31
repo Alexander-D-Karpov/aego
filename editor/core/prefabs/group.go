@@ -171,7 +171,7 @@ func (s *Service) affected(lib *sceneio.Library, changed map[ids.AssetID]bool, b
 				continue
 			}
 			taken = append(taken, h)
-			t := target{doc: d, node: sc.ID(h), parent: sc.ID(sc.Parent(h)), index: commands.ChildIndex(sc, h)}
+			t := target{doc: d, node: sc.ID(h), parent: sc.ID(sc.Parent(h)), index: sc.ChildIndex(h)}
 			if blocks {
 				t.block = sceneio.SaveSubtreeWith(sc, h, lib)
 			}

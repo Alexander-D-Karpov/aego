@@ -14,8 +14,6 @@ const (
 	minSize  = float32(0.1)
 )
 
-var rectDirs = [8][2]float32{{-1, -1}, {1, -1}, {1, 1}, {-1, 1}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}}
-
 func snapTo(v, step float32) float32 {
 	if step <= 0 {
 		return v
@@ -109,15 +107,6 @@ type zoneGizmo struct {
 	active int
 }
 
-func zonePoints(r mathx.Rect) [8]mathx.Vec2 {
-	var out [8]mathx.Vec2
-	cx, cy, hx, hy := r.X+r.W/2, r.Y+r.H/2, r.W/2, r.H/2
-	for i, d := range rectDirs {
-		out[i] = mathx.Vec2{X: cx + hx*d[0], Y: cy + hy*d[1]}
-	}
-	return out
-}
-
 func zoneOf(s *scene.Scene, id ids.NodeID) (mathx.Rect, mathx.Mat3, bool) {
 	h := s.Handle(id)
 	if h.IsZero() || !s.IsAlive(h) {
@@ -135,7 +124,7 @@ func (g *zoneGizmo) Draw(c *gizmo.DrawCtx) {
 	if !ok {
 		return
 	}
-	pts := zonePoints(r)
+	pts := gizmo.RectHandles(r)
 	for i := 0; i < 4; i++ {
 		c.Line(m.Apply(pts[i]), m.Apply(pts[(i+1)%4]), colZone)
 	}
@@ -150,7 +139,7 @@ func (g *zoneGizmo) HitTest(c *gizmo.HitCtx) (gizmo.Hit, bool) {
 		return gizmo.Hit{}, false
 	}
 	best, bestD := -1, c.Space.Px(9)
-	for i, pt := range zonePoints(r) {
+	for i, pt := range gizmo.RectHandles(r) {
 		if d := c.Space.ToPixels(m.Apply(pt)).Sub(c.MousePx).Len(); d <= bestD {
 			best, bestD = i, d
 		}
@@ -173,7 +162,7 @@ func (g *zoneGizmo) Begin(e *gizmo.EditCtx, hit gizmo.Hit) {
 }
 
 func (g *zoneGizmo) Update(e *gizmo.EditCtx) {
-	if g.active < 0 || g.active >= len(rectDirs) {
+	if g.active < 0 || g.active >= len(gizmo.RectDirs) {
 		return
 	}
 	_, m, ok := zoneOf(e.Scene, e.Node)
@@ -191,7 +180,7 @@ func (g *zoneGizmo) Update(e *gizmo.EditCtx) {
 	st := g.start
 	lo := mathx.Vec2{X: st.X, Y: st.Y}
 	hi := mathx.Vec2{X: st.X + st.W, Y: st.Y + st.H}
-	d := rectDirs[g.active]
+	d := gizmo.RectDirs[g.active]
 	switch {
 	case d[0] > 0:
 		hi.X = max(lm.X, lo.X+minSize)

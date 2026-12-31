@@ -86,3 +86,14 @@ func Acos(v float32) float32 {
 func Inf() float32 {
 	return float32(math.Inf(1))
 }
+
+// WrapAngle brings an angle into [-Pi, Pi].
+func WrapAngle(a float32) float32 {
+	for a > Pi {
+		a -= TwoPi
+	}
+	for a < -Pi {
+		a += TwoPi
+	}
+	return a
+}

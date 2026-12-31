@@ -334,3 +334,14 @@ func (*EnumDecl) declNode()   {}
 func (*FuncDecl) declNode()   {}
 func (*ScriptDecl) declNode() {}
 func (*BadDecl) declNode()    {}
+
+// Unparen strips the parentheses around an expression.
+func Unparen(e Expr) Expr {
+	for {
+		p, ok := e.(*ParenExpr)
+		if !ok {
+			return e
+		}
+		e = p.X
+	}
+}

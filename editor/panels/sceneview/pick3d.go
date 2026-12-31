@@ -67,15 +67,6 @@ func SceneBounds(s *scene.Scene, sh shape.Set) (mathx.AABB3, bool) {
 	return out, found
 }
 
-func intersectPlane(r mathx.Ray3, point, normal mathx.Vec3) (float32, bool) {
-	den := normal.Dot(r.Dir)
-	if mathx.Abs(den) < 1e-6 {
-		return 0, false
-	}
-	t := normal.Dot(point.Sub(r.Origin)) / den
-	return t, t >= 0
-}
-
 func Pick3D(s *scene.Scene, sh shape.Set, ray mathx.Ray3, mask uint64) (scene.NodeHandle, float32, bool) {
 	s.UpdateTransforms()
 	best := scene.NodeHandle{}

@@ -672,7 +672,7 @@ func (p *Panel) drop(d *document.SceneDocument, pl dnd.Payload, target ids.NodeI
 		if zone != zoneInto {
 			th := s.Handle(target)
 			parent = s.ID(s.Parent(th))
-			index = commands.ChildIndex(s, th)
+			index = s.ChildIndex(th)
 			if zone == zoneAfter {
 				index++
 			}
@@ -707,15 +707,15 @@ func (p *Panel) move(d *document.SceneDocument, nodes []ids.NodeID, target ids.N
 		switch zone {
 		case zoneBefore:
 			ph := s.Parent(th)
-			idx := commands.ChildIndex(s, th)
-			if s.Parent(n) == ph && commands.ChildIndex(s, n) < idx {
+			idx := s.ChildIndex(th)
+			if s.Parent(n) == ph && s.ChildIndex(n) < idx {
 				idx--
 			}
 			parent, index = s.ID(ph), idx
 		case zoneAfter:
 			ph := s.Parent(anchor)
-			idx := commands.ChildIndex(s, anchor) + 1
-			if s.Parent(n) == ph && commands.ChildIndex(s, n) < idx {
+			idx := s.ChildIndex(anchor) + 1
+			if s.Parent(n) == ph && s.ChildIndex(n) < idx {
 				idx--
 			}
 			parent, index = s.ID(ph), idx

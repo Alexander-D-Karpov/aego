@@ -52,15 +52,6 @@ func shortType(full string) string {
 	return full[strings.LastIndexByte(full, '.')+1:]
 }
 
-func hasComponent(s *scene.Scene, h scene.NodeHandle, name string) bool {
-	td, ok := s.Registry().ByName(name)
-	if !ok {
-		return false
-	}
-	_, has := s.GetByType(h, td.ID)
-	return has
-}
-
 func nodeState(s *scene.Scene, id ids.NodeID, need string) refInfo {
 	if id.IsZero() {
 		return refInfo{kind: refNil, label: i18n.Tr("editor.inspector.none", "None")}
@@ -70,7 +61,7 @@ func nodeState(s *scene.Scene, id ids.NodeID, need string) refInfo {
 		return refInfo{kind: refMissing, label: i18n.Tr("editor.inspector.missing", "Missing"), tooltip: i18n.Tr("editor.inspector.node_not_in_scene", "Node {id} is not in this scene", i18n.Str("id", id.String()))}
 	}
 	icon, name, where := props.NodeLabel(s, h, false)
-	if need != "" && !hasComponent(s, h, need) {
+	if need != "" && !s.HasNamed(h, need) {
 		return refInfo{kind: refNoComponent, label: name + " · no " + shortType(need), tooltip: where + " has no " + need, icon: icon}
 	}
 	return refInfo{kind: refAlive, label: name, tooltip: where, icon: icon}
@@ -384,7 +375,7 @@ func (p *Panel) nodeField(d *document.SceneDocument, id core.ID, r mathx.Rect, v
 		if q != "" && !strings.Contains(strings.ToLower(s.Name(h)), q) {
 			continue
 		}
-		if need != "" && !hasComponent(s, h, need) {
+		if need != "" && !s.HasNamed(h, need) {
 			continue
 		}
 		cands = append(cands, h)

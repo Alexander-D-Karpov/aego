@@ -63,7 +63,7 @@ func (s *Service) PrepareSceneProgress(data []byte) (func() func(), error) {
 	m := s.m
 	return func() func() {
 		oldTime, oldAuto, fields, unknown := m.playtime, m.autosave, m.global.Fields, m.unknown
-		m.playtime, m.autosave, m.global.Fields, m.unknown = playtime, autosave, cloneFields(doc.Fields), nil
+		m.playtime, m.autosave, m.global.Fields, m.unknown = playtime, autosave, aetext.CloneFields(doc.Fields), nil
 		m.factRevision++
 		return func() {
 			m.playtime, m.autosave, m.global.Fields, m.unknown = oldTime, oldAuto, fields, unknown

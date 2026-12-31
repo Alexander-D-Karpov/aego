@@ -6,11 +6,9 @@ import (
 	"strings"
 
 	"go.akarpov.ru/aego/app/crash"
-	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/core/stats"
 	"go.akarpov.ru/aego/editor/core/context"
-	"go.akarpov.ru/aego/scene"
 	"go.akarpov.ru/aego/scene/sceneio"
 	"go.akarpov.ru/aego/script/runtime"
 	"go.akarpov.ru/aego/script/vm"
@@ -26,15 +24,6 @@ func scriptStack(f *vm.Fault) string {
 		b.WriteByte('\n')
 	}
 	return b.String()
-}
-
-func names(s *scene.Scene) func(ids.NodeID) string {
-	return func(id ids.NodeID) string {
-		if h := s.Handle(id); !h.IsZero() && s.IsAlive(h) {
-			return s.Path(h)
-		}
-		return id.String()[:8]
-	}
 }
 
 func (s *Session) moduleIDs() string {
@@ -74,7 +63,7 @@ func (s *Session) crash(kind, where string, rec any, stack []byte, script string
 			b.Recording = pc.SavedRecording()
 			b.Events = pc.Recorder()
 			if sc := pc.Scene(); sc != nil {
-				b.Names = names(sc)
+				b.Names = sc.Label
 				if s.crashScene {
 					b.Scene = sceneio.Save(sc)
 				}

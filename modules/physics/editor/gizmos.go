@@ -26,14 +26,6 @@ func (p *plugin) mods() input.Mods {
 	return p.ed.UI.Mods()
 }
 
-func snap(v mathx.Vec2, step float32) mathx.Vec2 {
-	if step <= 0 {
-		return v
-	}
-	r := func(f float32) float32 { return float32(int(f/step+mathx.Sign(f)*0.5)) * step }
-	return mathx.Vec2{X: r(v.X), Y: r(v.Y)}
-}
-
 func pointsValue(pts []mathx.Vec2) schema.Value {
 	list := make([]schema.Value, len(pts))
 	for i, pt := range pts {
@@ -175,7 +167,7 @@ func (g *colliderGizmo) Update(e *gizmo.EditCtx) {
 	}
 	lm := inv.Apply(e.Mouse)
 	if e.Snap.Enabled {
-		lm = snap(lm, e.Snap.Move)
+		lm = gizmo.SnapGrid(lm, e.Snap.Move)
 	}
 	st := &g.start
 	o := st.Common.Offset
@@ -311,7 +303,7 @@ func (g *jointGizmo) Update(e *gizmo.EditCtx) {
 	}
 	at := e.Mouse
 	if e.Snap.Enabled {
-		at = snap(at, e.Snap.Move)
+		at = gizmo.SnapGrid(at, e.Snap.Move)
 	}
 	node, name := h, "anchorA"
 	switch {

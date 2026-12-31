@@ -123,18 +123,8 @@ func (c *checker) assignStmt(s *ast.AssignStmt) {
 	}
 }
 
-func unparen(e ast.Expr) ast.Expr {
-	for {
-		p, ok := e.(*ast.ParenExpr)
-		if !ok {
-			return e
-		}
-		e = p.X
-	}
-}
-
 func (c *checker) exprStmt(s *ast.ExprStmt) {
-	switch x := unparen(s.X).(type) {
+	switch x := ast.Unparen(s.X).(type) {
 	case *ast.StartExpr:
 		c.expr(x)
 		return

@@ -102,8 +102,8 @@ func TestPasteTwoRoots(t *testing.T) {
 	}
 	for i, id := range created {
 		n := s.Handle(id)
-		if !strings.HasPrefix(s.Name(n), s.Name(tops[i])) || commands.ChildIndex(s, n) != index+i || s.Parent(n) != s.Root() {
-			t.Fatalf("root %d: %s at %d", i, s.Name(n), commands.ChildIndex(s, n))
+		if !strings.HasPrefix(s.Name(n), s.Name(tops[i])) || s.ChildIndex(n) != index+i || s.Parent(n) != s.Root() {
+			t.Fatalf("root %d: %s at %d", i, s.Name(n), s.ChildIndex(n))
 		}
 	}
 	undoRedo(t, s, h, before)

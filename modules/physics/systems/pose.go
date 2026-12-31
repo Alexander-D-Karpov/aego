@@ -46,16 +46,6 @@ func toBody(f pose, p mathx.Vec2) mathx.Vec2 {
 	return mathx.Vec2{X: c*d.X + s*d.Y, Y: -s*d.X + c*d.Y}
 }
 
-func wrapAngle(a float32) float32 {
-	for a > mathx.Pi {
-		a -= mathx.TwoPi
-	}
-	for a < -mathx.Pi {
-		a += mathx.TwoPi
-	}
-	return a
-}
-
 func lerpPose(a, b pose, t float32) pose {
-	return pose{p: a.p.Lerp(b.p, t), a: a.a + wrapAngle(b.a-a.a)*t}
+	return pose{p: a.p.Lerp(b.p, t), a: a.a + mathx.WrapAngle(b.a-a.a)*t}
 }

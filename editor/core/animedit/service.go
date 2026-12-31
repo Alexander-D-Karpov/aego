@@ -298,7 +298,7 @@ func (s *Service) bind() bool {
 			s.skipped = append(s.skipped, trackName(t)+": "+err.Error())
 			continue
 		}
-		if !fits(t.Kind, &ref) {
+		if !ref.Accepts(t.Kind) {
 			s.skipped = append(s.skipped, trackName(t)+": the kind does not match the property")
 			continue
 		}
@@ -408,49 +408,14 @@ func (s *Service) write(b *binding, v anim.Value) {
 	}
 }
 
-func fits(k schema.Kind, r *propref.Ref) bool {
-	isFloat := k == schema.KindFloat32 || k == schema.KindFloat64
-	if r.Lane() >= 0 {
-		return isFloat
-	}
-	switch r.Shape() {
-	case propref.Discrete:
-		return k == r.Kind()
-	case propref.Float:
-		return isFloat
-	case propref.Int:
-		return k == schema.KindInt32 || k == schema.KindInt64
-	case propref.Vec2:
-		return k == schema.KindVec2
-	case propref.Vec3:
-		return k == schema.KindVec3
-	case propref.Vec4:
-		return k == schema.KindVec4 || k == schema.KindColor || k == schema.KindRect
-	case propref.Quat:
-		return k == schema.KindQuat
-	}
-	return false
-}
-
-func setVec(dst *mathx.Vec2, lane int, l [4]float32) {
-	switch lane {
-	case -1:
-		*dst = mathx.Vec2{X: l[0], Y: l[1]}
-	case 0:
-		dst.X = l[0]
-	case 1:
-		dst.Y = l[0]
-	}
-}
-
 func applyPose(tr *scene.Transform2D, r *propref.Ref, v anim.Value) {
 	switch r.Part() {
 	case propref.PartPosition:
-		setVec(&tr.Position, r.Lane(), v.L)
+		r.SetVec2(&tr.Position, v.L)
 	case propref.PartRotation:
 		tr.Rotation = v.L[0]
 	default:
-		setVec(&tr.Scale, r.Lane(), v.L)
+		r.SetVec2(&tr.Scale, v.L)
 	}
 }
 

@@ -8,7 +8,6 @@ import (
 	"go.akarpov.ru/aego/editor/core/command"
 	"go.akarpov.ru/aego/editor/core/context"
 	"go.akarpov.ru/aego/editor/core/document"
-	"go.akarpov.ru/aego/editor/core/history/commands"
 	"go.akarpov.ru/aego/editor/core/selection"
 	"go.akarpov.ru/aego/engine/schema"
 	"go.akarpov.ru/aego/scene"
@@ -92,7 +91,7 @@ func TestCopyPasteRemapsInternalRefs(t *testing.T) {
 		t.Fatalf("selection = %v", sel)
 	}
 	pasted := s.Handle(sel[0])
-	if pasted == a || s.ChildCount(s.Root()) != 3 || commands.ChildIndex(s, pasted) != 1 {
+	if pasted == a || s.ChildCount(s.Root()) != 3 || s.ChildIndex(pasted) != 1 {
 		t.Fatal("paste must land right after the selected node")
 	}
 	child := s.Child(pasted, "B")

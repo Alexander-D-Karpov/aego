@@ -3,35 +3,15 @@
 package player
 
 import (
-	"strconv"
 	"strings"
 
 	"go.akarpov.ru/aego/app/crash"
-	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/core/stats"
-	"go.akarpov.ru/aego/scene"
 	"go.akarpov.ru/aego/scene/sceneio"
 	scriptruntime "go.akarpov.ru/aego/script/runtime"
 	"go.akarpov.ru/aego/script/vm"
 )
-
-func scriptStack(f *vm.Fault) string {
-	var b strings.Builder
-	for _, fr := range f.Stack {
-		b.WriteString(fr.File + ":" + strconv.Itoa(fr.Line) + " " + fr.Function + "\n")
-	}
-	return b.String()
-}
-
-func names(s *scene.Scene) func(ids.NodeID) string {
-	return func(id ids.NodeID) string {
-		if h := s.Handle(id); !h.IsZero() && s.IsAlive(h) {
-			return s.Path(h)
-		}
-		return id.String()[:8]
-	}
-}
 
 func (p *Player) info() [][2]string {
 	out := [][2]string{}
@@ -66,7 +46,7 @@ func (p *Player) crash(kind, where string, rec any, stack []byte, script string)
 		}
 	}
 	if p.Scene != nil {
-		b.Names = names(p.Scene)
+		b.Names = p.Scene.Label
 		if p.crashScene {
 			b.Scene = sceneio.Save(p.Scene)
 		}
@@ -93,7 +73,7 @@ func (p *Player) fault(rep scriptruntime.FaultReport) {
 		p.cfg.Diagnostics.Count(stats.ScriptFault)
 	}
 	if rep.Fault.Code == vm.CodeNativePanic {
-		p.crash("fault", rep.Type, rep.Fault.Message, []byte(rep.Fault.Detail), scriptStack(rep.Fault))
+		p.crash("fault", rep.Type, rep.Fault.Message, []byte(rep.Fault.Detail), rep.Fault.Trace())
 	}
 }
 

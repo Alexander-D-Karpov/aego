@@ -299,3 +299,25 @@ func (s *Scene) PrepareRenames(nodes []NodeHandle, name string) (apply func() fu
 		}
 	}, true
 }
+
+// Label names a node for a report: its path, or the start of its ID when it is gone.
+func (s *Scene) Label(id ids.NodeID) string {
+	if h := s.Handle(id); !h.IsZero() && s.IsAlive(h) {
+		return s.Path(h)
+	}
+	return id.String()[:8]
+}
+
+// ChildIndex returns the position of h among its siblings, or -1.
+func (s *Scene) ChildIndex(h NodeHandle) int {
+	i, idx := 0, -1
+	s.Children(s.Parent(h), func(c NodeHandle) bool {
+		if c == h {
+			idx = i
+			return false
+		}
+		i++
+		return true
+	})
+	return idx
+}

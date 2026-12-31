@@ -6,7 +6,6 @@ import (
 	"slices"
 
 	"go.akarpov.ru/aego/core/curve"
-	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/engine/schema"
 )
 
@@ -112,17 +111,6 @@ func secant(a, b *Key, l int) float32 {
 	return 0
 }
 
-func auto(l, r float32) float32 {
-	if l*r <= 0 {
-		return 0
-	}
-	s := (l + r) / 2
-	if lim := 3 * min(mathx.Abs(l), mathx.Abs(r)); mathx.Abs(s) > lim {
-		return mathx.Sign(s) * lim
-	}
-	return s
-}
-
 func (t *Track) smooth() {
 	ks := t.Keys
 	n := len(ks)
@@ -150,7 +138,7 @@ func (t *Track) smooth() {
 			case k.Tangent == curve.TangentLinear:
 				in, out = a, b
 			default:
-				s := auto(a, b)
+				s := curve.AutoSlope(a, b)
 				in, out = s, s
 			}
 			k.In[l], k.Out[l] = in, out

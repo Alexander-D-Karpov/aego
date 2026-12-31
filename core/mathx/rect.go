@@ -42,3 +42,12 @@ func (a AABB2) Size() Vec2 {
 func (a AABB2) Center() Vec2 {
 	return a.Min.Add(a.Max).Scale(0.5)
 }
+
+// Intersect returns the common part of two rectangles, with a zero width or height when they do not meet.
+func (a Rect) Intersect(b Rect) Rect {
+	x0 := max(a.X, b.X)
+	y0 := max(a.Y, b.Y)
+	x1 := min(a.X+a.W, b.X+b.W)
+	y1 := min(a.Y+a.H, b.Y+b.H)
+	return Rect{X: x0, Y: y0, W: max(0, x1-x0), H: max(0, y1-y0)}
+}

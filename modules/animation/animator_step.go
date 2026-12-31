@@ -233,7 +233,7 @@ func (s *Service) abindTrack(h scene.NodeHandle, a *Animator, r *animator, st, t
 		}
 		return
 	}
-	if !fits(t.Kind, &ref) {
+	if !ref.Accepts(t.Kind) {
 		if s.once(h, CodeTrack, key) {
 			s.warn(h, CodeTrack, "track "+stateTrack(state, t)+" has kind "+t.Kind.String()+", which does not match the property")
 		}

@@ -445,25 +445,6 @@ func (p *Panel) labelOf(td *schema.TypeDescriptor, fd *schema.FieldDescriptor) s
 	return l
 }
 
-func triCheck(ui *core.Context, id core.ID, r mathx.Rect, state int) bool {
-	th := &ui.Theme
-	clicked := ui.Clicked(id, r)
-	box := mathx.Rect{X: r.X + 3, Y: r.Y + 3, W: r.W - 6, H: r.H - 6}
-	switch state {
-	case 1:
-		ui.Rect(box, th.Accent)
-		widgets.CheckMark(ui, box, th.Background)
-	case 2:
-		ui.Rect(box, ui.WidgetColor(id))
-		ui.Outline(box, th.Border)
-		ui.Rect(mathx.Rect{X: box.X + 3, Y: box.Y + box.H/2 - 1, W: box.W - 6, H: 2}, th.Accent)
-	default:
-		ui.Rect(box, ui.WidgetColor(id))
-		ui.Outline(box, th.Border)
-	}
-	return clicked
-}
-
 func (p *Panel) header(d *document.SceneDocument) {
 	ui := p.f.UI
 	th := &ui.Theme
@@ -498,7 +479,7 @@ func (p *Panel) header(d *document.SceneDocument) {
 			break
 		}
 	}
-	if triCheck(ui, ui.ID("enabled"), mathx.Rect{X: row.X, Y: row.Y, W: row.H, H: row.H}, state) {
+	if widgets.TriCheck(ui, ui.ID("enabled"), mathx.Rect{X: row.X, Y: row.Y, W: row.H, H: row.H}, state) {
 		after := state != 1
 		p.confirm(d, i18n.Tr("editor.inspector.toggle_enabled", "Toggle Enabled"), func() error { return d.Props.SetEnabled(nil, p.nodes, after) })
 	}

@@ -125,15 +125,6 @@ func (a *App) animTarget(parent ids.NodeID) (*document.SceneDocument, scene.Node
 	return d, h, dir, nil
 }
 
-func (a *App) hasComp(s *scene.Scene, h scene.NodeHandle, name string) bool {
-	td, ok := s.Registry().ByName(name)
-	if !ok {
-		return false
-	}
-	_, has := s.GetByType(h, td.ID)
-	return has
-}
-
 // addWith adds a component with one asset field set, as one History step.
 func (a *App) addWith(d *document.SceneDocument, h scene.NodeHandle, comp, field string, id ids.AssetID) error {
 	s := d.Scene()
@@ -161,7 +152,7 @@ func (a *App) createClip(parent ids.NodeID) error {
 	if err != nil {
 		return err
 	}
-	if !a.hasComp(s, h, animation.NamePlayer) && !a.hasComp(s, h, animation.NameAnimator) {
+	if !s.HasNamed(h, animation.NamePlayer) && !s.HasNamed(h, animation.NameAnimator) {
 		if err := a.addWith(d, h, animation.NamePlayer, "clip", id); err != nil {
 			return err
 		}
@@ -186,7 +177,7 @@ func (a *App) createController(parent ids.NodeID) error {
 	if err != nil {
 		return err
 	}
-	if !a.hasComp(s, h, animation.NameAnimator) && !a.hasComp(s, h, animation.NamePlayer) {
+	if !s.HasNamed(h, animation.NameAnimator) && !s.HasNamed(h, animation.NamePlayer) {
 		if err := a.addWith(d, h, animation.NameAnimator, "controller", id); err != nil {
 			return err
 		}
@@ -250,7 +241,7 @@ func (a *App) createFlipbook(parent ids.NodeID) error {
 		if err != nil {
 			return err
 		}
-		if !a.hasComp(s, h, animation.NamePlayer) && !a.hasComp(s, h, animation.NameAnimator) {
+		if !s.HasNamed(h, animation.NamePlayer) && !s.HasNamed(h, animation.NameAnimator) {
 			if err := a.addWith(d, h, animation.NamePlayer, "clip", id); err != nil {
 				return err
 			}

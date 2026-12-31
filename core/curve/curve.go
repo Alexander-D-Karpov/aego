@@ -141,7 +141,8 @@ func secant(a, b *Key) float32 {
 	return 0
 }
 
-func auto(l, r float32) float32 {
+// AutoSlope joins the slopes on both sides of a key without overshoot.
+func AutoSlope(l, r float32) float32 {
 	if l*r <= 0 {
 		return 0
 	}
@@ -178,7 +179,7 @@ func (c *Curve) Smooth() {
 		case k.Tangent == TangentLinear:
 			k.In, k.Out = l, r
 		default:
-			s := auto(l, r)
+			s := AutoSlope(l, r)
 			k.In, k.Out = s, s
 		}
 	}

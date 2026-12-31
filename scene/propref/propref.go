@@ -803,3 +803,40 @@ func (r *Resolver) Refresh(t *Ref, h scene.NodeHandle) bool {
 	t.dynamic = binding
 	return true
 }
+
+// Accepts reports whether values of kind k can be written to the property.
+func (r *Ref) Accepts(k schema.Kind) bool {
+	isFloat := k == schema.KindFloat32 || k == schema.KindFloat64
+	if r.Lane() >= 0 {
+		return isFloat
+	}
+	switch r.Shape() {
+	case Discrete:
+		return k == r.Kind()
+	case Float:
+		return isFloat
+	case Int:
+		return k == schema.KindInt32 || k == schema.KindInt64
+	case Vec2:
+		return k == schema.KindVec2
+	case Vec3:
+		return k == schema.KindVec3
+	case Vec4:
+		return k == schema.KindVec4 || k == schema.KindColor || k == schema.KindRect
+	case Quat:
+		return k == schema.KindQuat
+	}
+	return false
+}
+
+// SetVec2 writes track values into dst: both lanes, or the one the reference selects.
+func (r *Ref) SetVec2(dst *mathx.Vec2, l [4]float32) {
+	switch r.Lane() {
+	case -1:
+		*dst = mathx.Vec2{X: l[0], Y: l[1]}
+	case 0:
+		dst.X = l[0]
+	case 1:
+		dst.Y = l[0]
+	}
+}

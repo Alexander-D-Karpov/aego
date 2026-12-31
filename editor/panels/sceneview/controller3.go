@@ -351,7 +351,7 @@ func (c *Controller3) DropPoint(h Host3, p mathx.Vec2, snap float32) mathx.Vec3 
 	var at mathx.Vec3
 	if _, t, ok := Pick3D(h.Scene(), h.Shapes(), ray, c.mask); ok {
 		at = ray.At(t)
-	} else if t, ok := intersectPlane(ray, mathx.Vec3{}, mathx.Vec3{Y: 1}); ok {
+	} else if t, ok := ray.HitPlane(mathx.Vec3{}, mathx.Vec3{Y: 1}); ok {
 		at = ray.At(t)
 	} else {
 		at = c.Cam.Target

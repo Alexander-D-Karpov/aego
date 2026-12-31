@@ -72,17 +72,6 @@ func (h *steps) forward(dd *mutate.DataDocument) error {
 	return nil
 }
 
-func cloneFields(fs []aetext.Field) []aetext.Field {
-	if len(fs) == 0 {
-		return nil
-	}
-	out := make([]aetext.Field, len(fs))
-	for i, f := range fs {
-		out[i] = aetext.Field{Name: f.Name, Value: f.Value.Clone()}
-	}
-	return out
-}
-
 type Doc struct {
 	edits    uint64
 	ID       ids.AssetID

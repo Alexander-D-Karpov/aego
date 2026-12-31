@@ -48,7 +48,7 @@ func (d *Document) instantiate(op Op, res *Result) (step, error) {
 		return step{}, err
 	}
 	res.Created = append(res.Created, idRef(s, h))
-	redo := Op{Kind: KindInsert, Parent: idRef(s, p), Fragment: string(d.subtree(h)), Index: childIndex(s, h), HasIndex: true}
+	redo := Op{Kind: KindInsert, Parent: idRef(s, p), Fragment: string(d.subtree(h)), Index: s.ChildIndex(h), HasIndex: true}
 	ch := d.change(op.Kind, h)
 	ch.Path = id.String()
 	return step{inv: RemoveNode(idRef(s, h)), redo: redo, change: ch}, nil

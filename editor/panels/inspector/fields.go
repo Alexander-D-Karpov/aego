@@ -339,7 +339,7 @@ func (p *Panel) scalar(d *document.SceneDocument, id core.ID, r mathx.Rect, fd *
 		if mixed {
 			state = 2
 		}
-		if triCheck(ui, id, mathx.Rect{X: r.X, Y: r.Y, W: r.H, H: r.H}, state) {
+		if widgets.TriCheck(ui, id, mathx.Rect{X: r.X, Y: r.Y, W: r.H, H: r.H}, state) {
 			*v = schema.Bool(!b || mixed)
 			return all
 		}
