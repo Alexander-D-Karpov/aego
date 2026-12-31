@@ -2,6 +2,7 @@ package text
 
 import (
 	"encoding/json"
+	"unicode/utf8"
 
 	"go.akarpov.ru/aego/core/errs"
 	"go.akarpov.ru/aego/core/log"
@@ -27,14 +28,31 @@ type Font struct {
 	Ascent     float32
 	Texture    gpu.TextureHandle
 	White      texture.Region
-	ascii      [128]FontGlyph
-	asciiOK    [128]bool
+	dense      [2]glyphBlock // ASCII and basic Cyrillic, read without a map
 	glyphs     map[rune]FontGlyph
 	kern       map[uint64]float32
 	space      float32
 	fallback   rune
 	minGlyphY  float32
 	maxGlyphY  float32
+}
+
+// glyphBlock covers 128 consecutive runes. Its kerning holds pairs with both runes in the block and stays nil while there are none.
+type glyphBlock struct {
+	glyph [128]FontGlyph
+	has   [128]bool
+	kern  *[128][128]float32
+}
+
+// blockOf returns the dense block of r, or nil when r is stored in the maps.
+func (f *Font) blockOf(r rune) *glyphBlock {
+	switch r >> 7 {
+	case 0:
+		return &f.dense[0]
+	case 0x400 >> 7:
+		return &f.dense[1]
+	}
+	return nil
 }
 
 func NewFont(size, scale, lineHeight, ascent float32) *Font {
@@ -60,9 +78,8 @@ func (f *Font) SetGlyph(r rune, g FontGlyph) {
 	// Keep conservative extents even if an existing glyph is later replaced.
 	f.minGlyphY = min(f.minGlyphY, g.Offset.Y)
 	f.maxGlyphY = max(f.maxGlyphY, g.Offset.Y+g.Size.Y)
-	if r >= 0 && r < 128 {
-		f.ascii[r] = g
-		f.asciiOK[r] = true
+	if b := f.blockOf(r); b != nil {
+		b.glyph[r&127], b.has[r&127] = g, true
 	} else {
 		f.glyphs[r] = g
 	}
@@ -77,6 +94,16 @@ func (f *Font) GlyphVerticalBounds() (float32, float32) {
 }
 
 func (f *Font) SetKern(a, b rune, k float32) {
+	if d := f.blockOf(a); d != nil && a>>7 == b>>7 {
+		if d.kern == nil {
+			if k == 0 {
+				return
+			}
+			d.kern = new([128][128]float32)
+		}
+		d.kern[a&127][b&127] = k
+		return
+	}
 	if k == 0 {
 		delete(f.kern, kernKey(a, b))
 		return
@@ -89,8 +116,8 @@ func (f *Font) SetFallback(r rune) {
 }
 
 func (f *Font) Glyph(r rune) (FontGlyph, bool) {
-	if r >= 0 && r < 128 {
-		return f.ascii[r], f.asciiOK[r]
+	if b := f.blockOf(r); b != nil {
+		return b.glyph[r&127], b.has[r&127]
 	}
 	g, ok := f.glyphs[r]
 	return g, ok
@@ -109,7 +136,11 @@ func (f *Font) spaceWidth() float32 {
 }
 
 func (f *Font) Advance(r rune) float32 {
-	if g, ok := f.Glyph(r); ok {
+	if b := f.blockOf(r); b != nil {
+		if b.has[r&127] {
+			return b.glyph[r&127].Advance
+		}
+	} else if g, ok := f.glyphs[r]; ok {
 		return g.Advance
 	}
 	if r == '\t' {
@@ -125,6 +156,12 @@ func (f *Font) Advance(r rune) float32 {
 }
 
 func (f *Font) Kern(a, b rune) float32 {
+	if d := f.blockOf(a); d != nil && a>>7 == b>>7 {
+		if d.kern == nil {
+			return 0
+		}
+		return d.kern[a&127][b&127]
+	}
 	if len(f.kern) == 0 {
 		return 0
 	}
@@ -150,6 +187,42 @@ func (f *Font) Measure(s string) mathx.Vec2 {
 		prev = r
 	}
 	return mathx.Vec2{X: max(maxW, w), Y: lines * f.LineHeight}
+}
+
+// FitLine returns how many bytes of s, a text without line breaks, go on one line of the given width: all of it, or up to the last space that fits. A first word that is too long is cut between runes, after at least one.
+func (f *Font) FitLine(s string, width float32) int {
+	var w float32
+	prev := rune(-1)
+	word, cut, words := 0, -1, true
+	for i, r := range s {
+		if r == ' ' && words {
+			if max(0, w) > width {
+				words = false
+			} else {
+				word = i
+			}
+		}
+		if prev >= 0 {
+			w += f.Kern(prev, r)
+		}
+		w += f.Advance(r)
+		prev = r
+		if cut < 0 && max(0, w) > width {
+			cut = i
+			if i == 0 {
+				_, cut = utf8.DecodeRuneInString(s)
+			}
+		}
+	}
+	switch {
+	case max(0, w) <= width:
+		return len(s)
+	case word > 0:
+		return word
+	case cut > 0:
+		return cut
+	}
+	return len(s)
 }
 
 func (f *Font) WidthRunes(rs []rune) float32 {

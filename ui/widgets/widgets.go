@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
-	"unicode/utf8"
 
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/ui/core"
@@ -70,35 +69,11 @@ func walkWrapped(c *core.Context, s string, width float32, visit func(string)) {
 }
 
 func fitLine(c *core.Context, s string, width float32) string {
-	if c.TextSize(s).X <= width {
+	f := c.Font()
+	if f == nil {
 		return s
 	}
-	cut := 0
-	for i := 0; i < len(s); i++ {
-		if s[i] != ' ' {
-			continue
-		}
-		if c.TextSize(s[:i]).X > width {
-			break
-		}
-		cut = i
-	}
-	if cut > 0 {
-		return s[:cut]
-	}
-	// A narrow cell must still fit one complete character.
-	for start := 0; start < len(s); {
-		_, size := utf8.DecodeRuneInString(s[start:])
-		end := start + size
-		if c.TextSize(s[:end]).X > width {
-			if start == 0 {
-				return s[:end]
-			}
-			return s[:start]
-		}
-		start = end
-	}
-	return s
+	return s[:f.FitLine(s, width)]
 }
 
 func Separator(c *core.Context) {
