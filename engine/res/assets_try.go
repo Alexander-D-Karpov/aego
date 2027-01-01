@@ -4,7 +4,7 @@ package res
 
 import "embed"
 
-// Try receives the article and prepared scene from the page and uses the real Inspector assets.
+// Try uses the 14 px monospace face in both themes. Keep both pixel densities.
 //
-//go:embed shaders fonts icons/*.png icons/*.json
+//go:embed shaders fonts/debug.* fonts/ui-[0-9]* fonts/ui-mono-14@* icons/*.png icons/*.json
 var files embed.FS

@@ -233,7 +233,7 @@ func (a *App) initUI() {
 	if set, err := text.LoadSet(a.e.VFS(), r.Textures(), "engine://fonts", "ui", []int{12, 14, 16, 20}, []int{1, 2}); err == nil {
 		ui.SetFonts(set)
 	}
-	if set, err := text.LoadSet(a.e.VFS(), r.Textures(), "engine://fonts", "ui-mono", []int{12, 14, 16, 20}, []int{1, 2}); err == nil {
+	if set, err := text.LoadSet(a.e.VFS(), r.Textures(), "engine://fonts", "ui-mono", []int{14}, []int{1, 2}); err == nil {
 		ui.SetMonoFonts(set)
 	}
 	if set, err := icons.Load(a.e.VFS(), r.Textures(), "engine://icons"); err == nil {
