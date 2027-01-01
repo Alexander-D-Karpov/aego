@@ -44,6 +44,9 @@ fi
 grep -q '<html .*data-sound="off"' "$stage/new/index.html"
 gzip -cd "$stage/new/index.html.gz" > "$stage/check.html"
 cmp "$stage/new/index.html" "$stage/check.html"
+# The atomic export directory starts private. The web server needs to traverse it.
+[ -d "$stage/new" ] && [ ! -L "$stage/new" ] || exit 1
+chmod 0755 "$stage/new"
 # A marker detects mv nesting if the destination reappears during publication.
 marker=$(mktemp "$stage/new/.aego-demo-publish.XXXXXXXX")
 marker=${marker##*/}

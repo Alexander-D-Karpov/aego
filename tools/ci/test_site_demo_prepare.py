@@ -66,7 +66,7 @@ class SiteDemoPublicationTests(unittest.TestCase):
 set -eu
 [ "$1" = --out ]
 [ "$3" = --start-muted ]
-mkdir "$2"
+mkdir -m 700 "$2"
 printf '%s\n' '<html lang="en" data-sound="off"><body>new demo</body></html>' > "$2/index.html"
 gzip -n -c "$2/index.html" > "$2/index.html.gz"
 ''')
@@ -113,6 +113,7 @@ exec /bin/mv "$@"
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn('data-sound="off"', (out / 'index.html').read_text())
         self.assertTrue((out / 'index.html.gz').is_file())
+        self.assertEqual(out.stat().st_mode & 0o777, 0o755)
         self.assertEqual(self.previous(), [])
 
     def test_concurrent_destination_keeps_both_outputs(self):
