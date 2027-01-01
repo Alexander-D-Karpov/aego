@@ -45,6 +45,20 @@ class CandidateTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             candidate.github_results(456, run["head_sha"])
 
+    def test_partial_rerun_keeps_only_real_executions(self):
+        job = dict(id=1, name="linux amd64 native", run_id=123, head_sha="a"*40, run_attempt=1,
+                   created_at="2026-12-31T08:00:00Z", started_at="2026-12-31T08:01:00Z",
+                   completed_at="2026-12-31T08:02:00Z", status="completed", conclusion="success",
+                   runner_id=100, steps=[{"name": "test", "conclusion": "success"}])
+        copied = dict(job, id=2, created_at="2026-12-31T09:00:00Z", run_attempt=2)
+        rerun = dict(copied, started_at="2026-12-31T09:01:00Z", completed_at="2026-12-31T09:02:00Z")
+        self.assertEqual(list(candidate.github_executions([copied, job])), [job])
+        self.assertEqual(list(candidate.github_executions([rerun, job])), [job, rerun])
+        for invalid in ([copied], [job, dict(copied, runner_id=101)], [job, dict(copied, steps=[])],
+                        [job, dict(copied, conclusion="failure")], [job, dict(copied, head_sha="b"*40)]):
+            with self.assertRaises(ValueError):
+                list(candidate.github_executions(invalid))
+
     def test_timings_from_another_commit_or_job_are_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             report = Path(tmp)

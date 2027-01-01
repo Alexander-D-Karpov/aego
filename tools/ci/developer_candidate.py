@@ -28,6 +28,22 @@ def gitea_results(run, commit):
                 duration=data['duration'], url=guard.RUN_URL+number+'/attempts/'+str(data['runAttempt']))
 
 
+def github_executions(items):
+    # GitHub copies completed jobs into partial reruns with a new ID and creation time.
+    previous = {}
+    for item in sorted(items, key=lambda j: j['run_attempt']):
+        created, end = item.get('created_at'), item.get('completed_at')
+        if created and end and datetime.fromisoformat(created) > datetime.fromisoformat(end):
+            first = previous.get(item['name'])
+            fields = ('run_id', 'head_sha', 'status', 'conclusion', 'started_at', 'completed_at', 'runner_id', 'steps')
+            if (not first or first['run_attempt'] >= item['run_attempt'] or not item.get('runner_id')
+                    or not item.get('steps') or any(first[k] != item[k] for k in fields)):
+                raise ValueError('unverified copied native job for '+item['name'])
+            continue
+        previous[item['name']] = item
+        yield item
+
+
 def github_results(run, commit):
     path = 'actions/runs/' + str(run)
     data = services.github(path)
@@ -36,7 +52,7 @@ def github_results(run, commit):
             or data['status'] != 'completed' or data['conclusion'] != 'success'):
         raise ValueError('expected successful GitHub Native run for master at '+commit)
     attempt = data['run_attempt']
-    jobs, seen = {}, set()
+    jobs, seen, items = {}, set(), []
     for item in services.pages(services.github, path+'/jobs?filter=all', 'jobs'):
         name, number = item['name'], item['run_attempt']
         if name not in services.NATIVE_JOBS:
@@ -45,6 +61,9 @@ def github_results(run, commit):
                 or (name, number) in seen):
             raise ValueError('ambiguous native jobs for '+name)
         seen.add((name, number))
+        items.append(item)
+    for item in github_executions(items):
+        name, number = item['name'], item['run_attempt']
         if name not in jobs or jobs[name]['attempt'] < number:
             jobs[name] = dict(attempt=number, url=item['html_url'], status=item['status'],
                               conclusion=item['conclusion'], start=item['started_at'], end=item['completed_at'])
