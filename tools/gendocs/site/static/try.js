@@ -878,10 +878,14 @@
     }
 
     globalThis.aegoRuntimeCached("try", "aego-docs.wasm").then((warm) => {
-        if (!warm || !("IntersectionObserver" in window)) return;
+        if (!warm || requestGen || !("IntersectionObserver" in window)) return;
         const seen = new IntersectionObserver((list) => {
             for (const it of list) {
-                if (!it.isIntersecting || active) continue;
+                if (requestGen) {
+                    seen.disconnect();
+                    return;
+                }
+                if (!it.isIntersecting) continue;
                 seen.disconnect();
                 activate(it.target.closest(".try"));
                 return;

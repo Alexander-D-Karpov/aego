@@ -68,7 +68,7 @@ class Block extends Element {
     }
 }
 
-function fixture() {
+function fixture(configure = () => {}) {
     const blocks = [new Block(), new Block()];
     let canvas;
     let viewport = { x: 0, y: 28, width: 320, height: 372, canvasWidth: 600, canvasHeight: 400 };
@@ -90,6 +90,7 @@ function fixture() {
     };
     const context = { document, window: new Element(), performance, Number, JSON, Map, Promise, setTimeout, clearInterval, setInterval,
         aegoRuntime: () => Promise.resolve(api), aegoRuntimeCached: () => Promise.resolve(false) };
+    configure(context);
     context.globalThis = context;
     vm.runInNewContext(readFileSync(new URL("../gendocs/site/static/try.js", import.meta.url), "utf8"), context);
     return { blocks, window: context.window, get canvas() { return canvas; }, setViewport(v) { viewport = v; } };
@@ -159,4 +160,33 @@ test("switching examples removes the old canvas listener", async () => {
     f.canvas.emit("pointerdown", { button: 0, isPrimary: true, clientX: 200, clientY: 150 });
     assert.equal(f.blocks[1].stage.querySelector(".try-input"), null);
     assert.equal(f.canvas.listeners.get("pointerdown").size, 0);
+});
+
+
+test("a queued warm-cache observer cannot retry a failed manual start", async () => {
+    let notify, calls = 0;
+    const f = fixture(context => {
+        context.aegoRuntimeCached = async () => true;
+        context.window.IntersectionObserver = context.IntersectionObserver = class {
+            constructor(callback) { notify = callback; }
+            observe() {}
+            disconnect() {}
+        };
+        const boot = context.aegoRuntime;
+        context.aegoRuntime = async () => {
+            if (++calls === 1) throw new Error("Reload this page");
+            return boot();
+        };
+    });
+    await new Promise(resolve => setImmediate(resolve));
+    const first = f.blocks[0];
+    first.buttons.get(".try-start").emit("click");
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(first.dataset.state, "failed");
+    notify([{isIntersecting: true, target: {closest: () => first}}]);
+    assert.equal(first.dataset.state, "failed");
+    assert.equal(calls, 1);
+    await start(f);
+    assert.equal(calls, 2);
+    f.window.emit("pagehide");
 });
