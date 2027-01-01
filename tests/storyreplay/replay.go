@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"fmt"
 	"slices"
+	"time"
 
 	"go.akarpov.ru/aego/audio/mix"
 	"go.akarpov.ru/aego/contracts/voiceover"
@@ -106,12 +107,15 @@ func (s Session) Run(fps int, language string, sound bool, ref *Trace) (*Observa
 	}
 	until := func(tick uint64) error {
 		for i := 0; w.Time.Tick() < tick && i < 1200; i++ {
+			if w.Time.Barrier() {
+				time.Sleep(time.Millisecond)
+			}
 			if err := step(); err != nil {
 				return err
 			}
 		}
 		if w.Time.Tick() != tick {
-			return fmt.Errorf("tick %d, want %d", w.Time.Tick(), tick)
+			return fmt.Errorf("tick %d, want %d, streaming barrier=%v", w.Time.Tick(), tick, w.Time.Barrier())
 		}
 		return nil
 	}
